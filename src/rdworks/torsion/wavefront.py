@@ -34,6 +34,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+# iterations per RDKit minimizer (re)start in constrained_optimize()
+_MINIMIZE_CHUNK = 200
+
 
 def constrained_optimize(
     conf: "Conf",
@@ -100,8 +103,16 @@ def constrained_optimize(
                 f"{calculator} force field could not be set up for {work.name!r} "
                 "(missing parameters); try calculator='UFF'"
             )
-        # the force field holds the conformer coordinates, which Minimize() updates in place
-        converged = ff.Minimize(maxIts=max_iter) == 0
+        # the force field holds the conformer coordinates, which Minimize() updates in place.
+        # Restart the minimizer in chunks within the `max_iter` budget: a single long run can
+        # stall without converging (~0.5% of constrained planar biphenyl starts), while a
+        # restart from the same coordinates converges immediately.
+        converged = False
+        n_iter = 0
+        while not converged and n_iter < max_iter:
+            chunk = min(_MINIMIZE_CHUNK, max_iter - n_iter)
+            converged = ff.Minimize(maxIts=chunk) == 0
+            n_iter += chunk
         work.singlepoint(calculator)  # energy without the torsion constraint
 
     else:

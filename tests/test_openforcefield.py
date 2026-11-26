@@ -151,6 +151,32 @@ def test_torsion_drive_with_forcefield_and_fragment():
     assert min(profile["E_rel(kcal/mol)"]) == 0.0
 
 
+@pytest.mark.parametrize("forcefield", ["Sage", FORCEFIELDS[-1]])  # Sage, GAFF2
+def test_conf_optimize_with_forcefield(biphenyl, forcefield):
+    conf, _ = biphenyl
+    work = conf.copy()
+    out = work.optimize(forcefield)
+    assert out is work
+    assert out.props["Converged"]
+    assert out.props["E_tot(kcal/mol)"] < out.props["E_tot_init(kcal/mol)"]
+    # same result as the module function (OpenMM's multithreaded CPU platform is not
+    # bitwise reproducible; differences are ~1e-5 kcal/mol)
+    ref = off.optimize(conf.copy(), forcefield)
+    assert out.props["E_tot(kcal/mol)"] == pytest.approx(ref.props["E_tot(kcal/mol)"], abs=1e-3)
+    np.testing.assert_allclose(out.positions, ref.positions, atol=1e-2)
+    with pytest.raises(ValueError, match="gas phase"):
+        conf.copy().optimize(forcefield, water="alpb")
+
+
+def test_conf_torsion_scan_method_with_forcefield(biphenyl):
+    conf, _ = biphenyl
+    work = conf.copy()
+    work.torsion_scan("Sage", simplify=False, interval=60.0)
+    (profile,) = work.props["torsion"]
+    assert len(profile["angle"]) == 6
+    assert min(profile["E_rel(kcal/mol)"]) == 0.0
+
+
 def test_constrained_bond_forcefield_is_rejected(biphenyl):
     conf, _ = biphenyl
     with pytest.raises(ValueError, match="unconstrained"):

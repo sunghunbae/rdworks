@@ -1,0 +1,4231 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Chained Workflows built on RDKit">
+      
+      
+        <meta name="author" content="SungHun Bae">
+      
+      
+      
+        <link rel="prev" href="../conf/">
+      
+      
+        <link rel="next" href="../microstate/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Torsion - rdworks</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#torsion-scans" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="rdworks" class="md-header__button md-logo" aria-label="rdworks" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            rdworks
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Torsion
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sunghunbae/rdworks" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../mollibr/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Library
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../mol/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Molecule
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../conf/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Conformer
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Torsion
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../microstate/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Microstate
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../complete/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Complete
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../scaffold/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Scaffold
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../utils/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Utils
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="rdworks" class="md-nav__button md-logo" aria-label="rdworks" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    rdworks
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sunghunbae/rdworks" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mollibr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Molecule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conformer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Torsion
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Torsion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#torsion-scans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Torsion Scans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calculators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calculators
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rdworks.torsion.sp_relaxation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        sp_relaxation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="sp_relaxation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.sp_relaxation-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Classes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.sp_relaxation-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions:
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functions:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.sp_relaxation.torsion_energy_profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        torsion_energy_profile
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.sp_relaxation.torsion_scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        torsion_scan
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rdworks.torsion.wavefront" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wavefront
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="wavefront">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.wavefront-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attributes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Attributes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.wavefront.logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        logger
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.wavefront-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Classes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.wavefront-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions:
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functions:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.wavefront.constrained_optimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constrained_optimize
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.wavefront.torsion_drive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        torsion_drive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.wavefront.torsion_drive_profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        torsion_drive_profile
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        openforcefield
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="openforcefield">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attributes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Attributes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield.EV_PER_A_TO_KJ_PER_MOL_NM" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EV_PER_A_TO_KJ_PER_MOL_NM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield.FORCEFIELDS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FORCEFIELDS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield.KCAL_TO_KJ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        KCAL_TO_KJ
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield.NAGL_MODEL" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NAGL_MODEL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield.logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        logger
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Classes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions:
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functions:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield.constrained_optimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constrained_optimize
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield.is_supported" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_supported
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield.optimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        optimize
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield.resolve_forcefield" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve_forcefield
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.openforcefield.singlepoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        singlepoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rdworks.torsion.aimnet2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aimnet2
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="aimnet2">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.aimnet2-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attributes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Attributes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.aimnet2.OPTIMIZERS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OPTIMIZERS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.aimnet2.logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        logger
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.aimnet2-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Classes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.aimnet2-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions:
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functions:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.aimnet2.constrained_optimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constrained_optimize
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.aimnet2.is_supported" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_supported
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.aimnet2.optimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        optimize
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.aimnet2.singlepoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        singlepoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        uma
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="uma">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attributes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Attributes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma.DEFAULT_MODEL" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_MODEL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma.DEFAULT_TASK" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFAULT_TASK
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma.OPTIMIZERS" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OPTIMIZERS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma.logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        logger
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Classes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions:
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functions:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma.constrained_optimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        constrained_optimize
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma.is_supported" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_supported
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma.optimize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        optimize
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma.resolve_model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve_model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.uma.singlepoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        singlepoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rdworks.torsion.atom_indices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        atom_indices
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="atom_indices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.atom_indices-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions:
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functions:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.atom_indices.get_torsion_angle_atom_indices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_torsion_angle_atom_indices
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rdworks.torsion.fragment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fragment
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="fragment">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.fragment-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Classes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.fragment-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions:
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functions:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.fragment.create_torsion_fragment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        create_torsion_fragment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rdworks.torsion.plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plot
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="plot">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.plot-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions:
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Functions:">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.torsion.plot.get_torsion_plot_data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get_torsion_plot_data
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../microstate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Microstate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../complete/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Complete
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scaffold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scaffold
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Utils
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+  <h1>Torsion</h1>
+
+<h2 id="torsion-scans">Torsion Scans<a class="headerlink" href="#torsion-scans" title="Permanent link">&para;</a></h2>
+<p><code>rdworks.torsion</code> finds rotatable torsions, builds torsion fragments, and calculates torsion
+energy profiles. Two scan methods store the same profile format in <code>props['torsion']</code>, a
+list of dicts with <code>indices</code>, <code>angle</code>, <code>E_rel(kcal/mol)</code>, and <code>torsion_angle_idx</code> (plus
+<code>frag</code> and <code>frag_indices</code> when the torsion is scanned on a fragment, <code>simplify=True</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it does</th>
+<th>Where results go</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>torsion_scan()</code> (also <code>Conf.torsion_scan()</code>, <code>Mol.torsion_scan()</code>)</td>
+<td>sets each torsion angle and relaxes the whole structure; fast, but the angle drifts during relaxation</td>
+<td><code>conf.props['torsion']</code> (<code>mol.props['torsion']</code> for <code>Mol</code>)</td>
+</tr>
+<tr>
+<td><code>torsion_drive()</code></td>
+<td>TorsionDrive (<a href="https://doi.org/10.1063/5.0009232">Qiu et al. 2020</a>): constrained optimizations on a periodic grid with wavefront propagation, so each grid point keeps the lowest energy reachable from its neighbors</td>
+<td><code>conf.props['torsion']</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mol</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks.torsion</span><span class="w"> </span><span class="kn">import</span> <span class="n">torsion_drive</span><span class="p">,</span> <span class="n">get_torsion_plot_data</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">Mol</span><span class="p">(</span><span class="s2">"CC(=O)Nc1ccc(O)cc1"</span><span class="p">,</span> <span class="s2">"acetaminophen"</span><span class="p">)</span><span class="o">.</span><span class="n">make_confs</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">optimize_confs</span><span class="p">()</span><span class="o">.</span><span class="n">sort_confs</span><span class="p">()</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># relaxed scan of the first conformer</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">torsion_scan</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s2">"MMFF94"</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># TorsionDrive of one torsion with the OpenFF Sage force field</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">confs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">conf</span><span class="o">.</span><span class="n">get_torsion_angle_atoms</span><span class="p">()</span>  <span class="c1"># [(5, 4, 3, 1)]</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">torsion_drive</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">calculator</span><span class="o">=</span><span class="s2">"Sage"</span><span class="p">,</span> <span class="n">torsion_angle_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">plot_data</span> <span class="o">=</span> <span class="n">get_torsion_plot_data</span><span class="p">(</span><span class="n">conf</span><span class="o">.</span><span class="n">props</span><span class="p">[</span><span class="s2">"torsion"</span><span class="p">])</span>  <span class="c1"># {'idx', 'angle', 'E_rel(kcal/mol)'}</span>
+</code></pre></div>
+<h2 id="calculators">Calculators<a class="headerlink" href="#calculators" title="Permanent link">&para;</a></h2>
+<p>The same <code>calculator</code> values work in <code>Conf.singlepoint()</code>, <code>Conf.optimize()</code>,
+<code>Mol.optimize_confs()</code>, <code>torsion_scan()</code>, and <code>torsion_drive()</code>:</p>
+<table>
+<thead>
+<tr>
+<th><code>calculator</code></th>
+<th>Module</th>
+<th>Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'MMFF94'</code>, <code>'MMFF94s'</code>, <code>'UFF'</code></td>
+<td>RDKit</td>
+<td>included</td>
+</tr>
+<tr>
+<td>ASE calculator object</td>
+<td>ASE</td>
+<td>the calculator's own package</td>
+</tr>
+<tr>
+<td><code>'xTB'</code> (not in <code>torsion_drive()</code>)</td>
+<td><code>rdworks.xtb</code></td>
+<td><code>xtb</code> executable on <code>PATH</code></td>
+</tr>
+<tr>
+<td><code>'Parsley'</code>, <code>'Sage'</code>, <code>'Rosemary'</code>, <code>'GAFF'</code>, <code>'GAFF2'</code></td>
+<td><code>rdworks.torsion.openforcefield</code> (OpenMM)</td>
+<td><code>pip install "rdworks[openff]"</code>; GAFF also needs conda-forge <code>openmmforcefields ambertools</code></td>
+</tr>
+<tr>
+<td><code>'AIMNet2'</code>, <code>'AIMNet2-B973c'</code>, ...</td>
+<td><code>rdworks.torsion.aimnet2</code> (TorchSim)</td>
+<td><code>pip install "rdworks[aimnet2]"</code></td>
+</tr>
+<tr>
+<td><code>'UMA'</code> (= <code>uma-s-1p2p1-ft-d4rev</code>, <code>omol</code> task), ...</td>
+<td><code>rdworks.torsion.uma</code> (fairchem, ASE)</td>
+<td><code>pip install "rdworks[uma]"</code> and Hugging Face access to facebook/UMA</td>
+</tr>
+</tbody>
+</table>
+<p>GAFF/OpenFF, AIMNet2, and UMA calculations are in the gas phase; passing <code>water</code> with
+them raises <code>ValueError</code>. Each of these modules provides <code>singlepoint()</code>, <code>optimize()</code>, and
+<code>constrained_optimize()</code> with the same props and return values as <code>Conf.singlepoint()</code>,
+<code>Conf.optimize()</code>, and <code>rdworks.torsion.wavefront.constrained_optimize()</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Convergence</p>
+<p><code>fmax</code> is the max atomic force in eV/Å for ASE, GAFF/OpenFF, AIMNet2, and UMA (the RDKit
+force fields use their own convergence criteria). For soft, coupled torsions
+(e.g. diphenyl ether) a loose <code>fmax</code> can under-relax neighboring torsions and make
+<code>torsion_drive()</code> slow; tighten <code>fmax</code> rather than raising <code>energy_decrease_thresh</code>,
+which can give wrong profiles.</p>
+</div>
+<h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="rdworks.torsion.sp_relaxation" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>rdworks.torsion.sp_relaxation</code>
+
+
+<a href="#rdworks.torsion.sp_relaxation" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Torsion energy scans (potential energy profiles).</p>
+<p>Torsion scan functions take an <code>rdworks.Conf</code> and store potential energy profiles
+in <code>conf.props['torsion']</code>. <code>Conf</code> methods of the same names delegate here.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<h3 id="rdworks.torsion.sp_relaxation-classes">Classes<a href="#rdworks.torsion.sp_relaxation-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.sp_relaxation-functions">Functions:<a href="#rdworks.torsion.sp_relaxation-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.sp_relaxation.torsion_energy_profile" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">torsion_energy_profile</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">simplify</span><span class="p">,</span> <span class="n">interval</span><span class="p">,</span> <span class="n">fmax</span><span class="p">,</span> <span class="n">water</span><span class="p">,</span> <span class="n">use_converged_only</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.sp_relaxation.torsion_energy_profile" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Calculate potential energy profile for one torsion angle.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>reference conformer.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>calculator</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Callable">Callable</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>'MMFF', 'UFF', 'xTB' or ASE calculator, passed to <code>conf.optimize()</code>;
+or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary' (see <code>rdworks.torsion.openforcefield</code>);
+or an AIMNet2 model such as 'AIMNet2' (see <code>rdworks.torsion.aimnet2</code>);
+or a UMA model such as 'UMA' (see <code>rdworks.torsion.uma</code>).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>indices</code></b>
+              (<code><span title="tuple">tuple</span>[<span title="int">int</span>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>atom indices (i,j,k,l) for a torsion angle</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>simplify</code></b>
+              (<code><span title="bool">bool</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>whether to use fragmentation.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>interval</code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>angle intervals.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>convergence limit for optimize. It will be passed to <code>conf.optimize()</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>water</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>water solvation model (choose 'gbsa' or 'alpb'). It will be passed to <code>conf.optimize()</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>use_converged_only</code></b>
+              (<code><span title="bool">bool</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>whether to use only converged data.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<details class="args-for-xtb-calculator" open>
+  <summary>Args for xTB calculator</summary>
+  <p>water (str, optional): water solvation model (choose 'gbsa' or 'alpb')
+    alpb: ALPB solvation model (Analytical Linearized Poisson-Boltzmann).
+    gbsa: generalized Born (GB) model with Surface Area contributions.
+    Defaults to None.</p>
+</details>
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>]</code>
+          –
+          <div class="doc-md-description">
+            <p>dict[str, list]: A dictionary containing the torsion energy profile with <code>indices</code>, <code>angle</code>,
+and <code>E_rel(kcal/mol)</code> (plus <code>frag</code> and <code>frag_indices</code> if <code>simplify</code>).
+E_rel = E_init - median(E_last), shifted so that its minimum is 0.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.sp_relaxation.torsion_scan" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">torsion_scan</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">torsion_angle_idx</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">simplify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">use_converged_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.sp_relaxation.torsion_scan" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Calculates potential energy profiles for each torsion angle using ASE or BatchOptimizer.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>reference conformer.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>calculator</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Callable">Callable</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>'MMFF', 'UFF', 'xTB', ASE calculator, passed to <code>conf.optimize()</code>;
+or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary' (see <code>rdworks.torsion.openforcefield</code>);
+or an AIMNet2 model such as 'AIMNet2' (see <code>rdworks.torsion.aimnet2</code>);
+or a UMA model such as 'UMA' (see <code>rdworks.torsion.uma</code>).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>torsion_angle_idx</code></b>
+              (<code><span title="int">int</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>key to the torsion indices to calculate. Defaults to None (all).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>simplify</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>whether to use fragment surrogate. Defaults to True.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>interval</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>20.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>interval of torsion angles in degree. Defaults to 20.0.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>fmax of ASE optimizer. It will be passed to <code>conf.optimize()</code>. Defaults to 0.05.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>water</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>water solvation model (choose 'gbsa' or 'alpb'). It will be passed to <code>conf.optimize()</code>. Defaults to None.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>use_converged_only</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>whether to use only converged data. Defaults to True.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<details class="args-for-xtb-calculator" open>
+  <summary>Args for xTB calculator</summary>
+  <p>water (str, optional): water solvation model (choose 'gbsa' or 'alpb')
+    alpb: ALPB solvation model (Analytical Linearized Poisson-Boltzmann).
+    gbsa: generalized Born (GB) model with Surface Area contributions.
+    Defaults to None.</p>
+</details>
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p><code>conf</code> with <code>conf.props['torsion']</code> set to a list of profile dicts, one per torsion,
+each with <code>indices</code>, <code>angle</code>, <code>E_rel(kcal/mol)</code>, and <code>torsion_angle_idx</code>
+(plus <code>frag</code> and <code>frag_indices</code> if <code>simplify</code>).</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="rdworks.torsion.wavefront" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>rdworks.torsion.wavefront</code>
+
+
+<a href="#rdworks.torsion.wavefront" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>TorsionDrive: torsion scans driven by wavefront propagation.</p>
+<p>Qiu, Y., Smith, D. G. A., Stern, C. D., Feng, M., Jang, H. &amp; Wang, L.-P.
+Driving torsion scans with wavefront propagation.
+J. Chem. Phys. 152, 244116 (2020). https://doi.org/10.1063/5.0009232</p>
+<p>Unlike <code>rdworks.torsion.sp_relaxation</code>, every grid point is a constrained optimization
+(the torsion angle is held fixed while all other degrees of freedom relax). Each optimized
+grid point seeds constrained optimizations at its neighboring grid points (the wavefront);
+whenever a grid point reaches a lower energy, it joins the next wavefront. The scan ends
+when no grid point improves, which removes the hysteresis of a one-directional scan.</p>
+<p>The results are stored in <code>conf.props['torsion']</code> in the same format as <code>torsion_scan()</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+<h3 id="rdworks.torsion.wavefront-attributes">Attributes<a href="#rdworks.torsion.wavefront-attributes" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.wavefront.logger" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.wavefront.logger" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<h3 id="rdworks.torsion.wavefront-classes">Classes<a href="#rdworks.torsion.wavefront-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.wavefront-functions">Functions:<a href="#rdworks.torsion.wavefront-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.wavefront.constrained_optimize" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">constrained_optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">force_constant</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.wavefront.constrained_optimize" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Optimize a copy of <code>conf</code> with the torsion angle <code>indices</code> held at <code>angle</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>starting conformer (not modified).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>calculator</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Callable">Callable</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>'MMFF94' (= 'MMFF'), 'MMFF94s', 'UFF', or ASE calculator;
+or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary', an AIMNet2 model such as
+'AIMNet2', or a UMA model such as 'UMA', which are delegated to the
+<code>constrained_optimize()</code> of <code>rdworks.torsion.openforcefield</code>, <code>rdworks.torsion.aimnet2</code>,
+or <code>rdworks.torsion.uma</code> with their own torsion restraints or constraints.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>indices</code></b>
+              (<code><span title="tuple">tuple</span>[<span title="int">int</span>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>atom indices (i,j,k,l) of the torsion angle.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>angle</code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>target torsion angle in degrees.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>force convergence limit of the ASE optimizer. Defaults to 0.05.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>max_iter</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>1000</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>max iterations of the optimizer. Defaults to 1000.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>force_constant</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>1000.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>force constant of the RDKit torsion constraint.
+Defaults to 1.0e3. Much stiffer constraints (e.g. 1.0e4) can make the RDKit
+minimizer stop early in higher-energy states.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>for an unsupported calculator (including 'xTB', which has no
+constrained optimization; use an ASE xTB calculator instead) or when
+the force field cannot be set up.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p>optimized copy with <code>E_tot(kcal/mol)</code> (unconstrained energy) and <code>Converged</code>
+in its props.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.wavefront.torsion_drive" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">torsion_drive</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">torsion_angle_idx</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">simplify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">energy_decrease_thresh</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">use_converged_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.wavefront.torsion_drive" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Calculates potential energy profiles for each torsion angle with TorsionDrive.</p>
+<p>TorsionDrive (https://doi.org/10.1063/5.0009232) scans a torsion angle on a periodic grid
+by wavefront propagation of constrained optimizations, so each grid point ends up with
+the lowest energy reachable from its neighbors.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>reference conformer.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>calculator</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Callable">Callable</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>'MMFF94' (= 'MMFF'), 'MMFF94s', 'UFF', or ASE calculator;
+or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary' (see <code>rdworks.torsion.openforcefield</code>);
+or an AIMNet2 model such as 'AIMNet2' (see <code>rdworks.torsion.aimnet2</code>);
+or a UMA model such as 'UMA' (see <code>rdworks.torsion.uma</code>).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>torsion_angle_idx</code></b>
+              (<code><span title="int">int</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>key to the torsion indices to calculate. Defaults to None (all).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>simplify</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>whether to use fragment surrogate. Defaults to True.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>interval</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>15.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>grid spacing of torsion angles in degree; 360 must be
+a multiple of it. Defaults to 15.0.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>fmax of ASE optimizer. Defaults to 0.05.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>max_iter</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>1000</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>max iterations of each constrained optimization. Defaults to 1000.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>energy_decrease_thresh</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.001</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>minimum energy decrease (kcal/mol) for a
+grid point to be updated and propagated. Defaults to 1.0e-3.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>use_converged_only</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>whether to use only converged data. Defaults to True.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p><code>conf</code> with <code>conf.props['torsion']</code> set to a list of profile dicts, one per torsion,
+each with <code>indices</code>, <code>angle</code>, <code>E_rel(kcal/mol)</code>, and <code>torsion_angle_idx</code>
+(plus <code>frag</code> and <code>frag_indices</code> if <code>simplify</code>).</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.wavefront.torsion_drive_profile" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">torsion_drive_profile</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">calculator</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">simplify</span><span class="p">,</span> <span class="n">interval</span><span class="p">,</span> <span class="n">fmax</span><span class="p">,</span> <span class="n">max_iter</span><span class="p">,</span> <span class="n">energy_decrease_thresh</span><span class="p">,</span> <span class="n">use_converged_only</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.wavefront.torsion_drive_profile" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Calculate potential energy profile for one torsion angle by wavefront propagation.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>reference conformer (not modified); its geometry seeds the scan.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>calculator</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Callable">Callable</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>'MMFF94' (= 'MMFF'), 'MMFF94s', 'UFF', or ASE calculator;
+or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary'; or an AIMNet2 model such as 'AIMNet2';
+or a UMA model such as 'UMA'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>indices</code></b>
+              (<code><span title="tuple">tuple</span>[<span title="int">int</span>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>atom indices (i,j,k,l) for a torsion angle.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>simplify</code></b>
+              (<code><span title="bool">bool</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>whether to use fragmentation.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>interval</code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>grid spacing in degrees; 360 must be a multiple of it.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>convergence limit of the ASE optimizer.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>max_iter</code></b>
+              (<code><span title="int">int</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>max iterations of each constrained optimization.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>energy_decrease_thresh</code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>a new result replaces a grid point only if it
+lowers the energy by more than this (kcal/mol).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>use_converged_only</code></b>
+              (<code><span title="bool">bool</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>whether to discard non-converged optimizations.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>if 360 is not a multiple of <code>interval</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="RuntimeError">RuntimeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>if no grid point has a (converged) energy.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>]</code>
+          –
+          <div class="doc-md-description">
+            <p>dict[str, list]: A dictionary containing the torsion energy profile with <code>indices</code>, <code>angle</code>,
+and <code>E_rel(kcal/mol)</code> (plus <code>frag</code> and <code>frag_indices</code> if <code>simplify</code>).
+E_rel = E - min(E), where E is the constrained-optimized energy at each grid point.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="rdworks.torsion.openforcefield" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>rdworks.torsion.openforcefield</code>
+
+
+<a href="#rdworks.torsion.openforcefield" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Energies and geometry optimizations with Amber GAFF/GAFF2 and OpenFF force fields (OpenMM).</p>
+<p>These functions follow <code>Conf.singlepoint()</code>, <code>Conf.optimize()</code>, and
+<code>rdworks.torsion.wavefront.constrained_optimize()</code> (same props, same return values), so they
+can be used for torsion scans and torsion drives.</p>
+<p>Force fields (<code>forcefield</code>, case-insensitive), or any explicit name of the same kind:
+    'GAFF'     -&gt; 'gaff-1.81'                              (openmmforcefields + AmberTools)
+    'GAFF2'    -&gt; 'gaff-2.11'                              (openmmforcefields + AmberTools)
+    'Parsley'  -&gt; 'openff_unconstrained-1.3.1.offxml'      (openff-toolkit)
+    'Sage'     -&gt; 'openff_unconstrained-2.3.0.offxml'      (openff-toolkit)
+    'Rosemary' -&gt; 'openff_unconstrained-3.0.0-rc1.offxml'  (openff-toolkit, release candidate)</p>
+<p>Partial charges (<code>charge_method</code>):
+    'nagl'     -&gt; OpenFF NAGL graph neural network AM1-BCC charges (openff-nagl; default, fast)
+    'am1bcc'   -&gt; AM1-BCC charges (needs AmberTools <code>sqm</code> or OpenEye)
+    any other <code>openff.toolkit.Molecule.assign_partial_charges()</code> method, e.g. 'gasteiger'</p>
+<p>All calculations are in the gas phase (no cutoff). OpenMM systems are cached per molecule
+(topology, atom order, and stereochemistry), force field, and charge method, so repeated
+calls on conformers of one molecule (e.g. a torsion scan) assign charges only once.</p>
+<p>Install the optional dependencies with <code>pip install rdworks[openff]</code> (OpenFF force fields);
+GAFF/GAFF2 also need <code>openmmforcefields</code> and <code>ambertools</code> from conda-forge.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+<h3 id="rdworks.torsion.openforcefield-attributes">Attributes<a href="#rdworks.torsion.openforcefield-attributes" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.openforcefield.EV_PER_A_TO_KJ_PER_MOL_NM" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">EV_PER_A_TO_KJ_PER_MOL_NM</span> <span class="o">=</span> <span class="mf">964.8533212</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.openforcefield.EV_PER_A_TO_KJ_PER_MOL_NM" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.openforcefield.FORCEFIELDS" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">FORCEFIELDS</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'gaff'</span><span class="p">:</span> <span class="s1">'gaff-1.81'</span><span class="p">,</span> <span class="s1">'gaff2'</span><span class="p">:</span> <span class="s1">'gaff-2.11'</span><span class="p">,</span> <span class="s1">'parsley'</span><span class="p">:</span> <span class="s1">'openff_unconstrained-1.3.1.offxml'</span><span class="p">,</span> <span class="s1">'sage'</span><span class="p">:</span> <span class="s1">'openff_unconstrained-2.3.0.offxml'</span><span class="p">,</span> <span class="s1">'rosemary'</span><span class="p">:</span> <span class="s1">'openff_unconstrained-3.0.0-rc1.offxml'</span><span class="p">}</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.openforcefield.FORCEFIELDS" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.openforcefield.KCAL_TO_KJ" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">KCAL_TO_KJ</span> <span class="o">=</span> <span class="mf">4.184</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.openforcefield.KCAL_TO_KJ" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.openforcefield.NAGL_MODEL" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">NAGL_MODEL</span> <span class="o">=</span> <span class="s1">'openff-gnn-am1bcc-0.1.0-rc.1.pt'</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.openforcefield.NAGL_MODEL" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.openforcefield.logger" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.openforcefield.logger" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<h3 id="rdworks.torsion.openforcefield-classes">Classes<a href="#rdworks.torsion.openforcefield-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.openforcefield-functions">Functions:<a href="#rdworks.torsion.openforcefield-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.openforcefield.constrained_optimize" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">constrained_optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">forcefield</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">force_constant</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">charge_method</span><span class="o">=</span><span class="s1">'nagl'</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.openforcefield.constrained_optimize" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Optimize a copy of <code>conf</code> with the torsion angle <code>indices</code> held at <code>angle</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>starting conformer (not modified).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>forcefield</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary', or a full
+force field name (see <code>resolve_forcefield()</code>).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>indices</code></b>
+              (<code><span title="tuple">tuple</span>[<span title="int">int</span>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>atom indices (i,j,k,l) of the torsion angle.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>angle</code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>target torsion angle in degrees.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>convergence limit of the max atomic force in eV/Angstrom.
+Defaults to 0.05.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>max_iter</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>1000</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>max iterations of the minimizer. Defaults to 1000.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>force_constant</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>1000.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>force constant of the harmonic torsion restraint
+in kcal/mol/rad^2. Defaults to 1.0e3.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>charge_method</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;nagl&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>partial charge method. Defaults to 'nagl'.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p>optimized copy with <code>E_tot(kcal/mol)</code> (energy without the restraint) and
+<code>Converged</code> in its props.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.openforcefield.is_supported" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">is_supported</span><span class="p">(</span><span class="n">calculator</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.openforcefield.is_supported" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Whether <code>calculator</code> names a GAFF or OpenFF force field handled by this module.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>calculator</code></b>
+              (<code><span title="str">str</span> | Callable</code>)
+          –
+          <div class="doc-md-description">
+            <p>calculator passed to torsion scans (name or ASE calculator).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>bool</code></b> (              <code><span title="bool">bool</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>True for 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary', 'gaff-<version>',
+or an OpenFF '.offxml' file name (case-insensitive short names).</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.openforcefield.optimize" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">forcefield</span><span class="o">=</span><span class="s1">'Sage'</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">charge_method</span><span class="o">=</span><span class="s1">'nagl'</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.openforcefield.optimize" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Optimize 3D geometry.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>conformer (with explicit hydrogens); its coordinates are updated.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>forcefield</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;Sage&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary', or a full
+force field name (see <code>resolve_forcefield()</code>). Defaults to 'Sage'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>convergence limit of the max atomic force in eV/Angstrom
+(same units as ASE). Defaults to 0.05.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>max_iter</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>1000</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>max iterations of the minimizer. Defaults to 1000.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>charge_method</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;nagl&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>partial charge method. Defaults to 'nagl'.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p><code>conf</code> with <code>E_tot_init(kcal/mol)</code>, <code>E_tot(kcal/mol)</code>, and <code>Converged</code> in its props.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.openforcefield.resolve_forcefield" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">resolve_forcefield</span><span class="p">(</span><span class="n">forcefield</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.openforcefield.resolve_forcefield" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns the full force field name for a short name ('GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary').</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>forcefield</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>short name, or a full name such as 'gaff-2.11' or
+'openff_unconstrained-2.2.1.offxml'.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>if <code>forcefield</code> is not a GAFF or OpenFF force field name.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>full force field name.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.openforcefield.singlepoint" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">singlepoint</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">forcefield</span><span class="o">=</span><span class="s1">'Sage'</span><span class="p">,</span> <span class="n">charge_method</span><span class="o">=</span><span class="s1">'nagl'</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.openforcefield.singlepoint" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Get potential energy and set <code>E_tot(kcal/mol)</code> in the conf.props.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>conformer (with explicit hydrogens).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>forcefield</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;Sage&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary', or a full
+force field name (see <code>resolve_forcefield()</code>). Defaults to 'Sage'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>charge_method</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;nagl&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>partial charge method. Defaults to 'nagl'.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p><code>conf</code> with <code>E_tot(kcal/mol)</code> in its props.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="rdworks.torsion.aimnet2" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>rdworks.torsion.aimnet2</code>
+
+
+<a href="#rdworks.torsion.aimnet2" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Energies and geometry optimizations with the AIMNet2 neural network potential.</p>
+<p>AIMNet2: https://github.com/isayevlab/aimnetcentral (<code>aimnet</code> package). Energies come from
+<code>aimnet.calculators.AIMNet2Calculator</code>; (constrained) geometry optimizations run with TorchSim
+(<code>torch-sim-atomistic</code>) through <code>aimnet.calculators.aimnet2torchsim.AIMNet2TorchSim</code>.</p>
+<p>These functions follow <code>Conf.singlepoint()</code>, <code>Conf.optimize()</code>, and
+<code>rdworks.torsion.wavefront.constrained_optimize()</code> (same props, same return values), so they
+can be used for torsion scans and torsion drives.</p>
+<p>Models (<code>model</code>, case-insensitive): any AIMNet2 registry name or alias, for example
+    'AIMNet2'         -&gt; 'aimnet2-wb97m-d3_0' (wB97M-D3; default)
+    'AIMNet2-B973c'   -&gt; 'aimnet2-b973c-d3_0' (B97-3c)
+    'AIMNet2-2025'    -&gt; 'aimnet2-b973c-2025-d3_0'
+    'AIMNet2-NSE'     -&gt; 'aimnet2-nse_0' (open-shell; uses <code>conf.spin</code> as multiplicity)
+Model files are downloaded on first use and cached by <code>aimnet</code>.</p>
+<p>Molecular charge (<code>conf.charge</code>) and, for NSE models, spin multiplicity (<code>conf.spin</code>) are
+passed to the model. Calculations are in the gas phase. AIMNet2 calculators are cached per
+model and device, so repeated calls (e.g. a torsion scan) load the model only once.</p>
+<p>Install the optional dependencies with <code>pip install rdworks[aimnet2]</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+<h3 id="rdworks.torsion.aimnet2-attributes">Attributes<a href="#rdworks.torsion.aimnet2-attributes" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.aimnet2.OPTIMIZERS" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">OPTIMIZERS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'fire'</span><span class="p">,</span> <span class="s1">'lbfgs'</span><span class="p">,</span> <span class="s1">'bfgs'</span><span class="p">,</span> <span class="s1">'gradient_descent'</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.aimnet2.OPTIMIZERS" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.aimnet2.logger" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.aimnet2.logger" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<h3 id="rdworks.torsion.aimnet2-classes">Classes<a href="#rdworks.torsion.aimnet2-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.aimnet2-functions">Functions:<a href="#rdworks.torsion.aimnet2-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.aimnet2.constrained_optimize" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">constrained_optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">force_constant</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">'fire'</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.aimnet2.constrained_optimize" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Optimize a copy of <code>conf</code> with the torsion angle <code>indices</code> held at <code>angle</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>starting conformer (not modified).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>model</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>AIMNet2 model name or alias, e.g. 'AIMNet2'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>indices</code></b>
+              (<code><span title="tuple">tuple</span>[<span title="int">int</span>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>atom indices (i,j,k,l) of the torsion angle.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>angle</code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>target torsion angle in degrees.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>convergence limit of the max atomic force in eV/Angstrom.
+Defaults to 0.05.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>max_iter</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>1000</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>max optimizer steps. Defaults to 1000.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>force_constant</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>1000.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>force constant of the harmonic torsion restraint
+in kcal/mol/rad^2. Defaults to 1.0e3.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>optimizer</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;fire&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>TorchSim optimizer. Defaults to 'fire'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>device</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'cpu', 'cuda', ... Defaults to None (CUDA if available).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p>optimized copy with <code>E_tot(kcal/mol)</code> (energy without the restraint) and
+<code>Converged</code> in its props.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.aimnet2.is_supported" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">is_supported</span><span class="p">(</span><span class="n">calculator</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.aimnet2.is_supported" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Whether <code>calculator</code> names an AIMNet2 model handled by this module.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>calculator</code></b>
+              (<code><span title="str">str</span> | Callable</code>)
+          –
+          <div class="doc-md-description">
+            <p>calculator passed to torsion scans (name or ASE calculator).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>bool</code></b> (              <code><span title="bool">bool</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>True for strings starting with 'AIMNet2' (case-insensitive), e.g. 'AIMNet2',
+'AIMNet2-B973c', or 'aimnet2-wb97m-d3_1'.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.aimnet2.optimize" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">'AIMNet2'</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">'fire'</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.aimnet2.optimize" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Optimize 3D geometry with TorchSim.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>conformer; its coordinates are updated.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>model</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;AIMNet2&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>AIMNet2 model name or alias. Defaults to 'AIMNet2'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>convergence limit of the max atomic force in eV/Angstrom
+(same units as ASE). Defaults to 0.05.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>max_iter</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>1000</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>max optimizer steps. Defaults to 1000.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>optimizer</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;fire&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>TorchSim optimizer: 'fire', 'lbfgs', 'bfgs', or
+'gradient_descent'. Defaults to 'fire'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>device</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'cpu', 'cuda', ... Defaults to None (CUDA if available).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p><code>conf</code> with <code>E_tot_init(kcal/mol)</code>, <code>E_tot(kcal/mol)</code>, and <code>Converged</code> in its props.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.aimnet2.singlepoint" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">singlepoint</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">'AIMNet2'</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.aimnet2.singlepoint" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Get potential energy and set <code>E_tot(kcal/mol)</code> in the conf.props.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>conformer.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>model</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;AIMNet2&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>AIMNet2 model name or alias. Defaults to 'AIMNet2'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>device</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'cpu', 'cuda', ... Defaults to None (CUDA if available).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p><code>conf</code> with <code>E_tot(kcal/mol)</code> in its props.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="rdworks.torsion.uma" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>rdworks.torsion.uma</code>
+
+
+<a href="#rdworks.torsion.uma" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Energies and geometry optimizations with the UMA machine-learned interatomic potential.</p>
+<p>UMA (Universal Model for Atoms): https://github.com/facebookresearch/fairchem (<code>fairchem-core</code>).
+Energies and forces come from <code>fairchem.core.FAIRChemCalculator</code> (an ASE calculator);
+(constrained) geometry optimizations run with ASE optimizers, and torsion angles are held
+with <code>ase.constraints.FixInternals</code>.</p>
+<p>These functions follow <code>Conf.singlepoint()</code>, <code>Conf.optimize()</code>, and
+<code>rdworks.torsion.wavefront.constrained_optimize()</code> (same props, same return values), so they
+can be used for torsion scans and torsion drives.</p>
+<p>Models (<code>model</code>, case-insensitive):
+    'UMA'                    -&gt; 'uma-s-1p2p1-ft-d4rev' (default)
+    any fairchem model name  -&gt; e.g. 'uma-s-1p2p1', 'uma-m-1p1', 'uma-s-1p2p1-ft-r2scan'
+Task (<code>task</code>): 'omol' (molecules; default), 'omat', 'oc20', 'odac', or 'omc'.</p>
+<p>With the 'omol' task, the molecular charge (<code>conf.charge</code>) and spin multiplicity (<code>conf.spin</code>)
+are passed to the model. Calculations are in the gas phase. Calculators are cached per model,
+task, and device, so repeated calls (e.g. a torsion scan) load the model only once.</p>
+<p>UMA checkpoints are gated on Hugging Face (https://huggingface.co/facebook/UMA): accept the
+license there and authenticate, e.g. with the <code>HF_TOKEN</code> environment variable or
+<code>huggingface-cli login</code>, before the first use. Install the optional dependencies with
+<code>pip install rdworks[uma]</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+<h3 id="rdworks.torsion.uma-attributes">Attributes<a href="#rdworks.torsion.uma-attributes" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.uma.DEFAULT_MODEL" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">DEFAULT_MODEL</span> <span class="o">=</span> <span class="s1">'uma-s-1p2p1-ft-d4rev'</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.uma.DEFAULT_MODEL" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.uma.DEFAULT_TASK" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">DEFAULT_TASK</span> <span class="o">=</span> <span class="s1">'omol'</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.uma.DEFAULT_TASK" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.uma.OPTIMIZERS" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">OPTIMIZERS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'FIRE'</span><span class="p">,</span> <span class="s1">'LBFGS'</span><span class="p">,</span> <span class="s1">'BFGS'</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.uma.OPTIMIZERS" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="rdworks.torsion.uma.logger" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#rdworks.torsion.uma.logger" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<h3 id="rdworks.torsion.uma-classes">Classes<a href="#rdworks.torsion.uma-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.uma-functions">Functions:<a href="#rdworks.torsion.uma-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.uma.constrained_optimize" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">constrained_optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">'FIRE'</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">DEFAULT_TASK</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.uma.constrained_optimize" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Optimize a copy of <code>conf</code> with the torsion angle <code>indices</code> held at <code>angle</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>starting conformer (not modified).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>model</code></b>
+              (<code><span title="str">str</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>'UMA' (= 'uma-s-1p2p1-ft-d4rev') or a fairchem model name.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>indices</code></b>
+              (<code><span title="tuple">tuple</span>[<span title="int">int</span>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>atom indices (i,j,k,l) of the torsion angle.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>angle</code></b>
+              (<code><span title="float">float</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>target torsion angle in degrees.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>convergence limit of the max atomic force in eV/Angstrom.
+Defaults to 0.05.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>max_iter</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>1000</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>max optimizer steps. Defaults to 1000.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>optimizer</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;FIRE&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>ASE optimizer: 'FIRE', 'LBFGS', or 'BFGS'. Defaults to 'FIRE'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>task</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code><a class="autorefs autorefs-internal" title="            DEFAULT_TASK = 'omol'
+
+  
+      module-attribute
+   (rdworks.torsion.uma.DEFAULT_TASK)" href="#rdworks.torsion.uma.DEFAULT_TASK">DEFAULT_TASK</a></code>
+)
+          –
+          <div class="doc-md-description">
+            <p>UMA task. Defaults to 'omol'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>device</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'cpu' or 'cuda'. Defaults to None (CUDA if available).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p>optimized copy with <code>E_tot(kcal/mol)</code> and <code>Converged</code> in its props. The torsion
+is held exactly by <code>FixInternals</code>, which adds no energy term.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.uma.is_supported" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">is_supported</span><span class="p">(</span><span class="n">calculator</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.uma.is_supported" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Whether <code>calculator</code> names a UMA model handled by this module.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>calculator</code></b>
+              (<code><span title="str">str</span> | Callable</code>)
+          –
+          <div class="doc-md-description">
+            <p>calculator passed to torsion scans (name or ASE calculator).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>bool</code></b> (              <code><span title="bool">bool</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>True for strings starting with 'UMA' (case-insensitive), e.g. 'UMA' or
+'uma-s-1p2p1-ft-d4rev'.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.uma.optimize" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">'UMA'</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">'FIRE'</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">DEFAULT_TASK</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.uma.optimize" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Optimize 3D geometry with an ASE optimizer.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>conformer; its coordinates are updated.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>model</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;UMA&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'UMA' (= 'uma-s-1p2p1-ft-d4rev') or a fairchem model name.
+Defaults to 'UMA'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>convergence limit of the max atomic force in eV/Angstrom.
+Defaults to 0.05.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>max_iter</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>1000</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>max optimizer steps. Defaults to 1000.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>optimizer</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;FIRE&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>ASE optimizer: 'FIRE', 'LBFGS', or 'BFGS'. Defaults to 'FIRE'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>task</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code><a class="autorefs autorefs-internal" title="            DEFAULT_TASK = 'omol'
+
+  
+      module-attribute
+   (rdworks.torsion.uma.DEFAULT_TASK)" href="#rdworks.torsion.uma.DEFAULT_TASK">DEFAULT_TASK</a></code>
+)
+          –
+          <div class="doc-md-description">
+            <p>UMA task. Defaults to 'omol'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>device</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'cpu' or 'cuda'. Defaults to None (CUDA if available).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p><code>conf</code> with <code>E_tot_init(kcal/mol)</code>, <code>E_tot(kcal/mol)</code>, and <code>Converged</code> in its props.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.uma.resolve_model" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">resolve_model</span><span class="p">(</span><span class="n">model</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.uma.resolve_model" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns the fairchem model name ('UMA' -&gt; 'uma-s-1p2p1-ft-d4rev').</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>if <code>model</code> is not a UMA model name.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.uma.singlepoint" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">singlepoint</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">'UMA'</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">DEFAULT_TASK</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.uma.singlepoint" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Get potential energy and set <code>E_tot(kcal/mol)</code> in the conf.props.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>conf</code></b>
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>conformer.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>model</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;UMA&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'UMA' (= 'uma-s-1p2p1-ft-d4rev') or a fairchem model name.
+Defaults to 'UMA'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>task</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code><a class="autorefs autorefs-internal" title="            DEFAULT_TASK = 'omol'
+
+  
+      module-attribute
+   (rdworks.torsion.uma.DEFAULT_TASK)" href="#rdworks.torsion.uma.DEFAULT_TASK">DEFAULT_TASK</a></code>
+)
+          –
+          <div class="doc-md-description">
+            <p>UMA task. Defaults to 'omol'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>device</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'cpu' or 'cuda'. Defaults to None (CUDA if available).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Conf</code></b> (              <code><a class="autorefs autorefs-internal" title="            rdworks.conf.Conf" href="../conf/#rdworks.conf.Conf">Conf</a></code>
+)          –
+          <div class="doc-md-description">
+            <p><code>conf</code> with <code>E_tot(kcal/mol)</code> in its props.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="rdworks.torsion.atom_indices" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>rdworks.torsion.atom_indices</code>
+
+
+<a href="#rdworks.torsion.atom_indices" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Rotatable-bond (dihedral a-b-c-d) detection.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h3 id="rdworks.torsion.atom_indices-functions">Functions:<a href="#rdworks.torsion.atom_indices-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.atom_indices.get_torsion_angle_atom_indices" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">get_torsion_angle_atom_indices</span><span class="p">(</span><span class="n">rdmol</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.atom_indices.get_torsion_angle_atom_indices" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Determine dihedral angle atoms (a-b-c-d) and rotating group for each rotatable bond (b-c).</p>
+<p>The bond b-c is split into two fragments. The smaller fragment (by heavy atom count)
+is the rotating group and must contain at least three heavy atoms.
+A rotatable bond is skipped when:
+    - b or c has no neighbor other than H, F, Cl, Br, or I to define a or d
+    - a-b or c-d is in a small ring (3 or 4 atoms)
+    - a and d are in the same ring (macrocycle)</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>rdmol</code></b>
+              (<code><span title="rdkit.Chem.Mol">Mol</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>molecule.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>strict</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>whether to exclude amide/imide/ester/acid bonds. Defaults to True.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="list">list</span>[<span title="tuple">tuple</span>]</code>
+          –
+          <div class="doc-md-description">
+            <p>list[tuple[int, int, int, int, tuple[int, ...], tuple[int, ...]]]:
+[   (a, b, c, d, rot_atom_indices, fix_atom_indices),
+    (a, b, c, d, rot_atom_indices, fix_atom_indices),
+    ...,
+]</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="rdworks.torsion.fragment" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>rdworks.torsion.fragment</code>
+
+
+<a href="#rdworks.torsion.fragment" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Torsion fragment creation around a rotatable bond.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<h3 id="rdworks.torsion.fragment-classes">Classes<a href="#rdworks.torsion.fragment-classes" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.fragment-functions">Functions:<a href="#rdworks.torsion.fragment-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.fragment.create_torsion_fragment" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">create_torsion_fragment</span><span class="p">(</span><span class="n">rdmol</span><span class="p">,</span> <span class="n">torsion_indices</span><span class="p">,</span> <span class="n">wbo_tolerance</span><span class="o">=</span><span class="mf">0.03</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.fragment.create_torsion_fragment" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Create a close surrogate fragment that captures the PES of the intended torsion.</p>
+<p>Fragmentation aims to preserve the local chemical environment around the targeted torsion
+while increasing calculation speed and avoiding potential complications. To avoid oversimplification
+and inaccurate approximation, two strategies are combined:
+    - fragment candidates are generated by a set of reasonably empirical rules
+    - further filtered by Wiberg bond order (WBO) calculated by semi-empirical QM. It has
+    been shown that the Wiberg bond order (WBO) provides a fast and robust measure of
+    whether a torsion profile has been disrupted by fragmentation. Any fragment that causes
+    WBO difference larger than <code>wbo_tolerance</code> will be excluded.
+    WBO filtering is used only if xTB is available.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>rdmol</code></b>
+              (<code><span title="rdkit.Chem.Mol">Mol</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>molecule.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>torsion_indices</code></b>
+              (<code><span title="tuple">tuple</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>(i, j, k, l, atoms to be rotated, atoms to be fixed)</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>wbo_tolerance</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.03</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>maximum allowed WBO change at the j-k bond.
+Defaults to 0.03.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="rdkit.Chem.Mol">Mol</span></code>
+          –
+          <div class="doc-md-description">
+            <p>(Chem.Mol: fragment molecule,</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="tuple">tuple</span>[<span title="int">int</span>, ...]</code>
+          –
+          <div class="doc-md-description">
+            <p>tuple[int, ...]: fragment atom indices of (i, j, k, l),</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<b><code>bool</code></b> (              <code><span title="bool">bool</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>True if fragmented,</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<b><code>bool</code></b> (              <code><span title="bool">bool</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>True if WBO filtering is used)</p>
+          </div>
+        </li>
+    </ul>
+
+
+<details class="references" open>
+  <summary>References</summary>
+  <p>https://pubs.acs.org/doi/10.1021/acs.jcim.2c01153
+https://www.biorxiv.org/content/10.1101/2020.08.27.270934v2</p>
+</details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="rdworks.torsion.plot" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>rdworks.torsion.plot</code>
+
+
+<a href="#rdworks.torsion.plot" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Plot data (torsion angle vs. relative energy) from torsion scan results.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+<h3 id="rdworks.torsion.plot-functions">Functions:<a href="#rdworks.torsion.plot-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.torsion.plot.get_torsion_plot_data" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">get_torsion_plot_data</span><span class="p">(</span><span class="n">torsion_profiles</span><span class="p">,</span> <span class="n">idx</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#rdworks.torsion.plot.get_torsion_plot_data" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns plot data (torsion angle vs. relative energy) from torsion scan results.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>torsion_profiles</code></b>
+              (<code><span title="list">list</span>[<span title="dict">dict</span>]</code>)
+          –
+          <div class="doc-md-description">
+            <p>torsion profiles, i.e. <code>props['torsion']</code> set by
+<code>torsion_scan()</code> or <code>torsion_drive()</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>idx</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>0-based torsion angle index.
+Defaults to None (all torsion angles).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="dict">dict</span></code>
+          –
+          <div class="doc-md-description">
+            <p>{'idx': list, 'angle': list, 'E_rel(kcal/mol)': list}</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "search.highlight", "search.suggest", "search.share", "content.code.select", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

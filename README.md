@@ -6,6 +6,8 @@ Many rdworks functions work like pandas and can be chained into a workflow.
 
 ## Installation
 
+rdworks requires Python 3.12 or later.
+
 ```sh
 $ pip install rdworks
 
@@ -15,6 +17,55 @@ $ pip install git+https://github.com/sunghunbae/rdworks.git
 # or if you use uv package/project manager
 $ uv add rdworks
 ```
+
+The core package covers compound libraries, stereoisomers, tautomers, conformers,
+microstates, and torsion scans with the RDKit force fields (`MMFF94`, `MMFF94s`, `UFF`)
+or any ASE calculator.
+
+### Optional calculators
+
+`Conf.singlepoint()`, `Conf.optimize()`, `torsion_scan()`, and `torsion_drive()` accept
+the calculators below once their dependencies are installed:
+
+| `calculator` | What it is | Install |
+| --- | --- | --- |
+| `'MMFF94'`, `'MMFF94s'`, `'UFF'` | RDKit force fields | included |
+| ASE calculator object | any ASE calculator | the calculator's own package |
+| `'xTB'` | GFN2-xTB (supports `water='gbsa'` or `'alpb'`) | `xtb` executable on `PATH`, e.g. `conda install -c conda-forge xtb` |
+| `'Parsley'`, `'Sage'`, `'Rosemary'` | OpenFF force fields with OpenMM | `pip install "rdworks[openff]"` |
+| `'GAFF'`, `'GAFF2'` | Amber GAFF/GAFF2 with OpenMM | `rdworks[openff]` plus `conda install -c conda-forge openmmforcefields ambertools` |
+| `'AIMNet2'`, `'AIMNet2-B973c'`, ... | AIMNet2 neural network potential; optimizations with TorchSim | `pip install "rdworks[aimnet2]"` |
+
+```sh
+# both optional groups
+$ pip install "rdworks[openff,aimnet2]"
+```
+
+Notes:
+
+* GAFF/GAFF2 and OpenFF calculations run in the gas phase and use OpenFF NAGL AM1-BCC
+  partial charges by default. With AmberTools installed, the functions in
+  `rdworks.torsion.openforcefield` also accept `charge_method='am1bcc'`.
+* AIMNet2 model files are downloaded on first use. AIMNet2 uses a CUDA GPU when available.
+* `torsion_drive()` runs TorsionDrive (https://doi.org/10.1063/5.0009232): constrained
+  optimizations on a periodic grid with wavefront propagation. It supports every
+  calculator above except `'xTB'`.
+
+### Development with pixi
+
+`pyproject.toml` defines a [pixi](https://pixi.sh) workspace (conda-forge) and a conda
+package build:
+
+```sh
+$ pixi install                 # default environment
+$ pixi run -e test test        # run the test suite
+$ pixi run -e test lint-imports  # check the import layering contract
+$ pixi run -e openff test      # with OpenFF, GAFF/GAFF2 (openmmforcefields, ambertools)
+$ pixi run -e aimnet2 test     # with AIMNet2 and TorchSim
+$ pixi build                   # build a conda package (.conda)
+```
+
+Tests for an optional calculator are skipped when its packages are not installed.
 
 ## Usage
 

@@ -40,6 +40,12 @@ aimnet2 = [
     "aimnet>=0.2.6",
     "torch-sim-atomistic>=0.6.2",
 ]
+# UMA machine-learned interatomic potential (rdworks.torsion.uma); checkpoints are gated on
+# Hugging Face (facebook/UMA), so accept the license and set HF_TOKEN before first use.
+# Tested with fairchem-core 2.26.0, whose model registry includes uma-s-1p2p1-ft-d4rev.
+uma = [
+    "fairchem-core>=2.26.0",
+]
 
 [project.urls]
 Homepage        = "https://github.com/sunghunbae/rdworks"
@@ -107,6 +113,8 @@ test = { features = ["test"], solve-group = "default" }
 openff = { features = ["openff", "test"], solve-group = "openff" }
 # feature generated from [project.optional-dependencies].aimnet2 (installed from PyPI)
 aimnet2 = { features = ["aimnet2", "test"], solve-group = "aimnet2" }
+# feature generated from [project.optional-dependencies].uma (installed from PyPI)
+uma = { features = ["uma", "test"], solve-group = "uma" }
 
 # The `dev` feature is generated from [dependency-groups].dev (installed from PyPI)
 [tool.pixi.tasks]

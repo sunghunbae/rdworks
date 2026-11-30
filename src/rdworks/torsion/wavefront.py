@@ -25,7 +25,7 @@ from rdkit import Chem
 from rdkit.Chem import rdForceFieldHelpers
 from rdworks.std import clean_2d
 from rdworks.torsion.fragment import create_torsion_fragment
-from rdworks.torsion import aimnet2, openforcefield
+from rdworks.torsion import aimnet2, openforcefield, uma
 import rdworks.units
 
 if TYPE_CHECKING:
@@ -52,10 +52,10 @@ def constrained_optimize(
     Args:
         conf (Conf): starting conformer (not modified).
         calculator (str | Callable): 'MMFF94' (= 'MMFF'), 'MMFF94s', 'UFF', or ASE calculator;
-            or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary', or an AIMNet2 model such as
-            'AIMNet2', which are delegated to `rdworks.torsion.openforcefield.constrained_optimize()`
-            or `rdworks.torsion.aimnet2.constrained_optimize()` with their own default
-            restraint force constants (kcal/mol/rad^2).
+            or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary', an AIMNet2 model such as
+            'AIMNet2', or a UMA model such as 'UMA', which are delegated to the
+            `constrained_optimize()` of `rdworks.torsion.openforcefield`, `rdworks.torsion.aimnet2`,
+            or `rdworks.torsion.uma` with their own torsion restraints or constraints.
         indices (tuple[int, ...]): atom indices (i,j,k,l) of the torsion angle.
         angle (float): target torsion angle in degrees.
         fmax (float, optional): force convergence limit of the ASE optimizer. Defaults to 0.05.
@@ -73,7 +73,7 @@ def constrained_optimize(
         Conf: optimized copy with `E_tot(kcal/mol)` (unconstrained energy) and `Converged`
             in its props.
     """
-    for backend in (openforcefield, aimnet2):
+    for backend in (openforcefield, aimnet2, uma):
         if backend.is_supported(calculator):
             return backend.constrained_optimize(
                 conf, calculator, indices, angle, fmax=fmax, max_iter=max_iter
@@ -154,7 +154,8 @@ def torsion_drive_profile(
     Args:
         conf (Conf): reference conformer (not modified); its geometry seeds the scan.
         calculator (str | Callable): 'MMFF94' (= 'MMFF'), 'MMFF94s', 'UFF', or ASE calculator;
-            or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary'; or an AIMNet2 model such as 'AIMNet2'.
+            or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary'; or an AIMNet2 model such as 'AIMNet2';
+            or a UMA model such as 'UMA'.
         indices (tuple[int, ...]): atom indices (i,j,k,l) for a torsion angle.
         simplify (bool): whether to use fragmentation.
         interval (float): grid spacing in degrees; 360 must be a multiple of it.
@@ -272,7 +273,8 @@ def torsion_drive(
         conf (Conf): reference conformer.
         calculator (str | Callable): 'MMFF94' (= 'MMFF'), 'MMFF94s', 'UFF', or ASE calculator;
             or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary' (see `rdworks.torsion.openforcefield`);
-            or an AIMNet2 model such as 'AIMNet2' (see `rdworks.torsion.aimnet2`).
+            or an AIMNet2 model such as 'AIMNet2' (see `rdworks.torsion.aimnet2`);
+            or a UMA model such as 'UMA' (see `rdworks.torsion.uma`).
         torsion_angle_idx (int | None): key to the torsion indices to calculate. Defaults to None (all).
         simplify (bool, optional): whether to use fragment surrogate. Defaults to True.
         interval (float, optional): grid spacing of torsion angles in degree; 360 must be

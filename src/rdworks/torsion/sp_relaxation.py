@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from rdkit import Chem
 from rdworks.std import clean_2d
 from rdworks.torsion.fragment import create_torsion_fragment
-from rdworks.torsion import aimnet2, openforcefield
+from rdworks.torsion import aimnet2, openforcefield, uma
 
 if TYPE_CHECKING:
     # only for type hints; a runtime import would be circular (rdworks.conf imports rdworks.torsion)
@@ -35,7 +35,8 @@ def torsion_energy_profile(
         conf (Conf): reference conformer.
         calculator (str | Callable): 'MMFF', 'UFF', 'xTB' or ASE calculator, passed to `conf.optimize()`;
             or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary' (see `rdworks.torsion.openforcefield`);
-            or an AIMNet2 model such as 'AIMNet2' (see `rdworks.torsion.aimnet2`).
+            or an AIMNet2 model such as 'AIMNet2' (see `rdworks.torsion.aimnet2`);
+            or a UMA model such as 'UMA' (see `rdworks.torsion.uma`).
         indices (tuple[int, ...]): atom indices (i,j,k,l) for a torsion angle
         simplify (bool, optional): whether to use fragmentation.
         interval (float, optional): angle intervals.
@@ -55,8 +56,8 @@ def torsion_energy_profile(
             E_rel = E_init - median(E_last), shifted so that its minimum is 0.
     """
 
-    # GAFF/OpenFF force fields and AIMNet2 models are handled by their own modules
-    backend = next((m for m in (openforcefield, aimnet2) if m.is_supported(calculator)), None)
+    # GAFF/OpenFF force fields, AIMNet2 models, and UMA models are handled by their own modules
+    backend = next((m for m in (openforcefield, aimnet2, uma) if m.is_supported(calculator)), None)
     if backend is not None and water is not None:
         raise ValueError(f"{calculator} calculations are in the gas phase; water={water!r} is not supported")
 
@@ -133,7 +134,8 @@ def torsion_scan(
         conf (Conf): reference conformer.
         calculator (str | Callable): 'MMFF', 'UFF', 'xTB', ASE calculator, passed to `conf.optimize()`;
             or 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary' (see `rdworks.torsion.openforcefield`);
-            or an AIMNet2 model such as 'AIMNet2' (see `rdworks.torsion.aimnet2`).
+            or an AIMNet2 model such as 'AIMNet2' (see `rdworks.torsion.aimnet2`);
+            or a UMA model such as 'UMA' (see `rdworks.torsion.uma`).
         torsion_angle_idx (int | None): key to the torsion indices to calculate. Defaults to None (all).
         simplify (bool, optional): whether to use fragment surrogate. Defaults to True.
         interval (float, optional): interval of torsion angles in degree. Defaults to 20.0.

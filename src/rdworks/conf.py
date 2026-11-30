@@ -17,7 +17,7 @@ from rdkit.Chem import rdMolTransforms, rdmolops, rdFreeSASA
 from PIL import Image
 
 from rdworks.torsion import get_torsion_angle_atom_indices
-from rdworks.torsion import aimnet2, openforcefield
+from rdworks.torsion import aimnet2, openforcefield, uma
 from rdworks.xtb.wrapper import GFN2xTB
 from rdworks.batch import Batch, prepare_batches  # noqa: F401 (re-exported)
 import rdworks.writers as rwio  # shared writers (to_xyz, to_sdf, to_svg, ...)
@@ -431,6 +431,9 @@ class Conf:
                 `AIMNet2`, `AIMNet2-B973c`, ... - AIMNet2 neural network potential models in the
                     gas phase, see `rdworks.torsion.aimnet2.singlepoint()`. Needs
                     `pip install rdworks[aimnet2]`.
+                `UMA` (= `uma-s-1p2p1-ft-d4rev`, task 'omol') or another fairchem UMA model,
+                    see `rdworks.torsion.uma.singlepoint()`. Needs `pip install rdworks[uma]`
+                    and Hugging Face access to the gated facebook/UMA checkpoints.
 
         Args for xTB:
             water (str, optional): water solvation model (choose 'gbsa' or 'alpb')
@@ -439,12 +442,13 @@ class Conf:
                 Defaults to None.
 
         Raises:
-            ValueError: if `water` is given for a GAFF/OpenFF force field or an AIMNet2 model.
+            ValueError: if `water` is given for a GAFF/OpenFF force field, an AIMNet2 model,
+                or a UMA model.
 
         Returns:
             float | None: potential energy in kcal/mol or None.
         """
-        for backend in (openforcefield, aimnet2):
+        for backend in (openforcefield, aimnet2, uma):
             if backend.is_supported(calculator):
                 if water is not None:
                     raise ValueError(
@@ -550,11 +554,15 @@ class Conf:
                 `AIMNet2`, `AIMNet2-B973c`, ... - AIMNet2 neural network potential models in the
                     gas phase, optimized with TorchSim FIRE, see `rdworks.torsion.aimnet2.optimize()`.
                     Needs `pip install rdworks[aimnet2]`.
+                `UMA` (= `uma-s-1p2p1-ft-d4rev`, task 'omol') or another fairchem UMA model,
+                    optimized with ASE FIRE, see `rdworks.torsion.uma.optimize()`. Needs
+                    `pip install rdworks[uma]` and Hugging Face access to facebook/UMA.
             fmax (float, optional): fmax for the calculator convergence. Defaults to 0.05.
             max_iter (int, optional): max iterations for the calculator. Defaults to 1000.
 
         Raises:
-            ValueError: if `water` is given for a GAFF/OpenFF force field or an AIMNet2 model.
+            ValueError: if `water` is given for a GAFF/OpenFF force field, an AIMNet2 model,
+                or a UMA model.
 
         Args for xTB calculator:
             water (str, optional): water solvation model (choose 'gbsa' or 'alpb')
@@ -565,7 +573,7 @@ class Conf:
         Returns:
             Self: self
         """
-        for backend in (openforcefield, aimnet2):
+        for backend in (openforcefield, aimnet2, uma):
             if backend.is_supported(calculator):
                 if water is not None:
                     raise ValueError(

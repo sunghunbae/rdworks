@@ -14,6 +14,9 @@ Submodules:
     aimnet2:       AIMNet2 neural network potential single points and (constrained)
                    optimizations with TorchSim (optional dependencies: rdworks[aimnet2]);
                    use `from rdworks.torsion import aimnet2` (not re-exported)
+    uma:           UMA (fairchem) single points and (constrained) optimizations with ASE
+                   (optional dependencies: rdworks[uma]); use `from rdworks.torsion import uma`
+                   (not re-exported)
     plot:          plot data from torsion scan results
 
 The public functions are re-exported here, so `from rdworks.torsion import ...`

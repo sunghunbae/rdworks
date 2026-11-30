@@ -35,10 +35,20 @@ the calculators below once their dependencies are installed:
 | `'Parsley'`, `'Sage'`, `'Rosemary'` | OpenFF force fields with OpenMM | `pip install "rdworks[openff]"` |
 | `'GAFF'`, `'GAFF2'` | Amber GAFF/GAFF2 with OpenMM | `rdworks[openff]` plus `conda install -c conda-forge openmmforcefields ambertools` |
 | `'AIMNet2'`, `'AIMNet2-B973c'`, ... | AIMNet2 neural network potential; optimizations with TorchSim | `pip install "rdworks[aimnet2]"` |
+| `'UMA'` (= `uma-s-1p2p1-ft-d4rev`), or another UMA model name | fairchem UMA machine-learned potential, `omol` task for molecules; optimizations with ASE | `pip install "rdworks[uma]"` and Hugging Face access to the UMA checkpoints (see below) |
 
 ```sh
-# both optional groups
-$ pip install "rdworks[openff,aimnet2]"
+# all optional groups
+$ pip install "rdworks[openff,aimnet2,uma]"
+```
+
+UMA checkpoints are gated. Request access at https://huggingface.co/facebook/UMA, then
+authenticate before the first calculation, for example:
+
+```sh
+$ export HF_TOKEN=<your Hugging Face token>
+# or
+$ huggingface-cli login
 ```
 
 Notes:
@@ -46,7 +56,11 @@ Notes:
 * GAFF/GAFF2 and OpenFF calculations run in the gas phase and use OpenFF NAGL AM1-BCC
   partial charges by default. With AmberTools installed, the functions in
   `rdworks.torsion.openforcefield` also accept `charge_method='am1bcc'`.
-* AIMNet2 model files are downloaded on first use. AIMNet2 uses a CUDA GPU when available.
+* AIMNet2 and UMA model files are downloaded on first use, and both use a CUDA GPU when
+  available.
+* UMA uses the molecule's charge (`conf.charge`) and spin multiplicity (`conf.spin`) with the
+  `omol` task. `rdworks.torsion.uma` functions also accept `task=` and `optimizer=`
+  (`'FIRE'`, `'LBFGS'`, `'BFGS'`).
 * `torsion_drive()` runs TorsionDrive (https://doi.org/10.1063/5.0009232): constrained
   optimizations on a periodic grid with wavefront propagation. It supports every
   calculator above except `'xTB'`.
@@ -62,6 +76,7 @@ $ pixi run -e test test        # run the test suite
 $ pixi run -e test lint-imports  # check the import layering contract
 $ pixi run -e openff test      # with OpenFF, GAFF/GAFF2 (openmmforcefields, ambertools)
 $ pixi run -e aimnet2 test     # with AIMNet2 and TorchSim
+$ pixi run -e uma test         # with fairchem UMA (needs HF_TOKEN for the model tests)
 $ pixi build                   # build a conda package (.conda)
 ```
 

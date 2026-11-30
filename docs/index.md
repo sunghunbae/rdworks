@@ -1,10 +1,12 @@
 # RDWORKS
 
-Rdworks is inspired by pandas. 
+rdworks is inspired by pandas. 
 Many rdworks functions work like pandas and can be chained into a workflow.
 
 
 ## Installation
+
+rdworks requires Python 3.12 or later.
 
 ```sh
 $ pip install rdworks
@@ -15,6 +17,70 @@ $ pip install git+https://github.com/sunghunbae/rdworks.git
 # or if you use uv package/project manager
 $ uv add rdworks
 ```
+
+The core package covers compound libraries, stereoisomers, tautomers, conformers,
+microstates, and torsion scans with the RDKit force fields (`MMFF94`, `MMFF94s`, `UFF`)
+or any ASE calculator.
+
+### Optional calculators
+
+`Conf.singlepoint()`, `Conf.optimize()`, `torsion_scan()`, and `torsion_drive()` accept
+the calculators below once their dependencies are installed:
+
+| `calculator` | What it is | Install |
+| --- | --- | --- |
+| `'MMFF94'`, `'MMFF94s'`, `'UFF'` | RDKit force fields | included |
+| ASE calculator object | any ASE calculator | the calculator's own package |
+| `'xTB'` | GFN2-xTB (supports `water='gbsa'` or `'alpb'`) | `xtb` executable on `PATH`, e.g. `conda install -c conda-forge xtb` |
+| `'Parsley'`, `'Sage'`, `'Rosemary'` | OpenFF force fields with OpenMM | `pip install "rdworks[openff]"` |
+| `'GAFF'`, `'GAFF2'` | Amber GAFF/GAFF2 with OpenMM | `rdworks[openff]` plus `conda install -c conda-forge openmmforcefields ambertools` |
+| `'AIMNet2'`, `'AIMNet2-B973c'`, ... | AIMNet2 neural network potential; optimizations with TorchSim | `pip install "rdworks[aimnet2]"` |
+| `'UMA'` (= `uma-s-1p2p1-ft-d4rev`), or another UMA model name | fairchem UMA machine-learned potential, `omol` task for molecules; optimizations with ASE | `pip install "rdworks[uma]"` and Hugging Face access to the UMA checkpoints (see below) |
+
+```sh
+# all optional groups
+$ pip install "rdworks[openff,aimnet2,uma]"
+```
+
+UMA checkpoints are gated. Request access at https://huggingface.co/facebook/UMA, then
+authenticate before the first calculation, for example:
+
+```sh
+$ export HF_TOKEN=<your Hugging Face token>
+# or
+$ huggingface-cli login
+```
+
+Notes:
+
+* GAFF/GAFF2 and OpenFF calculations run in the gas phase and use OpenFF NAGL AM1-BCC
+  partial charges by default. With AmberTools installed, the functions in
+  `rdworks.torsion.openforcefield` also accept `charge_method='am1bcc'`.
+* AIMNet2 and UMA model files are downloaded on first use, and both use a CUDA GPU when
+  available.
+* UMA uses the molecule's charge (`conf.charge`) and spin multiplicity (`conf.spin`) with the
+  `omol` task. `rdworks.torsion.uma` functions also accept `task=` and `optimizer=`
+  (`'FIRE'`, `'LBFGS'`, `'BFGS'`).
+* `torsion_drive()` runs TorsionDrive (https://doi.org/10.1063/5.0009232): constrained
+  optimizations on a periodic grid with wavefront propagation. It supports every
+  calculator above except `'xTB'`.
+
+### Development with pixi
+
+`pyproject.toml` defines a [pixi](https://pixi.sh) workspace (conda-forge) and a conda
+package build:
+
+```sh
+$ pixi install                 # default environment
+$ pixi run -e test test        # run the test suite
+$ pixi run -e test lint-imports  # check the import layering contract
+$ pixi run -e openff test      # with OpenFF, GAFF/GAFF2 (openmmforcefields, ambertools)
+$ pixi run -e aimnet2 test     # with AIMNet2 and TorchSim
+$ pixi run -e uma test         # with fairchem UMA (needs HF_TOKEN for the model tests)
+$ pixi build                   # build a conda package (.conda)
+```
+
+Tests for an optional calculator are skipped when its packages are not installed.
 
 ## Usage
 
@@ -86,7 +152,7 @@ assert len(difference) == 0
 
 ```py
 from rdworks import Mol
-from batchopt import BatchOptimizer
+from batchopt import BatchOptimizer  # optional external batch optimizer
 
 
 mol = Mol(smiles, name)
@@ -115,21 +181,54 @@ lowest_energy_conf_serialized = mol.confs[0].serialize()
 conf = Conf().deserialize(lowest_energy_conf_serialized)
 ```
 
-### Profile Torsion Angle Energies
+### Calculate Energies and Optimize Geometries
+
+`calculator` can be any of the calculators listed under
+[Optional calculators](#optional-calculators).
+
 ```py
-from batchopt import BatchSinglePointer
+from rdworks import Mol
 
 
-conf = conf.calculate_sp_torsion_energies(
-        calculator = BatchSinglePointer,
-        torsion_angle_idx = torsion_angle_idx,
-        simplify = simplify,
-        interval = interval,
-        water = water,
-        batchsize_atoms = batchsize_atoms,
-    )
+mol = Mol("CC(=O)Nc1ccc(O)cc1", "acetaminophen").make_confs(n=10)
+mol = mol.optimize_confs(calculator="MMFF94")   # or 'Sage', 'GAFF2', 'AIMNet2', 'UMA', ...
+mol = mol.sort_confs()
+
+conf = mol.confs[0]
+conf.singlepoint("AIMNet2")                       # sets conf.props['E_tot(kcal/mol)']
+conf.optimize("Sage", fmax=0.05)                 # sets 'E_tot_init(kcal/mol)', 'E_tot(kcal/mol)', 'Converged'
+```
+
+### Profile Torsion Angle Energies
+
+Two scan methods store the same profile format, a list of dicts with `indices`, `angle`,
+`E_rel(kcal/mol)`, and `torsion_angle_idx` (plus `frag` and `frag_indices` when the
+torsion is scanned on a fragment, `simplify=True`):
+
+* `torsion_scan()` sets each torsion angle and relaxes the whole structure. It is fast, but
+  the torsion angle drifts during relaxation.
+* `torsion_drive()` runs TorsionDrive (https://doi.org/10.1063/5.0009232): constrained
+  optimizations on a periodic grid with wavefront propagation, so each grid point keeps
+  the lowest energy reachable from its neighbors and the scan has no hysteresis.
+
+```py
+from rdworks.torsion import torsion_drive, get_torsion_plot_data
+
+
+# torsion_scan on the first (lowest-energy) conformer; results in mol.props['torsion']
+mol = mol.torsion_scan(calculator="MMFF94", interval=20.0)
+plot_data = mol.to_plot_data_torsion_angle_vs_energy()   # {'idx', 'angle', 'E_rel(kcal/mol)'}
+
+# TorsionDrive on a conformer; results in conf.props['torsion']
+conf = mol.confs[0]
+conf.get_torsion_angle_atoms()                   # [(5, 4, 3, 1)]: atom indices of each rotatable torsion
+conf = torsion_drive(conf, calculator="Sage", torsion_angle_idx=0, interval=15.0)
+plot_data = get_torsion_plot_data(conf.props["torsion"])
 results = conf.serialize()
 ```
+
+The notebook `notebook/torsion_forcefield_comparison` compares Sage, GAFF2, and MMFF94
+torsion profiles with AIMNet2.
 
 ### Generate Microstates
 

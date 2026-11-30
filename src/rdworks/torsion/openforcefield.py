@@ -62,7 +62,7 @@ def is_supported(calculator) -> bool:
     """Whether `calculator` names a GAFF or OpenFF force field handled by this module.
 
     Args:
-        calculator: calculator passed to torsion scans (str or ASE calculator).
+        calculator (str | Callable): calculator passed to torsion scans (name or ASE calculator).
 
     Returns:
         bool: True for 'GAFF', 'GAFF2', 'Parsley', 'Sage', 'Rosemary', 'gaff-<version>',

@@ -1453,11 +1453,12 @@ class Mol:
         It uses the first conformer as a reference.
 
         Args:
-            calculator (str | Callable): 'MMFF', 'UFF', 'xTB' or ASE calculator.
+            calculator (str | Callable): 'MMFF', 'UFF', 'xTB' or ASE calculator; or 'GAFF', 'GAFF2',
+                'Parsley', 'Sage', 'Rosemary', 'AIMNet2', or 'UMA' (see `Conf.optimize()`).
             torsion_angle_idx (int | None): torsion index to calculate. Defaults to None (all).
             simplify (bool, optional): whether to use fragment surrogate. Defaults to True.
             fmax (float, optional): fmax of ASE optimizer. Defaults to 0.05.
-            interval (float, optional): interval of torsion angles in degree. Defaults to 15.0.
+            interval (float, optional): interval of torsion angles in degree. Defaults to 20.0.
             use_converged_only (bool, optional): whether to use only converged data. Defaults to True.
 
         Args for xTB calculator:

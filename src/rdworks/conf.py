@@ -671,18 +671,16 @@ class Conf:
         water: str | None = None,
         use_converged_only: bool = True,
     ) -> Self:
-        """Calculates potential energy profiles for each torsion angle using ASE or BatchOptimizer.
+        """Calculates potential energy profiles for each torsion angle (see `rdworks.torsion.torsion_scan()`).
 
         Args:
-            calculator (str | Callable): 'MMFF', 'UFF', 'xTB', ASE calculator, or BatchOptimizer.
+            calculator (str | Callable): 'MMFF', 'UFF', 'xTB', or ASE calculator; or 'GAFF', 'GAFF2',
+                'Parsley', 'Sage', 'Rosemary', 'AIMNet2', or 'UMA' (see `Conf.optimize()`).
             torsion_angle_idx (int | None): key to the torsion indices to calculate. Defaults to None (all).
             simplify (bool, optional): whether to use fragment surrogate. Defaults to True.
             fmax (float, optional): fmax of ASE optimizer. Defaults to 0.05.
-            interval (float, optional): interval of torsion angles in degree. Defaults to 15.0.
+            interval (float, optional): interval of torsion angles in degree. Defaults to 20.0.
             use_converged_only (bool, optional): whether to use only converged data. Defaults to True.
-            batchsize_atoms (int, optional): maximum number of atoms in a single batch.
-                Setting any number smaller than conf.natoms to disable batch optimization.
-                Defaults to 0.
 
         Args for xTB calculator:
             water (str, optional): water solvation model (choose 'gbsa' or 'alpb')

@@ -47,7 +47,7 @@ def is_supported(calculator) -> bool:
     """Whether `calculator` names an AIMNet2 model handled by this module.
 
     Args:
-        calculator: calculator passed to torsion scans (str or ASE calculator).
+        calculator (str | Callable): calculator passed to torsion scans (name or ASE calculator).
 
     Returns:
         bool: True for strings starting with 'AIMNet2' (case-insensitive), e.g. 'AIMNet2',

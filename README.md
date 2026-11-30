@@ -152,7 +152,7 @@ assert len(difference) == 0
 
 ```py
 from rdworks import Mol
-from batchopt import BatchOptimizer
+from batchopt import BatchOptimizer  # optional external batch optimizer
 
 
 mol = Mol(smiles, name)
@@ -181,21 +181,54 @@ lowest_energy_conf_serialized = mol.confs[0].serialize()
 conf = Conf().deserialize(lowest_energy_conf_serialized)
 ```
 
-### Profile Torsion Angle Energies
+### Calculate Energies and Optimize Geometries
+
+`calculator` can be any of the calculators listed under
+[Optional calculators](#optional-calculators).
+
 ```py
-from batchopt import BatchSinglePointer
+from rdworks import Mol
 
 
-conf = conf.calculate_sp_torsion_energies(
-        calculator = BatchSinglePointer,
-        torsion_angle_idx = torsion_angle_idx,
-        simplify = simplify,
-        interval = interval,
-        water = water,
-        batchsize_atoms = batchsize_atoms,
-    )
+mol = Mol("CC(=O)Nc1ccc(O)cc1", "acetaminophen").make_confs(n=10)
+mol = mol.optimize_confs(calculator="MMFF94")   # or 'Sage', 'GAFF2', 'AIMNet2', 'UMA', ...
+mol = mol.sort_confs()
+
+conf = mol.confs[0]
+conf.singlepoint("AIMNet2")                       # sets conf.props['E_tot(kcal/mol)']
+conf.optimize("Sage", fmax=0.05)                 # sets 'E_tot_init(kcal/mol)', 'E_tot(kcal/mol)', 'Converged'
+```
+
+### Profile Torsion Angle Energies
+
+Two scan methods store the same profile format, a list of dicts with `indices`, `angle`,
+`E_rel(kcal/mol)`, and `torsion_angle_idx` (plus `frag` and `frag_indices` when the
+torsion is scanned on a fragment, `simplify=True`):
+
+* `torsion_scan()` sets each torsion angle and relaxes the whole structure. It is fast, but
+  the torsion angle drifts during relaxation.
+* `torsion_drive()` runs TorsionDrive (https://doi.org/10.1063/5.0009232): constrained
+  optimizations on a periodic grid with wavefront propagation, so each grid point keeps
+  the lowest energy reachable from its neighbors and the scan has no hysteresis.
+
+```py
+from rdworks.torsion import torsion_drive, get_torsion_plot_data
+
+
+# torsion_scan on the first (lowest-energy) conformer; results in mol.props['torsion']
+mol = mol.torsion_scan(calculator="MMFF94", interval=20.0)
+plot_data = mol.to_plot_data_torsion_angle_vs_energy()   # {'idx', 'angle', 'E_rel(kcal/mol)'}
+
+# TorsionDrive on a conformer; results in conf.props['torsion']
+conf = mol.confs[0]
+conf.get_torsion_angle_atoms()                   # [(5, 4, 3, 1)]: atom indices of each rotatable torsion
+conf = torsion_drive(conf, calculator="Sage", torsion_angle_idx=0, interval=15.0)
+plot_data = get_torsion_plot_data(conf.props["torsion"])
 results = conf.serialize()
 ```
+
+The notebook `notebook/torsion_forcefield_comparison` compares Sage, GAFF2, and MMFF94
+torsion profiles with AIMNet2.
 
 ### Generate Microstates
 

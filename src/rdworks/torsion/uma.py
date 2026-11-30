@@ -49,7 +49,7 @@ def is_supported(calculator) -> bool:
     """Whether `calculator` names a UMA model handled by this module.
 
     Args:
-        calculator: calculator passed to torsion scans (str or ASE calculator).
+        calculator (str | Callable): calculator passed to torsion scans (name or ASE calculator).
 
     Returns:
         bool: True for strings starting with 'UMA' (case-insensitive), e.g. 'UMA' or

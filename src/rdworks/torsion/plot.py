@@ -6,7 +6,7 @@ def get_torsion_plot_data(torsion_profiles: list[dict], idx: int | None = None) 
 
     Args:
         torsion_profiles (list[dict]): torsion profiles, i.e. `props['torsion']` set by
-            `calculate_torsion_energies()` or `calculate_sp_torsion_energies()`.
+            `torsion_scan()` or `torsion_drive()`.
         idx (int, optional): 0-based torsion angle index.
             Defaults to None (all torsion angles).
 

@@ -1519,6 +1519,9 @@ rdkit.Chem.Mol input. Defaults to False.</p>
         </li>
         <li class="doc-section-item field-body">
             <b><code>**kwargs</code></b>
+              (<code>Any</code>, default:
+                  <code>{}</code>
+)
           –
           <div class="doc-md-description">
             <p>additional keyword arguments passed to MolLibr.compute().</p>
@@ -2729,7 +2732,8 @@ charges even if the neutralization introduces an overall formal charge on the mo
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>rdmol (Chem.Mol) </code></b>
+            <b><code>rdmol</code></b>
+              (<code><span title="rdkit.Chem.Mol">Mol</span></code>)
           –
           <div class="doc-md-description">
             <p>molecule (not to be modified).</p>

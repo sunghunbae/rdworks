@@ -1420,10 +1420,10 @@ for Butina clustering. Defaults to 0.3 (i.e. similarity &gt;= 0.7).</p>
         <p>Change settings for parallel computing.</p>
 
 
-<p><span class="doc-section-title">Parameters:</span></p>
+<p><span class="doc-section-title">Other Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>max_workers</code></b>
+          <b><code>max_workers</code></b>
               (<code><span title="int">int</span></code>)
           –
           <div class="doc-md-description">
@@ -1431,7 +1431,7 @@ for Butina clustering. Defaults to 0.3 (i.e. similarity &gt;= 0.7).</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>chunksize</code></b>
+          <b><code>chunksize</code></b>
               (<code><span title="int">int</span></code>)
           –
           <div class="doc-md-description">
@@ -1439,7 +1439,7 @@ for Butina clustering. Defaults to 0.3 (i.e. similarity &gt;= 0.7).</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>progress</code></b>
+          <b><code>progress</code></b>
               (<code><span title="bool">bool</span></code>)
           –
           <div class="doc-md-description">
@@ -2311,28 +2311,40 @@ charges: (N,)</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>path (str | Path | None) </code></b>
+            <b><code>path</code></b>
+              (<code><span title="str">str</span> | <span title="pathlib.Path">Path</span> | None</code>, default:
+                  <code>None</code>
+)
           –
           <div class="doc-md-description">
             <p>output filename or path; None returns the SDF strings.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>confs (bool) </code></b>
+            <b><code>confs</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
           –
           <div class="doc-md-description">
             <p>whether to write 3D coordinates and conformer properties. Defaults to False.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>props (bool) </code></b>
+            <b><code>props</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
           –
           <div class="doc-md-description">
             <p>whether to write SDF properties. Defaults to True.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>separate (bool) </code></b>
+            <b><code>separate</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
           –
           <div class="doc-md-description">
             <p>write each molecule to separate files. Defaults to False.</p>

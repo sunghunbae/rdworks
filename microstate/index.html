@@ -5039,7 +5039,7 @@ p_{i, pH} &amp;= \frac {exp(-\beta \Delta G_{i, pH})}{\sum_{i} exp(-\beta \Delta
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>pH</code></b>
+            <b><code>ph_values</code></b>
               (<code><span title="numpy.ndarray">ndarray</span></code>)
           –
           <div class="doc-md-description">
@@ -5178,7 +5178,7 @@ array of populations with shape of (number of states, number of pH).</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>energies</code></b>
+            <b><code>dG</code></b>
               (<code><span title="list">list</span>[<span title="float">float</span>] | <span title="numpy.ndarray">ndarray</span></code>)
           –
           <div class="doc-md-description">
@@ -5304,14 +5304,18 @@ array of populations with shape of (number of states, number of pH).</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>energies (list[float] | np.ndarray) </code></b>
+            <b><code>energies</code></b>
+              (<code><span title="list">list</span>[<span title="float">float</span>] | <span title="numpy.ndarray">ndarray</span></code>)
           –
           <div class="doc-md-description">
             <p>energies</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>beta (float) </code></b>
+            <b><code>beta</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>1.0</code>
+)
           –
           <div class="doc-md-description">
             <p><span class="arithmatex">\( \beta = \frac{1}{k_{B}T} \)</span> (Kcal/mol)</p>
@@ -5359,14 +5363,18 @@ changing the temperature means changing the value of <span class="arithmatex">\(
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>energies (list[float] | np.ndarray) </code></b>
+            <b><code>energies</code></b>
+              (<code><span title="list">list</span>[<span title="float">float</span>] | <span title="numpy.ndarray">ndarray</span></code>)
           –
           <div class="doc-md-description">
             <p>energies</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>beta (float) </code></b>
+            <b><code>beta</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>1.0</code>
+)
           –
           <div class="doc-md-description">
             <p><span class="arithmatex">\( \beta = \frac{1}{ k_{B} T } \)</span> (Kcal/mol)</p>
@@ -5470,7 +5478,10 @@ T is the absolute temperature of the system in Kelvin.</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>T (float) </code></b>
+            <b><code>T</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>298.15</code>
+)
           –
           <div class="doc-md-description">
             <p>temperature in Kelvin unit. Defaults to 298.15.</p>

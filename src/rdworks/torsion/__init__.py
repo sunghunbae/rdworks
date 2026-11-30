@@ -11,6 +11,9 @@ Submodules:
     openforcefield: GAFF/GAFF2/OpenFF (Parsley, Sage, Rosemary) single points and (constrained)
                    optimizations with OpenMM (optional dependencies: rdworks[openff]);
                    use `from rdworks.torsion import openforcefield` (not re-exported)
+    aimnet2:       AIMNet2 neural network potential single points and (constrained)
+                   optimizations with TorchSim (optional dependencies: rdworks[aimnet2]);
+                   use `from rdworks.torsion import aimnet2` (not re-exported)
     plot:          plot data from torsion scan results
 
 The public functions are re-exported here, so `from rdworks.torsion import ...`

@@ -168,6 +168,19 @@ def test_conf_optimize_with_forcefield(biphenyl, forcefield):
         conf.copy().optimize(forcefield, water="alpb")
 
 
+@pytest.mark.parametrize("forcefield", ["Sage", FORCEFIELDS[-1]])  # Sage, GAFF2
+def test_conf_singlepoint_with_forcefield(biphenyl, forcefield):
+    conf, _ = biphenyl
+    work = conf.copy()
+    out = work.singlepoint(forcefield)
+    assert out is work
+    ref = off.singlepoint(conf.copy(), forcefield)
+    assert out.props["E_tot(kcal/mol)"] == pytest.approx(ref.props["E_tot(kcal/mol)"], abs=1e-6)
+    np.testing.assert_allclose(out.positions, conf.positions)  # coordinates unchanged
+    with pytest.raises(ValueError, match="gas phase"):
+        conf.copy().singlepoint(forcefield, water="gbsa")
+
+
 def test_conf_torsion_scan_method_with_forcefield(biphenyl):
     conf, _ = biphenyl
     work = conf.copy()

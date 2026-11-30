@@ -17,7 +17,7 @@ from rdkit.Chem import rdMolTransforms, rdmolops, rdFreeSASA
 from PIL import Image
 
 from rdworks.torsion import get_torsion_angle_atom_indices
-from rdworks.torsion import openforcefield
+from rdworks.torsion import aimnet2, openforcefield
 from rdworks.xtb.wrapper import GFN2xTB
 from rdworks.batch import Batch, prepare_batches  # noqa: F401 (re-exported)
 import rdworks.writers as rwio  # shared writers (to_xyz, to_sdf, to_svg, ...)
@@ -424,6 +424,13 @@ class Conf:
                     such as random conformer generation, to produce more physically plausible
                     and stable structures.
                 'xTB' - GFN2-xTB
+                `GAFF`, `GAFF2`, `Parsley`, `Sage`, `Rosemary` - Amber GAFF/GAFF2 and OpenFF
+                    force fields with OpenMM in the gas phase (NAGL AM1-BCC charges), see
+                    `rdworks.torsion.openforcefield.singlepoint()`. Needs `pip install rdworks[openff]`
+                    (GAFF/GAFF2 also need conda-forge `openmmforcefields` and `ambertools`).
+                `AIMNet2`, `AIMNet2-B973c`, ... - AIMNet2 neural network potential models in the
+                    gas phase, see `rdworks.torsion.aimnet2.singlepoint()`. Needs
+                    `pip install rdworks[aimnet2]`.
 
         Args for xTB:
             water (str, optional): water solvation model (choose 'gbsa' or 'alpb')
@@ -431,9 +438,21 @@ class Conf:
                 gbsa: generalized Born (GB) model with Surface Area contributions.
                 Defaults to None.
 
+        Raises:
+            ValueError: if `water` is given for a GAFF/OpenFF force field or an AIMNet2 model.
+
         Returns:
             float | None: potential energy in kcal/mol or None.
         """
+        for backend in (openforcefield, aimnet2):
+            if backend.is_supported(calculator):
+                if water is not None:
+                    raise ValueError(
+                        f"{calculator} calculations are in the gas phase; water={water!r} is not supported"
+                    )
+                # sets E_tot(kcal/mol)
+                return backend.singlepoint(self, calculator)
+
         if isinstance(calculator, str):
             if calculator.lower() == "xTB".lower():
                 results = GFN2xTB(self.rdmol).singlepoint(water=water)
@@ -528,11 +547,14 @@ class Conf:
                     force fields with OpenMM in the gas phase (NAGL AM1-BCC charges), see
                     `rdworks.torsion.openforcefield.optimize()`. Needs `pip install rdworks[openff]`
                     (GAFF/GAFF2 also need conda-forge `openmmforcefields` and `ambertools`).
+                `AIMNet2`, `AIMNet2-B973c`, ... - AIMNet2 neural network potential models in the
+                    gas phase, optimized with TorchSim FIRE, see `rdworks.torsion.aimnet2.optimize()`.
+                    Needs `pip install rdworks[aimnet2]`.
             fmax (float, optional): fmax for the calculator convergence. Defaults to 0.05.
             max_iter (int, optional): max iterations for the calculator. Defaults to 1000.
 
         Raises:
-            ValueError: if `water` is given for a GAFF/OpenFF force field.
+            ValueError: if `water` is given for a GAFF/OpenFF force field or an AIMNet2 model.
 
         Args for xTB calculator:
             water (str, optional): water solvation model (choose 'gbsa' or 'alpb')
@@ -543,13 +565,14 @@ class Conf:
         Returns:
             Self: self
         """
-        if openforcefield.is_supported(calculator):
-            if water is not None:
-                raise ValueError(
-                    f"{calculator} calculations are in the gas phase; water={water!r} is not supported"
-                )
-            # sets E_tot_init(kcal/mol), E_tot(kcal/mol), Converged and updates coordinates
-            return openforcefield.optimize(self, calculator, fmax=fmax, max_iter=max_iter)
+        for backend in (openforcefield, aimnet2):
+            if backend.is_supported(calculator):
+                if water is not None:
+                    raise ValueError(
+                        f"{calculator} calculations are in the gas phase; water={water!r} is not supported"
+                    )
+                # sets E_tot_init(kcal/mol), E_tot(kcal/mol), Converged and updates coordinates
+                return backend.optimize(self, calculator, fmax=fmax, max_iter=max_iter)
 
         if isinstance(calculator, str):
             PE_start = self.singlepoint(calculator).props.get("E_tot(kcal/mol)")

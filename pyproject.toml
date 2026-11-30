@@ -34,6 +34,12 @@ openff = [
     "openff-nagl>=0.6.0",
     "openff-nagl-models>=2025.9.0",
 ]
+# AIMNet2 neural network potential (rdworks.torsion.aimnet2); TorchSim runs the optimizations.
+# Both are PyPI-only (torch-sim-atomistic is not on conda-forge).
+aimnet2 = [
+    "aimnet>=0.2.6",
+    "torch-sim-atomistic>=0.6.2",
+]
 
 [project.urls]
 Homepage        = "https://github.com/sunghunbae/rdworks"
@@ -99,6 +105,8 @@ default = { solve-group = "default" }
 dev = { features = ["dev", "test"], solve-group = "default" }
 test = { features = ["test"], solve-group = "default" }
 openff = { features = ["openff", "test"], solve-group = "openff" }
+# feature generated from [project.optional-dependencies].aimnet2 (installed from PyPI)
+aimnet2 = { features = ["aimnet2", "test"], solve-group = "aimnet2" }
 
 # The `dev` feature is generated from [dependency-groups].dev (installed from PyPI)
 [tool.pixi.tasks]

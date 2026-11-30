@@ -399,7 +399,7 @@ class MolLibr:
     def compute(self, **kwargs) -> Self:
         """Change settings for parallel computing.
 
-        Args:
+        Other Parameters:
             max_workers (int, optional): max number of workers. Defaults to 4.
             chunksize (int, optional): chunksize of splitted workload. Defaults to 10.
             progress (bool, optional): whether to show progress bar. Defaults to False.
@@ -897,10 +897,10 @@ class MolLibr:
         `dirname/filename.sdf.gz` -> `dirname/filename_{molecule name}.sdf.gz`
 
         Args:
-            path (str | Path | None) : output filename or path; None returns the SDF strings.
-            confs (bool) : whether to write 3D coordinates and conformer properties. Defaults to False.
-            props (bool) : whether to write SDF properties. Defaults to True.
-            separate (bool) : write each molecule to separate files. Defaults to False.
+            path (str | Path | None): output filename or path; None returns the SDF strings.
+            confs (bool): whether to write 3D coordinates and conformer properties. Defaults to False.
+            props (bool): whether to write SDF properties. Defaults to True.
+            separate (bool): write each molecule to separate files. Defaults to False.
 
         Returns:
             str | None: SDF strings if `path` is None.

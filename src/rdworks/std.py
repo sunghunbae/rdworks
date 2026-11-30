@@ -160,7 +160,7 @@ def neutralize_atoms(rdmol: Chem.Mol) -> Chem.Mol:
     charges even if the neutralization introduces an overall formal charge on the molecule.
 
     Args:
-        rdmol (Chem.Mol) : molecule (not to be modified).
+        rdmol (Chem.Mol): molecule (not to be modified).
 
     Returns:
         Chem.Mol: neutralized copy of molecule.

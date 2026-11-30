@@ -193,6 +193,8 @@ def compute(fn: Callable, largs: list, **kwargs) -> list:
         fn (Callable): function (or class) to call; must be picklable for
             `max_workers > 1`.
         largs (list): a list of argument tuples, one tuple per call.
+
+    Other Parameters:
         max_workers (int, optional): number of worker processes. Defaults to 1 (serial).
         chunksize (int, optional): number of calls sent to a worker at once. Defaults to 10.
         progress (bool, optional): whether to show a progress bar. Defaults to False.
@@ -264,7 +266,7 @@ def fix_decimals_in_list(in_list: list, decimals: int = 2) -> list:
     """Fixes the decimal places of all float values in a list.
 
     Args:
-        list: The list to fix.
+        in_list (list): The list to fix.
         decimals (int): The number of decimal places to fix the float values to.
 
     Returns:
@@ -288,7 +290,7 @@ def fix_decimals_in_dict(in_dict: dict, decimals: int = 2) -> dict:
     """Fixes the decimal places of all float values in a dictionary.
 
     Args:
-        dictionary: The dictionary to fix.
+        in_dict (dict): The dictionary to fix.
         decimals (int): The number of decimal places to fix the float values to.
 
     Returns:

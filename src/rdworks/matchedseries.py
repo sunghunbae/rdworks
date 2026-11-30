@@ -7,7 +7,7 @@ import numpy as np
 import math
 
 from collections import defaultdict
-from typing import List, Tuple, Union, Iterator
+from typing import List, Tuple, Union, Iterator, TYPE_CHECKING
 
 from rdkit import Chem, Geometry
 from rdkit.Chem import Draw, AllChem, rdMMPA, rdDepictor
@@ -16,10 +16,13 @@ from rdworks.descriptor import rd_descriptor_f
 from rdworks.mollibr import MolLibr
 from rdworks.view import render_svg
 
+if TYPE_CHECKING:
+    from PIL import Image
+
 logger = logging.getLogger(__name__)
 
 
-def get_attachment_orientation(mol: Chem.Mol, dummy_atom_idx: int | None = None):
+def get_attachment_orientation(mol: Chem.Mol, dummy_atom_idx: int | None = None) -> dict:
     """
     Get the orientation of attachment points (dummy atoms) in a molecule.
 
@@ -106,10 +109,9 @@ def orient_rgroup_to_attachment(
     Orient an R-group molecule to match the attachment point orientation of a scaffold.
 
     Args:
-        scaffold_mol: Scaffold molecule with dummy atom
         rgroup_mol: R-group molecule with dummy atom
-        scaffold_dummy_idx: Index of dummy atom in scaffold
-        rgroup_dummy_idx: Index of dummy atom in R-group
+        scaffold_orientations: orientations of the scaffold attachment points, as returned
+            by `get_attachment_orientation()` (dummy atom index -> orientation info)
 
     Returns:
         Oriented R-group molecule
@@ -241,7 +243,7 @@ def get_average_bond_length(mol: Chem.Mol, bond_type: str = "C-C") -> float:
 
 def scale_molecule_coordinates(
     mol: Chem.Mol, target_bond_length: float, reference_bond_type: str = "any"
-):
+) -> Chem.Mol:
     """
     Scale molecule coordinates to achieve a target bond length.
 
@@ -339,7 +341,7 @@ def create_uniform_grid_image(
     sub_img_size: tuple[int, int] = (300, 300),
     target_bond_length: float | None = None,
     reference_bond_type: str = "C-C",
-):
+) -> "Image.Image":
     """
     Create a grid image of molecules with uniform scaling.
 

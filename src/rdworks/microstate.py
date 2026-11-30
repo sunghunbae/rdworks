@@ -83,7 +83,7 @@ def beta_constant(T: float = 298.15) -> float:
     (i.e. \\( k_{B} T \\) = 0.5925 kcal/mol).
 
     Args:
-        T (float) : temperature in Kelvin unit. Defaults to 298.15.
+        T (float): temperature in Kelvin unit. Defaults to 298.15.
     """
     return 1.0 / (1.987204259e-3 * T)
 
@@ -114,8 +114,8 @@ def Boltzmann_weights(
     changing the temperature means changing the value of \\( \\beta \\).
 
     Args:
-        energies (list[float] | np.ndarray) : energies
-        beta (float) : \\( \\beta = \\frac{1}{ k_{B} T } \\) (Kcal/mol)
+        energies (list[float] | np.ndarray): energies
+        beta (float): \\( \\beta = \\frac{1}{ k_{B} T } \\) (Kcal/mol)
 
     Returns:
         np.ndarray
@@ -139,8 +139,8 @@ def Boltzmann_weighted_average(
         \\]
 
     Args:
-        energies (list[float] | np.ndarray) : energies
-        beta (float) : \\( \\beta = \\frac{1}{k_{B}T} \\) (Kcal/mol)
+        energies (list[float] | np.ndarray): energies
+        beta (float): \\( \\beta = \\frac{1}{k_{B}T} \\) (Kcal/mol)
 
     Returns:
         float
@@ -1541,7 +1541,7 @@ class StateNetwork:
         """Set energies to states.
 
         Args:
-            energies (list[float] | np.ndarray): list or array of energies.
+            dG (list[float] | np.ndarray): list or array of energies.
 
         Returns:
             Self: self
@@ -1678,7 +1678,7 @@ class StateNetwork:
         \\]
 
         Args:
-            pH (np.ndarray): array of pH values.
+            ph_values (np.ndarray): array of pH values.
             C (float): constant for pH-dependent dG calculation. Defaults to ln(10).
             beta (float, optional): \\( \\beta = \\frac{1}{k_{B} T} \\). Defaults to 1.0.
 

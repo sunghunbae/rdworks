@@ -50,7 +50,7 @@ def complete_stereoisomers(
         std (bool, optional): whether to standardize the input. Only applies to SMILES or
             rdkit.Chem.Mol input. Defaults to False.
         override (bool, optional): whether to override input stereoisomers. Defaults to False.
-        **kwargs: additional keyword arguments passed to MolLibr.compute().
+        **kwargs (Any): additional keyword arguments passed to MolLibr.compute().
 
     Raises:
         TypeError: if `molecular_input` is not rdworks.Mol, SMILES, or rdkit.Chem.Mol object.

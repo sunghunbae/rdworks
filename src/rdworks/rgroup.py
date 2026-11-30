@@ -57,6 +57,7 @@ def connect_core_and_chains(combi_smiles: str) -> Mol | None:
     and n is the atom map number.
     It is modified from the Patrick Walters' work,
     [Re: [Rdkit-discuss] reassembling a molecule from R-groups](https://sourceforge.net/p/rdkit/mailman/message/36294482/).
+
     Examples:
         >>> combi_smiles = "CN(C)CC(Br)c1cc([*:2])c([*:1])cn1.[H]C([H])([H])[*:1].[H][*:2]"
         >>> m = connect_core_and_chains(combi_smiles)

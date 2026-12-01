@@ -196,6 +196,16 @@ $ pixi run -e uma test             # with fairchem UMA (needs HF_TOKEN for the m
 $ pixi build                       # build a conda package (.conda)
 ```
 
+The `default`, `dev`, and `test` environments are locked for Linux (x86-64, aarch64), macOS
+(Intel, Apple silicon), and Windows. The optional-calculator environments are limited by the
+platforms their dependencies are built for:
+
+| Environment | Platforms | Not available because |
+| --- | --- | --- |
+| `openff` | Linux x86-64 and aarch64, macOS | `ambertools` is not built for Windows |
+| `aimnet2` | Linux x86-64, macOS on Apple silicon, Windows | no PyTorch >= 2.10 for Intel macOS; `warp-lang` needs glibc >= 2.34 on Linux aarch64 |
+| `uma` | Linux x86-64, macOS 14+ on Apple silicon, Windows | same as `aimnet2`; PyTorch 2.13 needs macOS 14 |
+
 ## Usage
 
 ### Process Compound Library

@@ -14,7 +14,6 @@ from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from tqdm import tqdm
 
-from rdworks.cluster.autograph.centroid import centroid_medoid
 
 
 def _json_default(obj: Any) -> Any:
@@ -398,6 +397,29 @@ def _QT_clustering(
     largest_C = set(C[0][0])
     clusters.append(largest_C)
     _QT_clustering(rmsd_matrix, G - largest_C, threshold, clusters)
+
+
+def centroid_medoid(cluster_assignment: list, rmsd_matrix: np.ndarray) -> list:
+    """Returns the medoid of each cluster.
+
+    The medoid is the member whose sum of distances to the other members of its cluster
+    is minimal.
+
+    Args:
+        cluster_assignment (list): cluster index of each item.
+        rmsd_matrix (np.ndarray): symmetric pairwise distance matrix.
+
+    Returns:
+        list: item index of the medoid of each cluster, in the order of
+            `sorted(set(cluster_assignment))`.
+    """
+    N = rmsd_matrix.shape[0]
+    centroids = []
+    for C in sorted(set(cluster_assignment)):
+        members = [x for x in range(N) if cluster_assignment[x] == C]
+        submatrix = rmsd_matrix[members, :][:, members]
+        centroids.append(members[np.argmin(np.sum(submatrix, axis=1))])
+    return centroids
 
 
 def QT(rmsd_matrix: np.ndarray, threshold: float) -> tuple:

@@ -14,7 +14,7 @@ from rdkit.Chem import Draw, AllChem, rdMMPA, rdDepictor
 
 from rdworks.descriptor import rd_descriptor_f
 from rdworks.mollibr import MolLibr
-from rdworks.view import render_svg
+from rdworks.io.view import render_svg
 
 if TYPE_CHECKING:
     from PIL import Image

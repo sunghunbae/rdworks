@@ -12,13 +12,6 @@ from rdworks.torsion import (
 )
 
 
-def _biphenyl_conf():
-    conf = Mol(molecule="c1ccccc1-c1ccccc1", name="biphenyl").make_confs(n=1).confs[0]
-    ta = conf.get_torsion_angle_atoms()
-    assert len(ta) == 1
-    return conf, ta[0]
-
-
 def _drive(conf, ijkl, start, interval=30.0):
     seed = conf.copy().set_torsion_angle(*ijkl, start)
     return torsion_drive_profile(
@@ -34,8 +27,8 @@ def _drive(conf, ijkl, start, interval=30.0):
     )
 
 
-def test_constrained_optimize_holds_torsion_angle():
-    conf, ijkl = _biphenyl_conf()
+def test_constrained_optimize_holds_torsion_angle(biphenyl):
+    conf, ijkl = biphenyl
     before = conf.get_torsion_angle(*ijkl)
     for angle in (-150.0, 0.0, 45.0, 90.0):
         opt = constrained_optimize(conf, "MMFF94", ijkl, angle)
@@ -46,8 +39,8 @@ def test_constrained_optimize_holds_torsion_angle():
     assert conf.get_torsion_angle(*ijkl) == pytest.approx(before)
 
 
-def test_torsion_drive_biphenyl_profile():
-    conf, ijkl = _biphenyl_conf()
+def test_torsion_drive_biphenyl_profile(biphenyl):
+    conf, ijkl = biphenyl
     profile = _drive(conf, ijkl, start=0.0)
     angles = profile["angle"]
     E = dict(zip(angles, profile["E_rel(kcal/mol)"]))
@@ -65,9 +58,9 @@ def test_torsion_drive_biphenyl_profile():
             assert E[a] == pytest.approx(E[b], abs=0.05)
 
 
-def test_torsion_drive_is_independent_of_starting_angle():
+def test_torsion_drive_is_independent_of_starting_angle(biphenyl):
     # wavefront propagation removes the hysteresis of a one-directional scan
-    conf, ijkl = _biphenyl_conf()
+    conf, ijkl = biphenyl
     profiles = [_drive(conf, ijkl, start)["E_rel(kcal/mol)"] for start in (0.0, 45.0, 90.0, -140.0)]
     spread = np.max(profiles, axis=0) - np.min(profiles, axis=0)
     assert spread.max() <= 0.05
@@ -92,8 +85,8 @@ def test_torsion_drive_conf_props():
     assert data["angle"] == p["angle"]
 
 
-def test_torsion_drive_invalid_inputs():
-    conf, ijkl = _biphenyl_conf()
+def test_torsion_drive_invalid_inputs(biphenyl):
+    conf, ijkl = biphenyl
     with pytest.raises(ValueError, match="multiple of interval"):
         _drive(conf, ijkl, start=0.0, interval=25.0)
     with pytest.raises(ValueError, match="Unsupported calculator"):

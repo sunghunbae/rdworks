@@ -5,7 +5,7 @@ from rdworks.conf import Conf
 from rdworks.mol import Mol
 from rdworks.mollibr import MolLibr
 from rdworks.microstate import State, StateEnsemble, StateNetwork
-from rdworks.matchedseries import MatchedSeries
+from rdworks.scaffold.matchedseries import MatchedSeries
 
 import rdkit
 

@@ -1,6 +1,25 @@
+import os
+
 from rdworks import Mol, MolLibr
 from rdworks.torsion import create_torsion_fragment
-from rdworks.conf import DummyBatchOptimizer, DummyBatchSinglePointer
+from rdworks.xtb.wrapper import GFN2xTB
+
+
+def _xtb_ready() -> bool:
+    # GFN2xTB() sets OMP_NUM_THREADS='<n>,1' and other variables in os.environ; restore the
+    # environment so this collection-time check does not leak into other tests' subprocesses
+    saved = dict(os.environ)
+    try:
+        return GFN2xTB().is_ready()
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+
+
+# create_torsion_fragment() filters fragments by xTB Wiberg bond orders only when the
+# external `xtb` program is available; otherwise it skips the filter and returns
+# wbo_filtered=False. The fragment itself does not depend on it.
+XTB_READY = _xtb_ready()
 
 
 # Lahey, S.-L. J., Thien Phuc, T. N. & Rowley, C. N.
@@ -37,7 +56,7 @@ def test_torsion_fragment():
     )
     assert frag_ijkl == (5, 6, 7, 12)
     assert frag_created == True
-    assert wbo_filtered == True
+    assert wbo_filtered == XTB_READY
 
     mol2 = Mol(molecule="CC(=O)Nc1ccc(O)cc1", name="acetaminophen.3").make_confs(n=1)
     ta2 = mol2.get_torsion_angle_atoms()
@@ -70,7 +89,7 @@ def test_torsion_scan_from_conf():
     )
     assert frag_ijkl == (5, 6, 7, 12)
     assert frag_created == True
-    assert wbo_filtered == True
+    assert wbo_filtered == XTB_READY
 
     ref_conf = ref_conf.torsion_scan(
         calculator="MMFF94", torsion_angle_idx=6, interval=15)

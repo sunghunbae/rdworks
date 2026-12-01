@@ -1,28 +1,36 @@
 import numpy as np
 import math
 import pytest
-import pathlib
-import tempfile
-from dataclasses import asdict
 from rdworks import State, StateEnsemble, StateNetwork
+
+
+SM07 = "c1ccc(CNc2ncnc3ccccc23)cc1"  # SAMPL6 challenge SM07
+
+
+def _build_sm07_network() -> StateNetwork:
+    sn = StateNetwork()
+    sn.build(smiles=SM07, max_formal_charge=3, tautomer_rule=None)
+    return sn
 
 
 @pytest.fixture(scope="module")  # Runs once for every test module (file).
 def prepared_sm07_state():
-    smiles = "c1ccc(CNc2ncnc3ccccc23)cc1"  # SAMPL6 challenge SM07
-    st = State(smiles=smiles)
-    return st
+    return State(smiles=SM07)
 
 
 @pytest.fixture(scope="module")
 def prepared_sm07_state_ensemble():
-    smiles = "c1ccc(CNc2ncnc3ccccc23)cc1"
-    sn = StateNetwork()
-    sn.build(smiles=smiles, max_formal_charge=3, tautomer_rule=None)
+    sn = _build_sm07_network()
     assert len(sn.visited_states) == 12
     assert len(sn.graph.nodes()) == 12
     se = sn.get_state_ensemble()
     return se
+
+
+@pytest.fixture
+def sm07_network():
+    """Freshly built SM07 StateNetwork (function scope: tests set energies and trim it)."""
+    return _build_sm07_network()
 
 
 def test_state_serialize(prepared_sm07_state):
@@ -72,11 +80,10 @@ def test_site(prepared_sm07_state):
 
 
 def test_tautomers():
-    smiles = "c1ccc(CNc2ncnc3ccccc23)cc1"
-    st1 = State(smiles=smiles, tautomer_rule="rdkit")
+    st1 = State(smiles=SM07, tautomer_rule="rdkit")
     se1 = StateEnsemble(st1.get_tautomers())
     assert se1.size() == 2
-    st2 = State(smiles=smiles, tautomer_rule="comprehensive")
+    st2 = State(smiles=SM07, tautomer_rule="comprehensive")
     se2 = StateEnsemble(st2.get_tautomers())
     assert se2.size() == 20
 
@@ -146,10 +153,8 @@ def test_deprotonate(prepared_sm07_state):
     assert set(results) == set(expected)
 
 
-def test_unipka_workflow():
-    smiles = "c1ccc(CNc2ncnc3ccccc23)cc1"
-    sn = StateNetwork()
-    sn.build(smiles=smiles, max_formal_charge=3, tautomer_rule=None)
+def test_unipka_workflow(sm07_network):
+    sn = sm07_network
     assert len(sn.visited_states) == 12
     assert len(sn.graph.nodes()) == 12
 
@@ -249,10 +254,8 @@ def test_unipka_workflow():
     assert len(plot_data["microstate"]) == len(plot_data["p"])
 
 
-def test_trim_and_sort():
-    smiles = "c1ccc(CNc2ncnc3ccccc23)cc1"
-    sn = StateNetwork()
-    sn.build(smiles=smiles, max_formal_charge=3, tautomer_rule=None)
+def test_trim_and_sort(sm07_network):
+    sn = sm07_network
     dG = np.array(
         [
             -6.025253772735596,

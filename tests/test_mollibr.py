@@ -267,20 +267,3 @@ def test_to_html():
     assert html_string.startswith("<html><body>")
     assert html_string.count("<svg") == 2
     assert "eth&lt;1&gt;" in html_string  # names are escaped
-
-
-def test_to_batches_no_empty_batch():
-    libr = MolLibr(["CCO"])
-    libr[0].make_confs(n=2, seed=1)  # 9 atoms each
-    assert [len(b[3]) for b in libr.to_batches(batchsize_atoms=5)] == [1, 1]
-    assert [len(b[3]) for b in libr.to_batches(batchsize_atoms=1000)] == [2]
-
-
-def test_to_batches_uses_conformer_charge():
-    libr = MolLibr(["CCN"], ["ethylamine"])
-    mol = libr[0].make_confs(n=1, seed=1)
-    mol.confs[0] = mol.confs[0].protonate([2])  # N -> NH3+
-    assert mol.props["charge"] == 0
-    coord, numbers, charges, confs, mols = libr.to_batches()[0]
-    assert charges == [1]
-    assert len(numbers[0]) == len(coord[0]) == mol.confs[0].natoms

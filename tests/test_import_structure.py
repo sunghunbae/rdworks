@@ -117,7 +117,7 @@ def _rdworks_imports(path: pathlib.Path, module_level_only: bool) -> list[tuple[
     return found
 
 
-# rdworks.conf, rdworks.mol, and rdworks.mollibr import rdworks.writers
+# rdworks.conf, rdworks.mol, and rdworks.mollibr import rdworks.io.writers
 CLASS_MODULES = {"rdworks", "rdworks.conf", "rdworks.mol", "rdworks.mollibr"}
 
 
@@ -125,13 +125,13 @@ def test_writers_do_not_import_classes():
     # not even inside functions: the writers dispatch on `_rdworks_kind`
     offending = [
         (line, name)
-        for line, name in _rdworks_imports(PACKAGE_DIR / "writers.py", module_level_only=False)
-        if name in CLASS_MODULES | {"rdworks.io", "rdworks.readers"} or name.startswith(".")
+        for line, name in _rdworks_imports(PACKAGE_DIR / "io" / "writers.py", module_level_only=False)
+        if name in CLASS_MODULES | {"rdworks.io", "rdworks.io.io", "rdworks.io.readers"} or name.startswith(".")
     ]
     assert not offending, offending
 
 
-@pytest.mark.parametrize("module", ["io.py", "readers.py", "writers.py", "complete.py"])
+@pytest.mark.parametrize("module", ["io/io.py", "io/readers.py", "io/writers.py", "complete.py"])
 def test_io_modules_have_no_function_level_rdworks_imports(module):
     path = PACKAGE_DIR / module
     every = set(_rdworks_imports(path, module_level_only=False))
@@ -147,7 +147,7 @@ def test_enumerator_modules_stay_below_classes(module, alias):
     # rdworks.mol and rdworks.microstate import these modules: they must not import
     # Mol/MolLibr; the only allowed lazy import is the PEP 562 alias to rdworks.complete
     path = PACKAGE_DIR / module
-    above = CLASS_MODULES | {"rdworks.complete", "rdworks.io", "rdworks.readers"}
+    above = CLASS_MODULES | {"rdworks.complete", "rdworks.io", "rdworks.io.io", "rdworks.io.readers"}
     top = _rdworks_imports(path, module_level_only=True)
     assert not [(line, name) for line, name in top if name in above], top
 
@@ -178,19 +178,29 @@ def test_import_linter_contracts():
     assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-2000:]
 
 
-def test_conf_reexports_batch_helpers():
-    # Batch and prepare_batches moved to rdworks.batch (imported by conf and torsion)
-    import rdworks.batch
-    import rdworks.conf
-
-    assert rdworks.conf.prepare_batches is rdworks.batch.prepare_batches
-    assert rdworks.conf.Batch is rdworks.batch.Batch
-
-
 @pytest.mark.parametrize("cls_name, kind", [("Conf", "conf"), ("Mol", "mol"), ("MolLibr", "libr")])
 def test_class_dispatch_kinds(cls_name, kind):
     import rdworks
-    from rdworks.writers import _kind
+    from rdworks.io.writers import _kind
 
     assert getattr(rdworks, cls_name)._rdworks_kind == kind
     assert _kind(object()) is None
+
+
+@pytest.mark.parametrize(
+    "package, module",
+    [("openff", "openforcefield"), ("aimnet2", "aimnet2"), ("uma", "uma")],
+)
+def test_calculator_packages_reexport_their_module(package, module):
+    # the optional-calculator packages import without their extras and re-export the
+    # implementation module's public API; conf and torsion dispatch to the same functions
+    pkg = importlib.import_module(f"rdworks.{package}")
+    mod = importlib.import_module(f"rdworks.{package}.{module}")
+    assert pkg.__all__
+    for name in pkg.__all__:
+        assert getattr(pkg, name) is getattr(mod, name)
+    for name in ("is_supported", "singlepoint", "optimize", "constrained_optimize"):
+        assert name in pkg.__all__
+    # the old rdworks.torsion.<module> locations are gone
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module(f"rdworks.torsion.{module}")

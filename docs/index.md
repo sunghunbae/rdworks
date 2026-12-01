@@ -22,6 +22,46 @@ The core package covers compound libraries, stereoisomers, tautomers, conformers
 microstates, and torsion scans with the RDKit force fields (`MMFF94`, `MMFF94s`, `UFF`)
 or any ASE calculator.
 
+### Optional extras
+
+`pip install rdworks` installs only the core dependencies (about 400 MB). The extra
+calculators are optional dependency groups ("extras") that are installed only when named in
+brackets:
+
+| Extra | Enables | Installs |
+| --- | --- | --- |
+| `openff` | `'Parsley'`, `'Sage'`, `'Rosemary'` (and `'GAFF'`, `'GAFF2'` with AmberTools, see below) | `openmm`, `openff-toolkit`, `openff-interchange`, `openff-forcefields`, `openff-nagl`, `openff-nagl-models` (PyTorch via `openff-nagl`) |
+| `aimnet2` | `'AIMNet2'`, `'AIMNet2-B973c'`, ... | `aimnet`, `torch-sim-atomistic` (PyTorch) |
+| `uma` | `'UMA'` and other fairchem UMA models | `fairchem-core` (PyTorch) |
+
+```sh
+# one extra, several extras, or all of them
+$ pip install "rdworks[openff]"
+$ pip install "rdworks[openff,aimnet2]"
+$ pip install "rdworks[openff,aimnet2,uma]"
+
+# extras from the source repository
+$ pip install "rdworks[uma] @ git+https://github.com/sunghunbae/rdworks.git"
+
+# uv
+$ uv add "rdworks[openff,aimnet2]"
+
+# add an extra later to an existing installation
+$ pip install "rdworks[aimnet2]"
+```
+
+Each extra pulls in PyTorch, about 4 GB with the default CUDA build on Linux (see
+[CPU or GPU build of PyTorch](#cpu-or-gpu-build-of-pytorch)). Without an extra, rdworks still
+imports and runs; asking for one of its calculators raises an `ImportError`.
+
+Some calculators need more than a Python package:
+
+* `'GAFF'`/`'GAFF2'`: the `openff` extra plus `openmmforcefields` and `ambertools`, which are
+  conda-forge only: `conda install -c conda-forge openmmforcefields ambertools`.
+* `'xTB'`: the `xtb` executable on `PATH`, e.g. `conda install -c conda-forge xtb`; there is no
+  pip extra for it.
+* `'UMA'`: Hugging Face access to the gated UMA checkpoints (see below).
+
 ### Optional calculators
 
 `Conf.singlepoint()`, `Conf.optimize()`, `torsion_scan()`, and `torsion_drive()` accept
@@ -37,11 +77,6 @@ the calculators below once their dependencies are installed:
 | `'AIMNet2'`, `'AIMNet2-B973c'`, ... | AIMNet2 neural network potential; optimizations with TorchSim | `pip install "rdworks[aimnet2]"` |
 | `'UMA'` (= `uma-s-1p2p1-ft-d4rev`), or another UMA model name | fairchem UMA machine-learned potential, `omol` task for molecules; optimizations with ASE | `pip install "rdworks[uma]"` and Hugging Face access to the UMA checkpoints (see below) |
 
-```sh
-# all optional groups
-$ pip install "rdworks[openff,aimnet2,uma]"
-```
-
 UMA checkpoints are gated. Request access at https://huggingface.co/facebook/UMA, then
 authenticate before the first calculation, for example:
 
@@ -55,32 +90,111 @@ Notes:
 
 * GAFF/GAFF2 and OpenFF calculations run in the gas phase and use OpenFF NAGL AM1-BCC
   partial charges by default. With AmberTools installed, the functions in
-  `rdworks.torsion.openforcefield` also accept `charge_method='am1bcc'`.
+  `rdworks.openff` also accept `charge_method='am1bcc'`.
 * AIMNet2 and UMA model files are downloaded on first use, and both use a CUDA GPU when
   available.
 * UMA uses the molecule's charge (`conf.charge`) and spin multiplicity (`conf.spin`) with the
-  `omol` task. `rdworks.torsion.uma` functions also accept `task=` and `optimizer=`
+  `omol` task. `rdworks.uma` functions also accept `task=` and `optimizer=`
   (`'FIRE'`, `'LBFGS'`, `'BFGS'`).
 * `torsion_drive()` runs TorsionDrive (https://doi.org/10.1063/5.0009232): constrained
   optimizations on a periodic grid with wavefront propagation. It supports every
   calculator above except `'xTB'`.
 
-### Development with pixi
+### CPU or GPU build of PyTorch
 
-`pyproject.toml` defines a [pixi](https://pixi.sh) workspace (conda-forge) and a conda
-package build:
+The `openff`, `aimnet2`, and `uma` extras install PyTorch (`openff` through the NAGL charge
+model). On Linux, the default PyTorch wheel from PyPI is the CUDA (GPU) build, which with its
+NVIDIA libraries takes about 4 GB; on macOS and Windows the default is already the CPU build.
+The CPU and GPU builds share the package name `torch` and differ only by the package index they
+come from, so choose the build with the installer before or while installing rdworks:
 
 ```sh
-$ pixi install                 # default environment
-$ pixi run -e test test        # run the test suite
-$ pixi run -e test lint-imports  # check the import layering contract
-$ pixi run -e openff test      # with OpenFF, GAFF/GAFF2 (openmmforcefields, ambertools)
-$ pixi run -e aimnet2 test     # with AIMNet2 and TorchSim
-$ pixi run -e uma test         # with fairchem UMA (needs HF_TOKEN for the model tests)
-$ pixi build                   # build a conda package (.conda)
+# pip: install the CPU build of torch first, then rdworks keeps it
+$ pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+$ pip install "rdworks[openff,aimnet2,uma]"
+
+# uv: select the build with --torch-backend (cpu, auto, cu126, cu128, cu130, ...)
+$ uv pip install "rdworks[openff,aimnet2,uma]" --torch-backend=cpu
 ```
 
-Tests for an optional calculator are skipped when its packages are not installed.
+To switch an existing environment, replace torch with the same version from the other index:
+
+```sh
+# GPU -> CPU
+$ pip uninstall -y torch
+$ pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+
+# CPU -> GPU (pick the index that matches your CUDA driver, e.g. cu126 or cu130);
+# this also installs the NVIDIA libraries the GPU build needs
+$ pip uninstall -y torch
+$ pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cu130
+```
+
+Notes:
+
+* `fairchem-core` (the `uma` extra) requires `torch~=2.13.0`; keep torch at 2.13.x when
+  switching builds. Without `uma`, `aimnet` needs torch >= 2.10 and `openff-nagl` torch >= 2.6.
+* After switching from GPU to CPU, pip leaves the `nvidia-*` and `triton` packages installed
+  (about 2.7 GB); uninstall them or start from a fresh environment.
+* rdworks code is the same for both builds: AIMNet2 and UMA use a CUDA GPU when one is
+  available and the CPU otherwise. The functions in `rdworks.aimnet2` and
+  `rdworks.uma` also take `device='cpu'` or `'cuda'` to choose explicitly.
+
+### Running the tests
+
+The tests are in the source repository, not in the installed package. pytest and the other
+development tools (`import-linter`, `ruff`, `black`, `mkdocs`, ...) are in the `dev`
+dependency group of `pyproject.toml`, which pip and uv install separately from the extras:
+
+```sh
+$ git clone https://github.com/sunghunbae/rdworks.git
+$ cd rdworks
+
+# pip: editable install, then the dev tools (--group needs a recent pip; upgrade pip if it is unknown)
+$ pip install -e .
+$ pip install --group dev          # or only: pip install pytest import-linter
+$ pytest
+
+# to also run the optional-calculator tests, install the extras too
+$ pip install -e ".[openff,aimnet2,uma]"
+$ pytest
+
+# uv (installs the dev group by default)
+$ uv run pytest                     # core only
+$ uv run --all-extras pytest        # with every extra
+$ uv run --extra aimnet2 pytest     # with one extra
+```
+
+Tests whose dependencies are missing are skipped, not failed:
+
+| Tests | Skipped unless |
+| --- | --- |
+| `tests/test_openforcefield.py` | the `openff` extra is installed |
+| GAFF/GAFF2 cases in `tests/test_openforcefield.py` | `openmmforcefields` is installed and `antechamber` (AmberTools) is on `PATH` |
+| `tests/test_aimnet2.py` | the `aimnet2` extra is installed |
+| real-model tests in `tests/test_uma.py` | the `uma` extra is installed and the UMA checkpoints are accessible (`HF_TOKEN`); the other UMA tests run without it |
+| import-layering check in `tests/test_import_structure.py` | `import-linter` is installed |
+| `tests/test_xtb.py` | the `xtb` executable is on `PATH`; tests that use CPCM-X solvation or geometry optimization also need those to work with your `xtb` build |
+
+The torsion fragment tests in `tests/test_torsion.py` run either way: without `xtb`,
+`create_torsion_fragment()` skips its xTB bond-order filter and the tests check that it reports
+`wbo_filtered=False`.
+
+### Development with pixi
+
+`pyproject.toml` also defines a [pixi](https://pixi.sh) workspace (conda-forge) with one
+environment per extra; the `openff` environment also brings the conda-only GAFF
+dependencies (`openmmforcefields`, `ambertools`):
+
+```sh
+$ pixi install                     # default environment
+$ pixi run -e test test            # run the test suite (core)
+$ pixi run -e test lint-imports    # check the import layering contract
+$ pixi run -e openff test          # with OpenFF and GAFF/GAFF2 (openmmforcefields, ambertools)
+$ pixi run -e aimnet2 test         # with AIMNet2 and TorchSim
+$ pixi run -e uma test             # with fairchem UMA (needs HF_TOKEN for the model tests)
+$ pixi build                       # build a conda package (.conda)
+```
 
 ## Usage
 
@@ -152,17 +266,18 @@ assert len(difference) == 0
 
 ```py
 from rdworks import Mol
-from batchopt import BatchOptimizer  # optional external batch optimizer
 
 
 mol = Mol(smiles, name)
-mol = mol.make_confs(n=n, method='ETKDG') # optimize with MMFF94
-mol = mol.optimize_confs()
+mol = mol.make_confs(n=n, method='ETKDG')  # ranked by MMFF94 single-point energies
+mol = mol.optimize_confs()                 # MMFF94 by default
 # remove similar conformers (RMSD <0.3) [and stereo-flipped conformers by default]
 mol = mol.drop_confs(similar=True, similar_rmsd=0.3)
-mol = mol.optimize_confs(calculator=BatchOptimizer, batchsize_atoms=16384)
+# optionally re-optimize with another calculator, e.g. 'Sage', 'AIMNet2', or 'UMA'
+mol = mol.optimize_confs(calculator='AIMNet2')
 mol = mol.sort_confs().rename()
-mol = mol.align_confs().cluster_confs(sort='energy')
+# cluster aligned conformers: 'QT' (default), 'Butina', or 'DQT' (torsion angles)
+mol = mol.align_confs().cluster_confs(method='QT', threshold=1.0, sort='energy')
 ```
 
 ### Serialize/deserialize Molecule or Conformer

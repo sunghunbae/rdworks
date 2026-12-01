@@ -1,4 +1,4 @@
-"""Tests for UMA energies and optimizations (rdworks.torsion.uma).
+"""Tests for UMA energies and optimizations (rdworks.uma).
 
 The plumbing tests replace the UMA calculator with ASE's EMT so they run without fairchem
 or the gated UMA checkpoints. The model tests need fairchem-core and Hugging Face access to
@@ -14,15 +14,8 @@ from ase.calculators.emt import EMT
 import rdworks.units
 import rdworks.torsion.wavefront as wavefront
 from rdworks import Mol
-from rdworks.torsion import torsion_drive, uma
-
-
-@pytest.fixture(scope="module")
-def biphenyl():
-    conf = Mol(molecule="c1ccccc1-c1ccccc1", name="biphenyl").make_confs(n=1).confs[0]
-    ijkl = conf.get_torsion_angle_atoms()[0]
-    conf.set_torsion_angle(*ijkl, 60.0)  # start away from the planar saddle point
-    return conf, ijkl
+from rdworks.torsion import torsion_drive
+from rdworks.uma import uma
 
 
 @pytest.fixture
@@ -50,8 +43,8 @@ def test_charge_and_spin_are_passed():
     assert atoms.info == {"charge": 1, "spin": 1}
 
 
-def test_singlepoint_and_optimize(emt, biphenyl):
-    conf, _ = biphenyl
+def test_singlepoint_and_optimize(emt, twisted_biphenyl):
+    conf, _ = twisted_biphenyl
     E = uma.singlepoint(conf.copy()).props["E_tot(kcal/mol)"]
     atoms = ase.Atoms(symbols=conf.symbols, positions=conf.positions)
     atoms.calc = EMT()
@@ -65,8 +58,8 @@ def test_singlepoint_and_optimize(emt, biphenyl):
         uma.optimize(conf.copy(), optimizer="adam")
 
 
-def test_constrained_optimize_holds_angle(emt, biphenyl):
-    conf, ijkl = biphenyl
+def test_constrained_optimize_holds_angle(emt, twisted_biphenyl):
+    conf, ijkl = twisted_biphenyl
     before = conf.positions.copy()
     # EMT is not parameterized for organics: keep to small rotations from the 60 deg start
     for angle in (45.0, 60.0, 75.0):
@@ -80,8 +73,8 @@ def test_constrained_optimize_holds_angle(emt, biphenyl):
     np.testing.assert_allclose(conf.positions, before)  # input is not modified
 
 
-def test_constraint_failure_is_not_converged(emt, monkeypatch, biphenyl):
-    conf, ijkl = biphenyl
+def test_constraint_failure_is_not_converged(emt, monkeypatch, twisted_biphenyl):
+    conf, ijkl = twisted_biphenyl
 
     def fail(*args, **kwargs):
         raise ValueError("FixInternals.adjust_positions did not converge.")
@@ -100,8 +93,8 @@ def test_constraint_failure_is_not_converged(emt, monkeypatch, biphenyl):
         uma.constrained_optimize(conf, "UMA", ijkl, 30.0)
 
 
-def test_dispatch_from_conf_and_scans(emt, monkeypatch, biphenyl):
-    conf, ijkl = biphenyl
+def test_dispatch_from_conf_and_scans(emt, monkeypatch, twisted_biphenyl):
+    conf, ijkl = twisted_biphenyl
     E = conf.copy().singlepoint("UMA").props["E_tot(kcal/mol)"]
     assert E == pytest.approx(uma.singlepoint(conf.copy()).props["E_tot(kcal/mol)"])
     assert conf.copy().optimize("UMA", max_iter=300).props["Converged"]
@@ -132,8 +125,8 @@ def uma_calculator():
         pytest.skip(f"UMA checkpoint not accessible: {e.__class__.__name__}")
 
 
-def test_uma_singlepoint_matches_fairchem(uma_calculator, biphenyl):
-    conf, _ = biphenyl
+def test_uma_singlepoint_matches_fairchem(uma_calculator, twisted_biphenyl):
+    conf, _ = twisted_biphenyl
     E = uma.singlepoint(conf.copy()).props["E_tot(kcal/mol)"]
     atoms = ase.Atoms(symbols=conf.symbols, positions=conf.positions)
     atoms.info.update(charge=0, spin=1)
@@ -141,16 +134,16 @@ def test_uma_singlepoint_matches_fairchem(uma_calculator, biphenyl):
     assert E == pytest.approx(rdworks.units.ev2kcalpermol * atoms.get_potential_energy(), abs=1e-4)
 
 
-def test_uma_constrained_optimize(uma_calculator, biphenyl):
-    conf, ijkl = biphenyl
+def test_uma_constrained_optimize(uma_calculator, twisted_biphenyl):
+    conf, ijkl = twisted_biphenyl
     for angle in (0.0, 45.0, 90.0):
         opt = uma.constrained_optimize(conf, "UMA", ijkl, angle)
         assert opt.props["Converged"]
         assert opt.get_torsion_angle(*ijkl) == pytest.approx(angle, abs=0.01)
 
 
-def test_uma_torsion_drive(uma_calculator, biphenyl):
-    conf, _ = biphenyl
+def test_uma_torsion_drive(uma_calculator, twisted_biphenyl):
+    conf, _ = twisted_biphenyl
     work = conf.copy()
     torsion_drive(work, calculator="UMA", simplify=False, interval=30.0)
     (profile,) = work.props["torsion"]

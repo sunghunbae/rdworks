@@ -3,9 +3,7 @@ import copy
 import json
 import numpy as np
 import ase
-import itertools
 
-from collections import namedtuple
 from pathlib import Path
 from collections.abc import Callable
 from typing import Self, TYPE_CHECKING
@@ -17,10 +15,11 @@ from rdkit.Chem import rdMolTransforms, rdmolops, rdFreeSASA
 from PIL import Image
 
 from rdworks.torsion import get_torsion_angle_atom_indices
-from rdworks.torsion import aimnet2, openforcefield, uma
+from rdworks.aimnet2 import aimnet2
+from rdworks.openff import openforcefield
+from rdworks.uma import uma
 from rdworks.xtb.wrapper import GFN2xTB
-from rdworks.batch import Batch, prepare_batches  # noqa: F401 (re-exported)
-import rdworks.writers as rwio  # shared writers (to_xyz, to_sdf, to_svg, ...)
+import rdworks.io.writers as rwio  # shared writers (to_xyz, to_sdf, to_svg, ...)
 
 import rdworks.torsion
 import rdworks.units
@@ -35,7 +34,7 @@ ptable = Chem.GetPeriodicTable()
 class Conf:
     """Container for 3D conformers."""
 
-    _rdworks_kind = "conf"  # dispatch key for rdworks.writers
+    _rdworks_kind = "conf"  # dispatch key for rdworks.io.writers
 
     def __init__(
         self,
@@ -426,13 +425,13 @@ class Conf:
                 'xTB' - GFN2-xTB
                 `GAFF`, `GAFF2`, `Parsley`, `Sage`, `Rosemary` - Amber GAFF/GAFF2 and OpenFF
                     force fields with OpenMM in the gas phase (NAGL AM1-BCC charges), see
-                    `rdworks.torsion.openforcefield.singlepoint()`. Needs `pip install rdworks[openff]`
+                    `rdworks.openff.singlepoint()`. Needs `pip install rdworks[openff]`
                     (GAFF/GAFF2 also need conda-forge `openmmforcefields` and `ambertools`).
                 `AIMNet2`, `AIMNet2-B973c`, ... - AIMNet2 neural network potential models in the
-                    gas phase, see `rdworks.torsion.aimnet2.singlepoint()`. Needs
+                    gas phase, see `rdworks.aimnet2.singlepoint()`. Needs
                     `pip install rdworks[aimnet2]`.
                 `UMA` (= `uma-s-1p2p1-ft-d4rev`, task 'omol') or another fairchem UMA model,
-                    see `rdworks.torsion.uma.singlepoint()`. Needs `pip install rdworks[uma]`
+                    see `rdworks.uma.singlepoint()`. Needs `pip install rdworks[uma]`
                     and Hugging Face access to the gated facebook/UMA checkpoints.
 
         Args for xTB:
@@ -549,13 +548,13 @@ class Conf:
                     and stable structures.
                 `GAFF`, `GAFF2`, `Parsley`, `Sage`, `Rosemary` - Amber GAFF/GAFF2 and OpenFF
                     force fields with OpenMM in the gas phase (NAGL AM1-BCC charges), see
-                    `rdworks.torsion.openforcefield.optimize()`. Needs `pip install rdworks[openff]`
+                    `rdworks.openff.optimize()`. Needs `pip install rdworks[openff]`
                     (GAFF/GAFF2 also need conda-forge `openmmforcefields` and `ambertools`).
                 `AIMNet2`, `AIMNet2-B973c`, ... - AIMNet2 neural network potential models in the
-                    gas phase, optimized with TorchSim FIRE, see `rdworks.torsion.aimnet2.optimize()`.
+                    gas phase, optimized with TorchSim FIRE, see `rdworks.aimnet2.optimize()`.
                     Needs `pip install rdworks[aimnet2]`.
                 `UMA` (= `uma-s-1p2p1-ft-d4rev`, task 'omol') or another fairchem UMA model,
-                    optimized with ASE FIRE, see `rdworks.torsion.uma.optimize()`. Needs
+                    optimized with ASE FIRE, see `rdworks.uma.optimize()`. Needs
                     `pip install rdworks[uma]` and Hugging Face access to facebook/UMA.
             fmax (float, optional): fmax for the calculator convergence. Defaults to 0.05.
             max_iter (int, optional): max iterations for the calculator. Defaults to 1000.
@@ -960,128 +959,3 @@ class Conf:
             decimals (int, optional): decimal places for float numbers. Defaults to 3.
         """
         rwio.to_csv(self, path, decimals=decimals)
-
-
-class DummyBatchSinglePointer:
-    """Example of batch singlepointer"""
-
-    def __init__(self, rdmols, **kwargs):
-        self.rdmols = rdmols
-
-    def __str__(self):
-        return "Dummy_BatchSinglePoint"
-
-    def run(self):
-        Calculated = namedtuple(
-            "Calculated",
-            [
-                "mols",
-            ],
-        )
-        for rdmol in self.rdmols:
-            rdmol.SetProp("E_tot(kcal/mol)", "1.0")
-        return Calculated(mols=self.rdmols)
-
-
-class DummyBatchOptimizer:
-    """Example of batch optimizer"""
-
-    def __init__(self, rdmols, **kwargs):
-        self.rdmols = rdmols
-
-    def __str__(self):
-        return "Dummy_BatchOptimizer"
-
-    def run(self):
-        Optimized = namedtuple(
-            "Optimized",
-            [
-                "mols",
-            ],
-        )
-        for rdmol in self.rdmols:
-            rdmol.SetProp("E_tot_init(kcal/mol)", "10.0")
-            rdmol.SetProp("E_tot(kcal/mol)", "1.0")
-            rdmol.SetProp("Converged", "True")
-        return Optimized(mols=self.rdmols)
-
-
-def batch_singlepoint(
-    confs: list[Conf], batch_calculator: Callable, batchsize_atoms: int = 16384
-) -> list[Conf]:
-    """Batch singlepoint calculation for a list of Conf objects using a given ASE calculator.
-
-    Args:
-        confs (list[Conf]): list of Conf objects to be calculated.
-        calculator (Callable): batch calculator.
-
-    Returns:
-        list[Conf]: list of Conf objects with updated properties.
-    """
-    batches = prepare_batches(confs, batchsize_atoms=batchsize_atoms)
-    results = []
-    for batch in batches:
-        calculated = batch_calculator(batch.rdmols).run()
-        results.extend(calculated.mols)
-
-    return _merge_batch_results(
-        confs,
-        results,
-        lambda rdmol: {"E_tot(kcal/mol)": float(rdmol.GetProp("E_tot(kcal/mol)"))},
-    )
-
-
-def batch_optimize(
-    confs: list[Conf], batch_calculator: Callable, batchsize_atoms: int = 16384
-) -> list[Conf]:
-    """Batch optimize a list of Conf objects using a given batch calculator.
-
-    Args:
-        confs (list[Conf]): list of Conf objects to be optimized.
-        calculator (Callable): batch optimizer.
-
-    Returns:
-        list[Conf]: list of optimized Conf objects.
-    """
-    batches = prepare_batches(confs, batchsize_atoms=batchsize_atoms)
-    results = []
-    for batch in batches:
-        optimized = batch_calculator(batch.rdmols).run()
-        results.extend(optimized.mols)
-
-    return _merge_batch_results(
-        confs,
-        results,
-        lambda rdmol: {
-            "E_tot_init(kcal/mol)": float(rdmol.GetProp("E_tot_init(kcal/mol)")),
-            "E_tot(kcal/mol)": float(rdmol.GetProp("E_tot(kcal/mol)")),
-            "Converged": rdmol.GetProp("Converged") == "True",
-        },
-    )
-
-
-def _merge_batch_results(
-    confs: list[Conf], rdmols: list[Chem.Mol], get_props: Callable
-) -> list[Conf]:
-    """Builds new Conf objects from batch results, keeping names and existing props.
-
-    Energy-derived props (`E_*`, `Converged`, `cluster*`) of the input conformers are
-    dropped because they no longer describe the new energies/geometries.
-    Batch calculators must return molecules in the same order as the input.
-    """
-    if len(rdmols) != len(confs):
-        raise RuntimeError(
-            f"batch calculator returned {len(rdmols)} molecules for {len(confs)} conformers"
-        )
-    merged = []
-    for conf, rdmol in zip(confs, rdmols):
-        new_conf = Conf(rdmol, name=conf.name)
-        new_conf.spin = conf.spin
-        kept = {
-            k: v
-            for k, v in conf.props.items()
-            if not (k.startswith("E_") or k.startswith("cluster") or k == "Converged")
-        }
-        new_conf.props = {**kept, **new_conf.props, **get_props(rdmol)}
-        merged.append(new_conf)
-    return merged

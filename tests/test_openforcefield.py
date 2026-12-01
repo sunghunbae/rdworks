@@ -1,4 +1,4 @@
-"""Tests for GAFF/GAFF2/OpenFF energies and optimizations (rdworks.torsion.openforcefield)."""
+"""Tests for GAFF/GAFF2/OpenFF energies and optimizations (rdworks.openff)."""
 
 import shutil
 
@@ -10,7 +10,7 @@ pytest.importorskip("openff.toolkit")
 pytest.importorskip("openff.nagl")
 
 from rdworks import Mol  # noqa: E402
-from rdworks.torsion import openforcefield as off  # noqa: E402
+from rdworks.openff import openforcefield as off  # noqa: E402
 from rdworks.torsion import torsion_drive, torsion_scan  # noqa: E402
 
 OPENFF = ["Parsley", "Sage", "Rosemary"]
@@ -28,12 +28,6 @@ FORCEFIELDS = OPENFF + [
     pytest.param(name, marks=pytest.mark.skipif(not _has_gaff(), reason="needs openmmforcefields + AmberTools"))
     for name in ("GAFF", "GAFF2")
 ]
-
-
-@pytest.fixture(scope="module")
-def biphenyl():
-    conf = Mol(molecule="c1ccccc1-c1ccccc1", name="biphenyl").make_confs(n=1).confs[0]
-    return conf, conf.get_torsion_angle_atoms()[0]
 
 
 def test_resolve_forcefield():

@@ -141,7 +141,7 @@ def test_is_matching_long_name_is_not_treated_as_file(monkeypatch):
 
 
 def test_read_dataframe_missing_columns():
-    from rdworks.readers import read_dataframe
+    from rdworks.io.readers import read_dataframe
 
     df = pd.DataFrame({"smiles": ["CCO"], "name": ["ethanol"]})
     with pytest.raises(ValueError, match="SMILES column"):
@@ -160,7 +160,7 @@ def test_drop_without_terms_logs_warning(caplog):
 
 
 def test_connect_core_and_chains_narrowed_handler(monkeypatch):
-    import rdworks.rgroup as rgroup
+    import rdworks.scaffold.rgroup as rgroup
 
     assert rgroup.connect_core_and_chains("c1ccccc1[*:1].[*:1]C") is not None
 
@@ -236,7 +236,7 @@ def test_mollibr_report_duplicates(capsys, caplog):
 
 def test_show_styles_returns_str(capsys):
     from rdkit import Chem
-    from rdworks.view import DescriptiveDraw
+    from rdworks.io.view import DescriptiveDraw
 
     dd = DescriptiveDraw(Chem.MolFromSmiles("CCN"))
     table = dd.show_styles()
@@ -247,7 +247,7 @@ def test_show_styles_returns_str(capsys):
 
 
 def test_xml_combine_defaults_to_or(tmp_path):
-    from rdworks.xml import parse_xml
+    from rdworks.io.xml import parse_xml
 
     xml = tmp_path / "t.xml"
     xml.write_text(

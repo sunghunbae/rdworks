@@ -1,8 +1,9 @@
-import rdworks.cluster.autograph as autograph
 import numpy as np
 
 from rdworks import Mol
 from rdworks.utils import (
+    QT,
+    centroid_medoid,
     recursive_round,
     convert_triu_to_symm,
     serialize,
@@ -151,22 +152,20 @@ def test_recursive_round():
         print(f"Error caught: {e}")
 
 
-def test_autograph():
-    N = 50
-    upper_triangle_values = 5.0 * np.random.rand(N * (N - 1) // 2)
-    rmsdMatrix = convert_triu_to_symm(upper_triangle_values)
-    com, cen = autograph.NMRCLUST(rmsdMatrix)
-    assert len(com) == N
-    assert len(set(com)) == len(cen)
+def test_qt_clusters_respect_threshold():
+    rng = np.random.default_rng(0)
+    N, threshold = 50, 2.0
+    rmsd = convert_triu_to_symm(5.0 * rng.random(N * (N - 1) // 2))
+    assignment, centroids = QT(rmsd, threshold)
+    assert len(assignment) == N and None not in assignment
+    assert len(set(assignment)) == len(centroids)
+    for c, medoid in zip(sorted(set(assignment)), centroids):
+        members = [i for i in range(N) if assignment[i] == c]
+        assert rmsd[np.ix_(members, members)].max() <= threshold  # QT: cluster diameter
+        assert medoid in members
 
-    com, cen = autograph.DynamicTreeCut(rmsdMatrix)
-    assert len(com) == N
-    assert len(set(com)) == len(cen)
 
-    com, cen = autograph.RCKmeans(rmsdMatrix)
-    assert len(com) == N
-    assert len(set(com)) == len(cen)
-
-    com, cen = autograph.AutoGraph(rmsdMatrix)
-    assert len(com) == N
-    assert len(set(com)) == len(cen)
+def test_centroid_medoid():
+    rmsd = np.array([[0, 1, 4, 9], [1, 0, 3, 8], [4, 3, 0, 5], [9, 8, 5, 0]], dtype=float)
+    # cluster 0 = {0, 1, 2}: distance sums 5, 4, 7 -> medoid 1; cluster 1 = {3}
+    assert centroid_medoid([0, 0, 0, 1], rmsd) == [1, 3]

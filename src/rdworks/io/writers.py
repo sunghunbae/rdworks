@@ -21,7 +21,7 @@ from PIL import Image
 from rdkit import Chem
 
 from rdworks.units import angstrom2bohr
-from rdworks.view import render_matrix_grid, render_png, render_svg
+from rdworks.io.view import render_matrix_grid, render_png, render_svg
 
 
 def _kind(obj) -> str | None:

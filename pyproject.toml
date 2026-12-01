@@ -10,7 +10,6 @@ license = { text = "MIT License" }
 requires-python = ">=3.12"
 dependencies = [
     "ase>=3.26.0",
-    "bitarray>=3.8.0",
     "networkx>=3.6.1",
     "numpy>=2.3.5",
     "pandas>=2.3.3",
@@ -23,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# OpenFF (Parsley/Sage/Rosemary) energies and optimizations in rdworks.torsion.openforcefield.
+# OpenFF (Parsley/Sage/Rosemary) energies and optimizations in rdworks.openff.
 # GAFF/GAFF2 additionally need openmmforcefields and ambertools, which are conda-forge only
 # (see the pixi `openff` feature below).
 openff = [
@@ -34,13 +33,13 @@ openff = [
     "openff-nagl>=0.6.0",
     "openff-nagl-models>=2025.9.0",
 ]
-# AIMNet2 neural network potential (rdworks.torsion.aimnet2); TorchSim runs the optimizations.
+# AIMNet2 neural network potential (rdworks.aimnet2); TorchSim runs the optimizations.
 # Both are PyPI-only (torch-sim-atomistic is not on conda-forge).
 aimnet2 = [
     "aimnet>=0.2.6",
     "torch-sim-atomistic>=0.6.2",
 ]
-# UMA machine-learned interatomic potential (rdworks.torsion.uma); checkpoints are gated on
+# UMA machine-learned interatomic potential (rdworks.uma); checkpoints are gated on
 # Hugging Face (facebook/UMA), so accept the license and set HF_TOKEN before first use.
 # Tested with fairchem-core 2.26.0, whose model registry includes uma-s-1p2p1-ft-d4rev.
 uma = [
@@ -136,7 +135,6 @@ uv-build = ">=0.9.18,<0.10.0"
 [tool.pixi.package.run-dependencies]
 python = ">=3.12"
 ase = ">=3.26.0"
-bitarray = ">=3.8.0"
 networkx = ">=3.6.1"
 numpy = ">=2.3.5"
 pandas = ">=2.3.3"
@@ -151,7 +149,7 @@ tqdm = ">=4.67.1"
 pytest = "*"
 import-linter = "*"
 
-# GAFF, GAFF2, and OpenFF force fields (rdworks.torsion.openforcefield): `pixi run -e openff test`
+# GAFF, GAFF2, and OpenFF force fields (rdworks.openff): `pixi run -e openff test`
 [tool.pixi.feature.openff.dependencies]
 openmm = ">=8.2.0"
 openff-toolkit = ">=0.19.0"
@@ -179,14 +177,17 @@ name = "rdworks layers"
 type = "layers"
 containers = ["rdworks"]
 layers = [
-    "io",
-    "readers | rgroup | matchedseries | complete | microstate",
+    # rdworks.io itself (its __init__) imports nothing up front; it forwards to io.io lazily
+    "io.io",
+    "io.readers | scaffold.rgroup | scaffold.matchedseries | complete | microstate",
     "mollibr",
     "mol",
     "conf",
-    "torsion | writers | scaffold | stereoisomers | tautomers | fingerprint | descriptor | xml",
-    "batch | std | units | utils | view | xtb",
-    "cluster",
+    # rdworks.scaffold itself (its __init__) only re-exports scaffold.scaffold
+    "torsion | io.writers | scaffold.scaffold | stereoisomers | tautomers | fingerprint | descriptor | io.xml",
+    # optional calculators used by conf and torsion
+    "openff | aimnet2 | uma",
+    "std | units | utils | io.view | xtb",
 ]
 ignore_imports = [
     # PEP 562 backward-compatible aliases, resolved lazily inside __getattr__

@@ -1,5 +1,5 @@
 from rdworks.scaffold import scaffold_tree
-from rdworks.rgroup import expand_rgroup
+from rdworks.scaffold.rgroup import expand_rgroup
 from rdworks.data.test.example import drugs
 from rdworks import MolLibr, MatchedSeries
 

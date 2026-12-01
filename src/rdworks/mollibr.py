@@ -20,15 +20,15 @@ from PIL import Image
 
 from rdworks.conf import Conf
 from rdworks.mol import Mol
-import rdworks.writers as rwio  # shared writers (to_xyz, to_sdf, to_svg, ...)
-from rdworks.xml import list_predefined_xml
+import rdworks.io.writers as rwio  # shared writers (to_xyz, to_sdf, to_svg, ...)
+from rdworks.io.xml import list_predefined_xml
 from rdworks.fingerprint import calculate_fingerprints
 
 logger = logging.getLogger(__name__)
 
 
 class MolLibr:
-    _rdworks_kind = "libr"  # dispatch key for rdworks.writers
+    _rdworks_kind = "libr"  # dispatch key for rdworks.io.writers
 
     def __init__(
         self,
@@ -1039,66 +1039,3 @@ class MolLibr:
             decimals (int, optional): decimal places for float numbers. Defaults to 3.
         """
         rwio.to_csv(self, path, confs=confs, decimals=decimals)
-
-    def to_batches(self, batchsize_atoms: int = 1000) -> list:
-        """Split workload flexibily into a numer of batches.
-
-        - Each batch has up to `batchsize_atoms` number of atoms.
-        - Conformers originated from a same molecule can be splitted into multiple batches.
-        - Or one batch can contain conformers originated from multiple molecules.
-
-        coord: coordinates of input molecules (N, m, 3) where N is the number of structures and
-        m is the number of atoms in each structure.
-        numbers: atomic numbers in the molecule (include H). (N, m)
-        charges: (N,)
-
-        Args:
-            batchsize_atoms: max. number of atoms in a batch.
-
-        Returns:
-            list: list of batches.
-        """
-
-        pre_batches = []
-        batch_confs = []
-        batch_mols = []
-        batch_n_atoms = 0
-
-        for mol in self.libr:
-            for conf in mol.confs:
-                n_atoms = conf.props["atoms"]
-                if batch_confs and (batch_n_atoms + n_atoms) > batchsize_atoms:
-                    pre_batches.append((batch_mols, batch_confs, batch_n_atoms))
-                    # start over a new batch
-                    batch_mols = [mol]
-                    batch_confs = [conf]
-                    batch_n_atoms = n_atoms
-                else:
-                    batch_mols.append(mol)
-                    batch_confs.append(conf)
-                    batch_n_atoms += n_atoms
-
-        if batch_n_atoms > 0:  # last remaining batch
-            pre_batches.append((batch_mols, batch_confs, batch_n_atoms))
-
-        batches = []
-
-        for i, (batch_mols, batch_confs, batch_n_atoms) in enumerate(
-            pre_batches, start=1
-        ):
-            # conformer charge (may differ from the molecule after (de)protonation)
-            charges = [conf.charge for conf in batch_confs]
-            coord = [
-                conf.rdmol.GetConformer().GetPositions().tolist()
-                for conf in batch_confs
-            ]
-            # to be consistent with legacy code
-            coord = [[tuple(xyz) for xyz in inner] for inner in coord]
-            # numbers should be got from conformers because of hydrogens
-            numbers = [
-                [a.GetAtomicNum() for a in conf.rdmol.GetAtoms()]
-                for conf in batch_confs
-            ]
-            batches.append((coord, numbers, charges, batch_confs, batch_mols))
-
-        return batches

@@ -45,24 +45,47 @@ def _sdf_mols(text: str) -> list[Chem.Mol]:
 
 
 def test_import_writers_first_is_not_circular():
-    # conf.py/mol.py/mollibr.py import rdworks.writers, so it must load on its own
+    # conf.py/mol.py/mollibr.py import rdworks.io.writers, so it must load on its own
     result = subprocess.run(
-        [sys.executable, "-c", "import rdworks.writers as m; print(m.to_xyz.__module__)"],
+        [sys.executable, "-c", "import rdworks.io.writers as m; print(m.to_xyz.__module__)"],
         capture_output=True,
         text=True,
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "rdworks.writers"
+    assert result.stdout.strip() == "rdworks.io.writers"
 
 
 def test_io_reexports_readers_and_writers():
     # `rdworks.io` stays the public entry point for both halves
-    import rdworks.readers
-    import rdworks.writers
+    import rdworks.io.io
+    import rdworks.io.readers
+    import rdworks.io.writers
 
+    assert rwio.__all__ == rdworks.io.io.__all__  # the package lists the same names
     for name in rwio.__all__:
-        source = rdworks.readers if hasattr(rdworks.readers, name) else rdworks.writers
+        source = rdworks.io.readers if hasattr(rdworks.io.readers, name) else rdworks.io.writers
         assert getattr(rwio, name) is getattr(source, name), name
+    with pytest.raises(AttributeError):
+        rwio.no_such_reader
+
+
+def test_io_package_imports_nothing_up_front():
+    # rdworks.io.readers imports Conf/Mol/MolLibr, which import rdworks.io.writers:
+    # importing the package itself must not load the readers (it would be circular)
+    # a stub `rdworks` package keeps rdworks/__init__.py (which loads Mol) from running
+    code = (
+        "import importlib.util, sys, types\n"
+        "spec = importlib.util.find_spec('rdworks')\n"
+        "stub = types.ModuleType('rdworks')\n"
+        "stub.__path__ = list(spec.submodule_search_locations)\n"
+        "stub.__spec__ = spec\n"
+        "sys.modules['rdworks'] = stub\n"
+        "import rdworks.io\n"
+        "print('rdworks.io.readers' in sys.modules, 'rdworks.mol' in sys.modules)\n"
+    )
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.split() == ["False", "False"]
 
 
 @pytest.mark.parametrize(

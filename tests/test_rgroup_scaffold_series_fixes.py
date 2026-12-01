@@ -8,13 +8,13 @@ from rdkit import Chem
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
 from rdworks import MatchedSeries
-from rdworks.matchedseries import (
+from rdworks.scaffold.matchedseries import (
     calculate_bond_length,
     get_attachment_orientation,
     get_average_bond_length,
     standardize_rgroup_scales,
 )
-from rdworks.rgroup import connect_core_and_chains, expand_rgroup
+from rdworks.scaffold.rgroup import connect_core_and_chains, expand_rgroup
 from rdworks.scaffold import (
     BRICS_fragment_indices,
     breakup,

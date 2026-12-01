@@ -1,16 +1,16 @@
 ## API
 
-::: rdworks.scaffold
+::: rdworks.scaffold.scaffold
     handler: python
     options:
         show_source: false
 
-::: rdworks.matchedseries
+::: rdworks.scaffold.matchedseries
     handler: python
     options:
         show_source: false
 
-::: rdworks.rgroup
+::: rdworks.scaffold.rgroup
     handler: python
     options:
         show_source: false

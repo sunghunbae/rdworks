@@ -1,4 +1,4 @@
-"""Tests for AIMNet2 energies and optimizations (rdworks.torsion.aimnet2)."""
+"""Tests for AIMNet2 energies and optimizations (rdworks.aimnet2)."""
 
 import ase
 import numpy as np
@@ -11,17 +11,8 @@ from aimnet.calculators.aimnet2ase import AIMNet2ASE  # noqa: E402
 
 import rdworks.units  # noqa: E402
 from rdworks import Mol  # noqa: E402
-from rdworks.torsion import aimnet2  # noqa: E402
+from rdworks.aimnet2 import aimnet2  # noqa: E402
 from rdworks.torsion import torsion_drive  # noqa: E402
-
-
-@pytest.fixture(scope="module")
-def biphenyl():
-    conf = Mol(molecule="c1ccccc1-c1ccccc1", name="biphenyl").make_confs(n=1).confs[0]
-    ijkl = conf.get_torsion_angle_atoms()[0]
-    # start away from the planar saddle point, which an unconstrained optimizer may not leave
-    conf.set_torsion_angle(*ijkl, 60.0)
-    return conf, ijkl
 
 
 def test_is_supported():
@@ -45,8 +36,8 @@ def test_singlepoint_matches_ase_calculator(smiles):
     assert out.props["E_tot(kcal/mol)"] == pytest.approx(ref, abs=1e-3)
 
 
-def test_optimize(biphenyl):
-    conf, _ = biphenyl
+def test_optimize(twisted_biphenyl):
+    conf, _ = twisted_biphenyl
     work = conf.copy()
     out = aimnet2.optimize(work, "AIMNet2")
     assert out is work  # optimized in place, like Conf.optimize()
@@ -57,8 +48,8 @@ def test_optimize(biphenyl):
     assert E_check == pytest.approx(out.props["E_tot(kcal/mol)"], abs=1e-3)
 
 
-def test_constrained_optimize(biphenyl):
-    conf, ijkl = biphenyl
+def test_constrained_optimize(twisted_biphenyl):
+    conf, ijkl = twisted_biphenyl
     before = conf.positions.copy()
     for angle in (-150.0, 0.0, 45.0, 90.0):
         opt = aimnet2.constrained_optimize(conf, "AIMNet2", ijkl, angle)
@@ -71,16 +62,16 @@ def test_constrained_optimize(biphenyl):
     np.testing.assert_allclose(conf.positions, before)  # input is not modified
 
 
-def test_invalid_inputs(biphenyl):
-    conf, _ = biphenyl
+def test_invalid_inputs(twisted_biphenyl):
+    conf, _ = twisted_biphenyl
     with pytest.raises(ValueError, match="Unsupported optimizer"):
         aimnet2.optimize(conf.copy(), "AIMNet2", optimizer="adam")
     with pytest.raises(ValueError, match="Unsupported AIMNet2 model"):
         aimnet2.singlepoint(conf.copy(), "MMFF94")
 
 
-def test_conf_methods_dispatch_to_aimnet2(biphenyl):
-    conf, _ = biphenyl
+def test_conf_methods_dispatch_to_aimnet2(twisted_biphenyl):
+    conf, _ = twisted_biphenyl
     E = conf.copy().singlepoint("AIMNet2").props["E_tot(kcal/mol)"]
     assert E == pytest.approx(aimnet2.singlepoint(conf.copy()).props["E_tot(kcal/mol)"], abs=1e-6)
     out = conf.copy().optimize("AIMNet2")
@@ -92,8 +83,8 @@ def test_conf_methods_dispatch_to_aimnet2(biphenyl):
         conf.copy().optimize("AIMNet2", water="alpb")
 
 
-def test_torsion_drive_with_aimnet2(biphenyl):
-    conf, _ = biphenyl
+def test_torsion_drive_with_aimnet2(twisted_biphenyl):
+    conf, _ = twisted_biphenyl
     work = conf.copy()
     torsion_drive(work, calculator="AIMNet2", simplify=False, interval=30.0)
     (profile,) = work.props["torsion"]
@@ -110,8 +101,8 @@ def test_torsion_drive_with_aimnet2(biphenyl):
     assert E[0.0] > 0.5 and E[90.0] > 0.5
 
 
-def test_torsion_scan_with_aimnet2(biphenyl):
-    conf, _ = biphenyl
+def test_torsion_scan_with_aimnet2(twisted_biphenyl):
+    conf, _ = twisted_biphenyl
     work = conf.copy()
     work.torsion_scan("AIMNet2", simplify=False, interval=60.0)
     (profile,) = work.props["torsion"]

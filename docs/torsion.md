@@ -36,9 +36,9 @@ The same `calculator` values work in `Conf.singlepoint()`, `Conf.optimize()`,
 | `'MMFF94'`, `'MMFF94s'`, `'UFF'` | RDKit | included |
 | ASE calculator object | ASE | the calculator's own package |
 | `'xTB'` (not in `torsion_drive()`) | `rdworks.xtb` | `xtb` executable on `PATH` |
-| `'Parsley'`, `'Sage'`, `'Rosemary'`, `'GAFF'`, `'GAFF2'` | `rdworks.torsion.openforcefield` (OpenMM) | `pip install "rdworks[openff]"`; GAFF also needs conda-forge `openmmforcefields ambertools` |
-| `'AIMNet2'`, `'AIMNet2-B973c'`, ... | `rdworks.torsion.aimnet2` (TorchSim) | `pip install "rdworks[aimnet2]"` |
-| `'UMA'` (= `uma-s-1p2p1-ft-d4rev`, `omol` task), ... | `rdworks.torsion.uma` (fairchem, ASE) | `pip install "rdworks[uma]"` and Hugging Face access to facebook/UMA |
+| `'Parsley'`, `'Sage'`, `'Rosemary'`, `'GAFF'`, `'GAFF2'` | `rdworks.openff` (OpenMM) | `pip install "rdworks[openff]"`; GAFF also needs conda-forge `openmmforcefields ambertools` |
+| `'AIMNet2'`, `'AIMNet2-B973c'`, ... | `rdworks.aimnet2` (TorchSim) | `pip install "rdworks[aimnet2]"` |
+| `'UMA'` (= `uma-s-1p2p1-ft-d4rev`, `omol` task), ... | `rdworks.uma` (fairchem, ASE) | `pip install "rdworks[uma]"` and Hugging Face access to facebook/UMA |
 
 GAFF/OpenFF, AIMNet2, and UMA calculations are in the gas phase; passing `water` with
 them raises `ValueError`. Each of these modules provides `singlepoint()`, `optimize()`, and
@@ -64,17 +64,17 @@ them raises `ValueError`. Each of these modules provides `singlepoint()`, `optim
     options:
         show_source: false
 
-::: rdworks.torsion.openforcefield
+::: rdworks.openff.openforcefield
     handler: python
     options:
         show_source: false
 
-::: rdworks.torsion.aimnet2
+::: rdworks.aimnet2.aimnet2
     handler: python
     options:
         show_source: false
 
-::: rdworks.torsion.uma
+::: rdworks.uma.uma
     handler: python
     options:
         show_source: false

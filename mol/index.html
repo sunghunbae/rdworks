@@ -2416,8 +2416,7 @@ Defaults to <code>rigid_fragment</code>.</p>
 <details class="following-cluster-properties-will-be-added" open>
   <summary><code>cluster</code>, <code>cluster_mean_energy</code>,</summary>
   <p><code>cluster_median_energy</code>, <code>cluster_IQR_energy</code>, <code>cluster_size</code>, <code>cluster_centroid</code> (True or False)</p>
-</details>        <p><code>RCKMeans</code> algorithm is unreliable and not supported for now.</p>
-
+</details>
 
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
@@ -2428,15 +2427,13 @@ Defaults to <code>rigid_fragment</code>.</p>
 )
           –
           <div class="doc-md-description">
-            <p>clustering algorithm:
-<code>Butina</code>,
-<code>QT</code>,
-<code>NMRCLUST</code>,
-<code>DQT</code>,
-<code>BitQT</code>,
-<code>DynamicTreeCut</code>,
-<code>AutoGraph</code>.
-Defaults to <code>QT</code>.</p>
+            <p>clustering algorithm. Defaults to <code>QT</code>.
+<code>QT</code> - quality threshold clustering of symmetry-aware RMSD: no two members of
+    a cluster are more than <code>threshold</code> (Angstrom) apart; centroid = medoid.
+<code>Butina</code> - RDKit Butina clustering of the same RMSD: members are within
+    <code>threshold</code> of the cluster centroid (two members can be up to 2x apart).
+<code>DQT</code> - QT clustering of the root-mean-square difference of rotatable torsion
+    angles (radians), so <code>threshold</code> is in radians; symmetry is not considered.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -2446,7 +2443,8 @@ Defaults to <code>QT</code>.</p>
 )
           –
           <div class="doc-md-description">
-            <p>RMSD threshold of a cluster. Defaults to 1.0.</p>
+            <p>cluster threshold, RMSD in Angstrom for <code>QT</code> and
+<code>Butina</code>, torsion RMS in radians for <code>DQT</code>. Defaults to 1.0.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3389,7 +3387,7 @@ near-duplicate conformers during embedding; &lt;= 0 disables. Defaults to -1.0.<
 
 
 <h4 id="rdworks.mol.Mol.make_confs" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">make_confs</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'ETKDG'</span><span class="p">,</span> <span class="n">calculator</span><span class="o">=</span><span class="s1">'MMFF94'</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">batchsize_atoms</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">prune_rms</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">make_confs</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'ETKDG'</span><span class="p">,</span> <span class="n">calculator</span><span class="o">=</span><span class="s1">'MMFF94'</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">prune_rms</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
 
 <a href="#rdworks.mol.Mol.make_confs" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3445,17 +3443,6 @@ Defaults to 'MMFF94'.</p>
           –
           <div class="doc-md-description">
             <p>xTB solvation model ('gbsa' or 'alpb'). Defaults to None.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>batchsize_atoms</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>batch size for Callable calculators,
-passed to <code>singlepoint_confs()</code>. Defaults to 0.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3532,7 +3519,7 @@ near-duplicate conformers during embedding; &lt;= 0 disables. Defaults to -1.0.<
 
 
 <h4 id="rdworks.mol.Mol.optimize_confs" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">optimize_confs</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s1">'MMFF94'</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">batchsize_atoms</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">optimize_confs</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s1">'MMFF94'</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.mol.Mol.optimize_confs" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3585,17 +3572,6 @@ near-duplicate conformers during embedding; &lt;= 0 disables. Defaults to -1.0.<
           –
           <div class="doc-md-description">
             <p>max iterations for the calculator. Defaults to 1000.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>batchsize_atoms</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>max number of atoms in one batch.
-Defaults to 16384(=16*1024). Disable batch optimization if zero or negative.</p>
           </div>
         </li>
     </ul>
@@ -3903,7 +3879,7 @@ Defaults to 16384(=16*1024). Disable batch optimization if zero or negative.</p>
 
 
 <h4 id="rdworks.mol.Mol.singlepoint_confs" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">singlepoint_confs</span><span class="p">(</span><span class="n">calculator</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">batchsize_atoms</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">singlepoint_confs</span><span class="p">(</span><span class="n">calculator</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.mol.Mol.singlepoint_confs" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3935,18 +3911,6 @@ Defaults to 16384(=16*1024). Disable batch optimization if zero or negative.</p>
     UFF is often used to refine conformers generated by other methods,
     such as random conformer generation, to produce more physically plausible
     and stable structures.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>batchsize_atoms</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>maximum number of atoms in a single batch.
-Setting any number smaller than conf.natoms to disable batch optimization.
-Defaults to 0.</p>
           </div>
         </li>
     </ul>

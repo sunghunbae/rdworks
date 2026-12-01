@@ -761,17 +761,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#rdworks.mollibr.MolLibr.to_batches" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        to_batches
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#rdworks.mollibr.MolLibr.to_csv" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1977,60 +1966,6 @@ conformers will be named accordingly.</p>
 )          –
           <div class="doc-md-description">
             <p>a copy of self.</p>
-          </div>
-        </li>
-    </ul>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="rdworks.mollibr.MolLibr.to_batches" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_batches</span><span class="p">(</span><span class="n">batchsize_atoms</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span></code>
-
-<a href="#rdworks.mollibr.MolLibr.to_batches" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Split workload flexibily into a numer of batches.</p>
-<ul>
-<li>Each batch has up to <code>batchsize_atoms</code> number of atoms.</li>
-<li>Conformers originated from a same molecule can be splitted into multiple batches.</li>
-<li>Or one batch can contain conformers originated from multiple molecules.</li>
-</ul>
-<p>coord: coordinates of input molecules (N, m, 3) where N is the number of structures and
-m is the number of atoms in each structure.
-numbers: atomic numbers in the molecule (include H). (N, m)
-charges: (N,)</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>batchsize_atoms</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>1000</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>max. number of atoms in a batch.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-<b><code>list</code></b> (              <code><span title="list">list</span></code>
-)          –
-          <div class="doc-md-description">
-            <p>list of batches.</p>
           </div>
         </li>
     </ul>

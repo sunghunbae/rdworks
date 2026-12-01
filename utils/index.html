@@ -733,6 +733,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rdworks.utils.centroid_medoid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        centroid_medoid
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rdworks.utils.compress_string" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1059,6 +1070,60 @@
 )          –
           <div class="doc-md-description">
             <p>(cluster assignment, centroid indices)</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.utils.centroid_medoid" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">centroid_medoid</span><span class="p">(</span><span class="n">cluster_assignment</span><span class="p">,</span> <span class="n">rmsd_matrix</span><span class="p">)</span></code>
+
+<a href="#rdworks.utils.centroid_medoid" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns the medoid of each cluster.</p>
+<p>The medoid is the member whose sum of distances to the other members of its cluster
+is minimal.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>cluster_assignment</code></b>
+              (<code><span title="list">list</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>cluster index of each item.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>rmsd_matrix</code></b>
+              (<code><span title="numpy.ndarray">ndarray</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>symmetric pairwise distance matrix.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>list</code></b> (              <code><span title="list">list</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>item index of the medoid of each cluster, in the order of
+<code>sorted(set(cluster_assignment))</code>.</p>
           </div>
         </li>
     </ul>

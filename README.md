@@ -17,7 +17,7 @@ $ pip install git+https://github.com/sunghunbae/rdworks.git
 # or if you use uv package/project manager
 $ uv add rdworks
 
-# or if you use pixi (see "Installation with pixi" below)
+# or if you use pixi (rdworks is on PyPI, not conda-forge; see "Installation with pixi" below)
 $ pixi add --pypi rdworks
 ```
 
@@ -75,61 +75,79 @@ Windows, where `ambertools` is not available.
 
 ### Installation with pixi
 
-[pixi](https://pixi.sh) installs conda-forge and PyPI packages into one environment. rdworks is
-released on PyPI, so add it as a PyPI dependency (`--pypi`) and take RDKit and the other
-conda-only tools from conda-forge:
+[pixi](https://pixi.sh) manages conda-forge and PyPI packages in one per-project
+environment with a lock file. That fits rdworks well: GAFF/GAFF2 (`openmmforcefields`,
+`ambertools`) and xTB are conda-forge only, while the `aimnet2`, `uma`, and `unipka` extras
+are PyPI only. rdworks itself is published on PyPI, so add it with `--pypi`:
 
 ```sh
-$ pixi init myproject -c conda-forge && cd myproject
-$ pixi add "python=3.12" rdkit      # RDKit from conda-forge
+# install pixi (Linux, macOS); on Windows:
+#   powershell -ExecutionPolicy ByPass -c "irm -useb https://pixi.sh/install.ps1 | iex"
+$ curl -fsSL https://pixi.sh/install.sh | sh
+
+# a new project with Python from conda-forge
+$ pixi init myproject && cd myproject
+$ pixi add "python>=3.12"
+
+# optional: take the core dependencies from conda-forge instead of PyPI;
+# pixi then uses these conda packages to satisfy rdworks' PyPI requirements
+$ pixi add rdkit ase networkx numpy pandas pillow scipy tqdm
+
+# rdworks from PyPI (or from the source repository)
 $ pixi add --pypi rdworks
-$ pixi run python -c "import rdworks; print(rdworks.__version__)"
+$ pixi add --pypi "rdworks @ git+https://github.com/sunghunbae/rdworks.git"
+
+# use the environment
+$ pixi run python my_workflow.py
+$ pixi shell                       # activate it in the current shell
 ```
 
-The extras go in brackets, as with pip, and the conda-only calculators come from conda-forge
-with plain `pixi add`:
+Optional calculators with pixi:
 
 ```sh
-# optional calculators (the extras of a PyPI release that provides them)
-$ pixi add --pypi "rdworks[openff,aimnet2]"
+# OpenFF and GAFF/GAFF2: take everything from conda-forge (ambertools is not built for Windows)
+$ pixi add openmm openff-toolkit openff-interchange openff-forcefields \
+           openff-nagl openff-nagl-models openmmforcefields ambertools
 
-# or the extras from the source repository
-$ pixi add --pypi "rdworks[openff,aimnet2] @ git+https://github.com/sunghunbae/rdworks.git"
-
-# conda-forge only: 'xTB', and 'GAFF'/'GAFF2' (ambertools is not built for Windows)
+# xTB executable (conda-forge)
 $ pixi add xtb
-$ pixi add openmmforcefields ambertools
+
+# AIMNet2, UMA, Uni-pKa: PyPI-only extras
+$ pixi add --pypi "rdworks[aimnet2,uma,unipka]"
+$ pixi run rdworks microstates mols.smi   # the CLI needs the unipka extra
 ```
 
-`pixi add` records the dependencies in `pixi.toml`, for example:
+UMA still needs Hugging Face access (see [Optional calculators](#optional-calculators)). You
+can set `HF_TOKEN`, and other variables, per project in `pixi.toml`:
 
 ```toml
-[dependencies]
-python = "3.12.*"
-rdkit = ">=2026.9.3,<2027"
-xtb = ">=6.8.0,<7"
-
-[pypi-dependencies]
-rdworks = ">=0.74.1, <0.75"
-# with extras from the source repository:
-# rdworks = { git = "https://github.com/sunghunbae/rdworks.git", extras = ["openff", "aimnet2"] }
+[activation.env]
+HF_TOKEN = "<your Hugging Face token>"   # or export it in your shell instead
+# Needed when the project lives on a filesystem that rejects __pycache__ writes,
+# e.g. the Databricks /Workspace filesystem
+PYTHONDONTWRITEBYTECODE = "1"
 ```
 
-To choose the CPU or GPU build of PyTorch, add it from conda-forge before the extras, so that
-pixi reuses it instead of downloading the CUDA wheel from PyPI (the default on Linux). Use
-`pytorch-cpu` or `pytorch-gpu`, and `2.13.*` when you also use the `uma` extra:
+PyTorch with pixi:
 
-```sh
-$ pixi add "pytorch-cpu=2.13.*"
-$ pixi add --pypi "rdworks[uma]"
-```
+* If PyTorch comes only from the PyPI extras, pixi installs the PyPI wheel (the CUDA build on
+  Linux). To get the CPU wheel, point `torch` at the PyTorch index in `pixi.toml`:
+
+  ```toml
+  [pypi-dependencies]
+  torch = { version = "==2.13.0", index = "https://download.pytorch.org/whl/cpu" }
+  ```
+
+* If a conda-forge package brings PyTorch (for example `openff-nagl` above), pixi uses that
+  conda `pytorch` for the PyPI extras too. Choose the build with `pixi add pytorch-cpu` or
+  `pixi add pytorch-gpu` (declare CUDA with `[system-requirements] cuda = "12"`), and pin
+  `pytorch = "2.13.*"` when you also use the `uma` extra (`fairchem-core` needs torch 2.13,
+  numpy < 2.5, and setuptools < 81), as the repository's `all` environment does.
 
 Notes:
 
 * Commit `pixi.toml` and `pixi.lock`; `pixi install` then recreates the same environment on
-  another machine, and `pixi run python script.py` or `pixi shell` uses it.
-* The extras install their packages from PyPI. The conda-only tools (`xtb`, `openmmforcefields`,
-  `ambertools`) are not part of any extra: add them yourself, as above.
+  another machine.
 * The optional calculators support fewer platforms than the core package; see the platform
   table in [Development with pixi](#development-with-pixi).
 * To work on rdworks itself, use the workspace defined in the repository
@@ -263,7 +281,9 @@ environment per extra and an `all` environment with every extra; the `openff` an
 environments also bring the conda-only GAFF dependencies (`openmmforcefields`, `ambertools`):
 
 ```sh
+$ git clone https://github.com/sunghunbae/rdworks.git && cd rdworks
 $ pixi install                     # default environment
+$ pixi shell -e dev                # activate the dev environment (pytest, ruff, black, mkdocs, ...)
 $ pixi run -e test test            # run the test suite (core)
 $ pixi run -e test lint-imports    # check the import layering contract
 $ pixi run -e openff test          # with OpenFF and GAFF/GAFF2 (openmmforcefields, ambertools)
@@ -271,8 +291,17 @@ $ pixi run -e aimnet2 test         # with AIMNet2 and TorchSim
 $ pixi run -e uma test             # with fairchem UMA (needs HF_TOKEN for the model tests)
 $ pixi run -e unipka test          # with Uni-pKa (unipkainfer)
 $ pixi run -e all test             # with every optional calculator
+$ pixi run -e dev lint             # ruff check src tests
+$ pixi run -e dev format           # black src tests
+$ pixi run -e dev docs             # build the documentation (mkdocs build -> site/)
+$ pixi run -e dev docs-serve       # preview the documentation locally
 $ pixi build                       # build a conda package (.conda)
 ```
+
+In these environments rdworks is the conda package built from the checkout
+(`rdworks = { path = "." }`), so rerun `pixi install` (or any `pixi run`) after changing
+`pyproject.toml`. The `aimnet2`, `uma`, `unipka`, and `dev` features are generated from the
+matching `[project.optional-dependencies]` and `[dependency-groups]` and installed from PyPI.
 
 The `default`, `dev`, and `test` environments are locked for Linux (x86-64, aarch64), macOS
 (Intel, Apple silicon), and Windows. The optional-calculator environments are limited by the

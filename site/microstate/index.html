@@ -13,7 +13,7 @@
       
       
       
-        <link rel="prev" href="../conf/">
+        <link rel="prev" href="../torsion/">
       
       
         <link rel="next" href="../complete/">
@@ -272,7 +272,7 @@
   
   
     <li class="md-tabs__item">
-      <a href="../torsion.md" class="md-tabs__link">
+      <a href="../torsion/" class="md-tabs__link">
         
   
   
@@ -525,7 +525,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../torsion.md" class="md-nav__link">
+      <a href="../torsion/" class="md-nav__link">
         
   
   
@@ -1253,6 +1253,17 @@
     <span class="md-ellipsis">
       
         energy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.microstate.State.key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        key
       
     </span>
   </a>
@@ -2158,6 +2169,17 @@
     <span class="md-ellipsis">
       
         Boltzmann_weights
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.microstate.atom_index_map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        atom_index_map
       
     </span>
   </a>
@@ -3301,6 +3323,26 @@ min_plateau_length : int
 
 
 
+<h6 id="rdworks.microstate.State.key" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">key</span> <span class="o">=</span> <span class="kc">None</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#rdworks.microstate.State.key" class="headerlink" title="Permanent link">&para;</a></h6>
+
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
 <h6 id="rdworks.microstate.State.max_atomic_charge" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">max_atomic_charge</span> <span class="o">=</span> <span class="n">max_atomic_charge</span></code>
 
@@ -3800,6 +3842,40 @@ min_plateau_length : int
 
     <div class="doc doc-contents ">
 
+        <p>Returns a report of the state.</p>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">info</span><span class="p">())</span>
+</code></pre></div>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>index</code></b>
+              (<code><span title="int">int</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>serial number prefixed to each line. Defaults to None.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>multi-line report.</p>
+          </div>
+        </li>
+    </ul>
+
 
     </div>
 
@@ -4031,6 +4107,9 @@ min_plateau_length : int
     <div class="doc doc-contents ">
 
         <p>Get charge groups per atom site</p>
+<p>Atom indices refer to the first state (the initial state of a StateNetwork).
+Each state is mapped onto it because states rebuilt from canonical SMILES
+number the same atoms differently.</p>
 
 
 <p><span class="doc-section-title">Returns:</span></p>
@@ -4389,7 +4468,24 @@ array of populations with shape of (number of states, number of pH).</p>
 
     <div class="doc doc-contents ">
 
-        <p>Print information of all states.</p>
+        <p>Returns a report of all states, separated by blank lines.</p>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">ensemble</span><span class="o">.</span><span class="n">info</span><span class="p">())</span>
+</code></pre></div>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>multi-line report.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -4943,7 +5039,7 @@ p_{i, pH} &amp;= \frac {exp(-\beta \Delta G_{i, pH})}{\sum_{i} exp(-\beta \Delta
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>pH</code></b>
+            <b><code>ph_values</code></b>
               (<code><span title="numpy.ndarray">ndarray</span></code>)
           –
           <div class="doc-md-description">
@@ -5023,7 +5119,24 @@ array of populations with shape of (number of states, number of pH).</p>
 
     <div class="doc doc-contents ">
 
-        <p>Print information of the network.</p>
+        <p>Returns a one-line summary of the network.</p>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">info</span><span class="p">())</span>
+</code></pre></div>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>summary.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -5065,7 +5178,7 @@ array of populations with shape of (number of states, number of pH).</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>energies</code></b>
+            <b><code>dG</code></b>
               (<code><span title="list">list</span>[<span title="float">float</span>] | <span title="numpy.ndarray">ndarray</span></code>)
           –
           <div class="doc-md-description">
@@ -5191,14 +5304,18 @@ array of populations with shape of (number of states, number of pH).</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>energies (list[float] | np.ndarray) </code></b>
+            <b><code>energies</code></b>
+              (<code><span title="list">list</span>[<span title="float">float</span>] | <span title="numpy.ndarray">ndarray</span></code>)
           –
           <div class="doc-md-description">
             <p>energies</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>beta (float) </code></b>
+            <b><code>beta</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>1.0</code>
+)
           –
           <div class="doc-md-description">
             <p><span class="arithmatex">\( \beta = \frac{1}{k_{B}T} \)</span> (Kcal/mol)</p>
@@ -5246,22 +5363,89 @@ changing the temperature means changing the value of <span class="arithmatex">\(
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>energies (list[float] | np.ndarray) </code></b>
+            <b><code>energies</code></b>
+              (<code><span title="list">list</span>[<span title="float">float</span>] | <span title="numpy.ndarray">ndarray</span></code>)
           –
           <div class="doc-md-description">
             <p>energies</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>beta (float) </code></b>
+            <b><code>beta</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>1.0</code>
+)
           –
           <div class="doc-md-description">
             <p><span class="arithmatex">\( \beta = \frac{1}{ k_{B} T } \)</span> (Kcal/mol)</p>
           </div>
         </li>
     </ul>
-        <p>Returns:s
-    np.ndarray</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="numpy.ndarray">ndarray</span></code>
+          –
+          <div class="doc-md-description">
+            <p>np.ndarray</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.microstate.atom_index_map" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">atom_index_map</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span></code>
+
+<a href="#rdworks.microstate.atom_index_map" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Maps atom indices of <code>ref</code> to those of <code>other</code>, a protomer or tautomer of <code>ref</code>.</p>
+<p>States made by (de)protonation or tautomerization share the heavy-atom graph but
+are rebuilt from canonical SMILES, so the same atom can have different indices.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>ref</code></b>
+              (<code><span title="rdkit.Chem.Mol">Mol</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>reference molecule.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>other</code></b>
+              (<code><span title="rdkit.Chem.Mol">Mol</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>molecule to map.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="dict">dict</span>[<span title="int">int</span>, <span title="int">int</span>]</code>
+          –
+          <div class="doc-md-description">
+            <p>dict[int, int]: {ref atom index: other atom index}</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -5272,31 +5456,35 @@ changing the temperature means changing the value of <span class="arithmatex">\(
 
 
 <h4 id="rdworks.microstate.beta_constant" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">beta_constant</span><span class="p">(</span><span class="n">T</span><span class="o">=</span><span class="mf">278.15</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">beta_constant</span><span class="p">(</span><span class="n">T</span><span class="o">=</span><span class="mf">298.15</span><span class="p">)</span></code>
 
 <a href="#rdworks.microstate.beta_constant" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Returns the beta constant in Kcal/mol unit at a given temperature (Kelvin).</p>
+        <p>Returns the beta constant in (kcal/mol)^-1 at a given temperature (Kelvin).</p>
 <p>The constant <span class="arithmatex">\( \beta \)</span> is defined as:</p>
 <div class="arithmatex">\[
 \beta = \frac{1}{ k_{B} T }
 \]</div>
 <p>where <span class="arithmatex">\( k_{B} \)</span> is the Boltzmann constant and
 T is the absolute temperature of the system in Kelvin.</p>
-<p><span class="arithmatex">\( k_{B} \)</span> = 1.987204259e-3 Kcal/(mol K)</p>
-<p>For example, <span class="arithmatex">\( \beta \)</span> = 0.5527408646408499 Kcal/(mol K) at 278.15 K</p>
+<p><span class="arithmatex">\( k_{B} \)</span> = 1.987204259e-3 kcal/(mol K)</p>
+<p>For example, <span class="arithmatex">\( \beta \)</span> = 1.6878 (kcal/mol)^-1 at 298.15 K
+(i.e. <span class="arithmatex">\( k_{B} T \)</span> = 0.5925 kcal/mol).</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>T (float) </code></b>
+            <b><code>T</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>298.15</code>
+)
           –
           <div class="doc-md-description">
-            <p>temperature in Kelvin unit.</p>
+            <p>temperature in Kelvin unit. Defaults to 298.15.</p>
           </div>
         </li>
     </ul>

@@ -274,7 +274,7 @@
   
   
     <li class="md-tabs__item">
-      <a href="../torsion.md" class="md-tabs__link">
+      <a href="../torsion/" class="md-tabs__link">
         
   
   
@@ -739,10 +739,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#rdworks.mollibr.MolLibr.similar" class="md-nav__link">
+  <a href="#rdworks.mollibr.MolLibr.report_duplicates" class="md-nav__link">
     <span class="md-ellipsis">
       
-        similar
+        report_duplicates
       
     </span>
   </a>
@@ -750,10 +750,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#rdworks.mollibr.MolLibr.to_batches" class="md-nav__link">
+  <a href="#rdworks.mollibr.MolLibr.similar" class="md-nav__link">
     <span class="md-ellipsis">
       
-        to_batches
+        similar
       
     </span>
   </a>
@@ -831,6 +831,17 @@
     <span class="md-ellipsis">
       
         to_svg
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.mollibr.MolLibr.to_xyz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_xyz
       
     </span>
   </a>
@@ -927,7 +938,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../torsion.md" class="md-nav__link">
+      <a href="../torsion/" class="md-nav__link">
         
   
   
@@ -1341,7 +1352,8 @@
 )
           –
           <div class="doc-md-description">
-            <p>Tanimoto similarity threshold. Defaults to 0.3.</p>
+            <p>Tanimoto distance (1 - similarity) threshold
+for Butina clustering. Defaults to 0.3 (i.e. similarity &gt;= 0.7).</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1397,10 +1409,10 @@
         <p>Change settings for parallel computing.</p>
 
 
-<p><span class="doc-section-title">Parameters:</span></p>
+<p><span class="doc-section-title">Other Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>max_workers</code></b>
+          <b><code>max_workers</code></b>
               (<code><span title="int">int</span></code>)
           –
           <div class="doc-md-description">
@@ -1408,7 +1420,7 @@
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>chunksize</code></b>
+          <b><code>chunksize</code></b>
               (<code><span title="int">int</span></code>)
           –
           <div class="doc-md-description">
@@ -1416,7 +1428,7 @@
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>progress</code></b>
+          <b><code>progress</code></b>
               (<code><span title="bool">bool</span></code>)
           –
           <div class="doc-md-description">
@@ -1716,13 +1728,25 @@
     </ul>
 
 
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>if fewer than <code>n</code> molecules have valid fingerprints.</p>
+          </div>
+        </li>
+    </ul>
+
+
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-              <code><span title="typing.Self">Self</span></code>
-          –
+<b><code>Self</code></b> (              <code><span title="typing.Self">Self</span></code>
+)          –
           <div class="doc-md-description">
-            <p>List of selected indices</p>
+            <p>modified self with the <code>n</code> selected molecules (in library order).</p>
           </div>
         </li>
     </ul>
@@ -1854,6 +1878,41 @@ conformers will be named accordingly.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="rdworks.mollibr.MolLibr.report_duplicates" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">report_duplicates</span><span class="p">()</span></code>
+
+<a href="#rdworks.mollibr.MolLibr.report_duplicates" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns a report of molecules recorded as duplicates (<code>aka</code>), e.g. by <code>unique()</code>.</p>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">libr</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span><span class="o">.</span><span class="n">report_duplicates</span><span class="p">())</span>
+</code></pre></div>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>multi-line report.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="rdworks.mollibr.MolLibr.similar" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">similar</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></code>
 
@@ -1869,7 +1928,7 @@ conformers will be named accordingly.</p>
     <ul>
         <li class="doc-section-item field-body">
             <b><code>query</code></b>
-              (<code><a class="autorefs autorefs-internal" title="            rdworks.mol.Mol (rdworks.Mol)" href="../mol/#rdworks.mol.Mol">Mol</a></code>)
+              (<code><a class="autorefs autorefs-internal" title="            rdworks.mol.Mol" href="../mol/#rdworks.mol.Mol">Mol</a></code>)
           –
           <div class="doc-md-description">
             <p>query molecule.</p>
@@ -1907,60 +1966,6 @@ conformers will be named accordingly.</p>
 )          –
           <div class="doc-md-description">
             <p>a copy of self.</p>
-          </div>
-        </li>
-    </ul>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="rdworks.mollibr.MolLibr.to_batches" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_batches</span><span class="p">(</span><span class="n">batchsize_atoms</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span></code>
-
-<a href="#rdworks.mollibr.MolLibr.to_batches" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Split workload flexibily into a numer of batches.</p>
-<ul>
-<li>Each batch has up to <code>batchsize_atoms</code> number of atoms.</li>
-<li>Conformers originated from a same molecule can be splitted into multiple batches.</li>
-<li>Or one batch can contain conformers originated from multiple molecules.</li>
-</ul>
-<p>coord: coordinates of input molecules (N, m, 3) where N is the number of structures and
-m is the number of atoms in each structure.
-numbers: atomic numbers in the molecule (include H). (N, m)
-charges: (N,)</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>batchsize_atoms</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>1000</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>max. number of atoms in a batch.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-<b><code>list</code></b> (              <code><span title="list">list</span></code>
-)          –
-          <div class="doc-md-description">
-            <p>list of batches.</p>
           </div>
         </li>
     </ul>
@@ -2127,11 +2132,21 @@ charges: (N,)</p>
 
     <div class="doc doc-contents ">
 
-        <p>Writes to a .png file.</p>
+        <p>Returns a grid of 2D depictions as a PIL image and optionally saves it.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
+        <li class="doc-section-item field-body">
+            <b><code>filename</code></b>
+              (<code><span title="str">str</span> | <span title="pathlib.Path">Path</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>also save to this .png file. Defaults to None.</p>
+          </div>
+        </li>
         <li class="doc-section-item field-body">
             <b><code>mols_per_row</code></b>
               (<code><span title="int">int</span></code>, default:
@@ -2195,6 +2210,18 @@ charges: (N,)</p>
     </ul>
 
 
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="PIL.Image.Image">Image</span></code>
+          –
+          <div class="doc-md-description">
+            <p>Image.Image: PIL image.</p>
+          </div>
+        </li>
+    </ul>
+
+
     </div>
 
 </div>
@@ -2203,14 +2230,14 @@ charges: (N,)</p>
 
 
 <h4 id="rdworks.mollibr.MolLibr.to_sdf" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_sdf</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">confs</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">props</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">separate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_sdf</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">confs</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">props</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">separate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
 
 <a href="#rdworks.mollibr.MolLibr.to_sdf" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Writes to .sdf or .sdf.gz file.</p>
+        <p>Writes to .sdf or .sdf.gz file, or returns SDF strings if <code>path</code> is None.</p>
 <p>Chem.SDWriter is supposed to write all non-private molecular properties.</p>
 <p><code>dirname/filename.sdf</code> -&gt; <code>dirname/filename_{molecule name}.sdf</code>
 <code>dirname/filename.sdf.gz</code> -&gt; <code>dirname/filename_{molecule name}.sdf.gz</code></p>
@@ -2219,31 +2246,55 @@ charges: (N,)</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>path (str or PosixPath) </code></b>
+            <b><code>path</code></b>
+              (<code><span title="str">str</span> | <span title="pathlib.Path">Path</span> | None</code>, default:
+                  <code>None</code>
+)
           –
           <div class="doc-md-description">
-            <p>output filename or path</p>
+            <p>output filename or path; None returns the SDF strings.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>confs (bool) </code></b>
+            <b><code>confs</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
           –
           <div class="doc-md-description">
             <p>whether to write 3D coordinates and conformer properties. Defaults to False.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>props (bool) </code></b>
+            <b><code>props</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
           –
           <div class="doc-md-description">
             <p>whether to write SDF properties. Defaults to True.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>separate (bool) </code></b>
+            <b><code>separate</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
           –
           <div class="doc-md-description">
             <p>write each molecule to separate files. Defaults to False.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="str">str</span> | None</code>
+          –
+          <div class="doc-md-description">
+            <p>str | None: SDF strings if <code>path</code> is None.</p>
           </div>
         </li>
     </ul>
@@ -2288,26 +2339,18 @@ charges: (N,)</p>
 
 
 <h4 id="rdworks.mollibr.MolLibr.to_svg" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_svg</span><span class="p">(</span><span class="n">mols_per_row</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">atom_index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">redraw</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">coordgen</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_svg</span><span class="p">(</span><span class="n">mols_per_row</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">atom_index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">redraw</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">coordgen</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.mollibr.MolLibr.to_svg" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Writes to a .svg strings for Jupyter notebook.</p>
+        <p>Returns a grid of 2D depictions as SVG strings for Jupyter notebook.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
-        <li class="doc-section-item field-body">
-            <b><code>path</code></b>
-              (<code><span title="str">str</span> | <span title="pathlib.Path">Path</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>output filename or path.</p>
-          </div>
-        </li>
         <li class="doc-section-item field-body">
             <b><code>mols_per_row</code></b>
               (<code><span title="int">int</span></code>, default:
@@ -2368,6 +2411,73 @@ charges: (N,)</p>
             <p>whether to use coordgen. Defaults to False.</p>
           </div>
         </li>
+        <li class="doc-section-item field-body">
+            <b><code>path</code></b>
+              (<code><span title="str">str</span> | <span title="pathlib.Path">Path</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>also write to this .svg file. Defaults to None.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>SVG strings.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.mollibr.MolLibr.to_xyz" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_xyz</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#rdworks.mollibr.MolLibr.to_xyz" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns multi-frame XYZ strings of all conformers of all molecules.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>path</code></b>
+              (<code><span title="str">str</span> | <span title="pathlib.Path">Path</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>also write to this file. Defaults to None.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>XYZ formatted strings (the comment line of each frame is the conformer name).</p>
+          </div>
+        </li>
     </ul>
 
 
@@ -2398,7 +2508,8 @@ charges: (N,)</p>
 )
           –
           <div class="doc-md-description">
-            <p>whether to report duplicates. Defaults to False.</p>
+            <p>whether to log the duplicates report
+(see <code>report_duplicates()</code>) at INFO level. Defaults to False.</p>
           </div>
         </li>
     </ul>

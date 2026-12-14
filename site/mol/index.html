@@ -274,7 +274,7 @@
   
   
     <li class="md-tabs__item">
-      <a href="../torsion.md" class="md-tabs__link">
+      <a href="../torsion/" class="md-tabs__link">
         
   
   
@@ -712,17 +712,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#rdworks.mol.Mol.ETKDG_params" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ETKDG_params
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#rdworks.mol.Mol.InChIKey" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -971,28 +960,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#rdworks.mol.Mol.calculate_sp_torsion_energies" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        calculate_sp_torsion_energies
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#rdworks.mol.Mol.calculate_torsion_energies" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        calculate_torsion_energies
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#rdworks.mol.Mol.cluster_confs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1074,6 +1041,17 @@
     <span class="md-ellipsis">
       
         dumps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.mol.Mol.etkdg_params" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        etkdg_params
       
     </span>
   </a>
@@ -1279,6 +1257,39 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rdworks.mol.Mol.to_csv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_csv
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.mol.Mol.to_df" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_df
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.mol.Mol.to_geometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_geometry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rdworks.mol.Mol.to_plot_data_torsion_angle_vs_energy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1316,6 +1327,39 @@
     <span class="md-ellipsis">
       
         to_svg
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.mol.Mol.to_turbomole" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_turbomole
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.mol.Mol.to_xyz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        to_xyz
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rdworks.mol.Mol.torsion_scan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        torsion_scan
       
     </span>
   </a>
@@ -1374,7 +1418,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../torsion.md" class="md-nav__link">
+      <a href="../torsion/" class="md-nav__link">
         
   
   
@@ -1775,27 +1819,6 @@ Note that sparse vector is very long.</p>
 
 
 
-<h4 id="rdworks.mol.Mol.ETKDG_params" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">ETKDG_params</span> <span class="o">=</span> <span class="n">rdDistGeom</span><span class="o">.</span><span class="n">ETKDGv3</span><span class="p">()</span></code>
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
-      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
-  </span>
-
-<a href="#rdworks.mol.Mol.ETKDG_params" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-attribute">
-
-
-
 <h4 id="rdworks.mol.Mol.InChIKey" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">InChIKey</span> <span class="o">=</span> <span class="n">generate_inchi_key</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rdmol</span><span class="p">)</span></code>
 
@@ -2060,7 +2083,7 @@ Explanation of the elements:
 
 
 <h4 id="rdworks.mol.Mol.name" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">name</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">name</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
@@ -2378,219 +2401,6 @@ Defaults to <code>rigid_fragment</code>.</p>
 <div class="doc doc-object doc-function">
 
 
-<h4 id="rdworks.mol.Mol.calculate_sp_torsion_energies" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">calculate_sp_torsion_energies</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s1">&#39;MMFF94&#39;</span><span class="p">,</span> <span class="n">torsion_angle_idx</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">simplify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">batchsize_atoms</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></code>
-
-<a href="#rdworks.mol.Mol.calculate_sp_torsion_energies" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Calculates potential energy profiles for each torsion angle using ASE optimizer.</p>
-<p>It uses the first conformer as a reference.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>calculator</code></b>
-              (<code><span title="str">str</span> | <span title="collections.abc.Callable">Callable</span></code>, default:
-                  <code>&#39;MMFF94&#39;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>'MMFF', 'UFF', 'xTB' or ASE calculator.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>torsion_angle_idx</code></b>
-              (<code><span title="int">int</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>torsion index to calculate. Defaults to None (all).</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>simplify</code></b>
-              (<code><span title="bool">bool</span></code>, default:
-                  <code>True</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>whether to use fragment surrogate. Defaults to True.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>interval</code></b>
-              (<code><span title="float">float</span></code>, default:
-                  <code>20.0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>interval of torsion angles in degree. Defaults to 15.0.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>batchsize_atoms</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>maximum number of atoms in a single batch.
-Setting any number smaller than conf.natoms to disable batch optimization.
-Defaults to 0.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<details class="args-for-xtb-calculator" open>
-  <summary>Args for xTB calculator</summary>
-  <p>water (str, optional): water solvation model (choose 'gbsa', 'alpb', or 'cpcmx')
-    alpb: ALPB solvation model (Analytical Linearized Poisson-Boltzmann).
-    gbsa: generalized Born (GB) model with Surface Area contributions.
-    cpcmx: Extended Conductor-like Polarizable Continuum Solvation Model (CPCM-X).
-    Defaults to None.</p>
-</details>
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-<b><code>Self</code></b> (              <code><span title="typing.Self">Self</span></code>
-)          –
-          <div class="doc-md-description">
-            <p>modified self.</p>
-          </div>
-        </li>
-    </ul>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="rdworks.mol.Mol.calculate_torsion_energies" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">calculate_torsion_energies</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s1">&#39;MMFF94&#39;</span><span class="p">,</span> <span class="n">torsion_angle_idx</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">simplify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">use_converged_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">batchsize_atoms</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
-
-<a href="#rdworks.mol.Mol.calculate_torsion_energies" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Calculates potential energy profiles for each torsion angle using ASE optimizer.</p>
-<p>It uses the first conformer as a reference.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>calculator</code></b>
-              (<code><span title="str">str</span> | <span title="collections.abc.Callable">Callable</span></code>, default:
-                  <code>&#39;MMFF94&#39;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>'MMFF', 'UFF', 'xTB' or ASE calculator.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>torsion_angle_idx</code></b>
-              (<code><span title="int">int</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>torsion index to calculate. Defaults to None (all).</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>simplify</code></b>
-              (<code><span title="bool">bool</span></code>, default:
-                  <code>True</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>whether to use fragment surrogate. Defaults to True.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>fmax</code></b>
-              (<code><span title="float">float</span></code>, default:
-                  <code>0.05</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>fmax of ASE optimizer. Defaults to 0.05.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>interval</code></b>
-              (<code><span title="float">float</span></code>, default:
-                  <code>20.0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>interval of torsion angles in degree. Defaults to 15.0.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>use_converged_only</code></b>
-              (<code><span title="bool">bool</span></code>, default:
-                  <code>True</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>whether to use only converged data. Defaults to True.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>batchsize_atoms</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>maximum number of atoms in a single batch.
-Setting any number smaller than conf.natoms to disable batch optimization.
-Defaults to 0.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<details class="args-for-xtb-calculator" open>
-  <summary>Args for xTB calculator</summary>
-  <p>water (str, optional): water solvation model (choose 'gbsa' or 'alpb')
-    alpb: ALPB solvation model (Analytical Linearized Poisson-Boltzmann).
-    gbsa: generalized Born (GB) model with Surface Area contributions.
-    Defaults to None.</p>
-</details>
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-<b><code>Self</code></b> (              <code><span title="typing.Self">Self</span></code>
-)          –
-          <div class="doc-md-description">
-            <p>modified self.</p>
-          </div>
-        </li>
-    </ul>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
 <h4 id="rdworks.mol.Mol.cluster_confs" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">cluster_confs</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">&#39;QT&#39;</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="s1">&#39;size&#39;</span><span class="p">,</span> <span class="n">symmetry_aware</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
 
@@ -2606,8 +2416,7 @@ Defaults to 0.</p>
 <details class="following-cluster-properties-will-be-added" open>
   <summary><code>cluster</code>, <code>cluster_mean_energy</code>,</summary>
   <p><code>cluster_median_energy</code>, <code>cluster_IQR_energy</code>, <code>cluster_size</code>, <code>cluster_centroid</code> (True or False)</p>
-</details>        <p><code>RCKMeans</code> algorithm is unreliable and not supported for now.</p>
-
+</details>
 
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
@@ -2618,15 +2427,13 @@ Defaults to 0.</p>
 )
           –
           <div class="doc-md-description">
-            <p>clustering algorithm:
-<code>Butina</code>,
-<code>QT</code>,
-<code>NMRCLUST</code>,
-<code>DQT</code>,
-<code>BitQT</code>,
-<code>DynamicTreeCut</code>,
-<code>AutoGraph</code>.
-Defaults to <code>QT</code>.</p>
+            <p>clustering algorithm. Defaults to <code>QT</code>.
+<code>QT</code> - quality threshold clustering of symmetry-aware RMSD: no two members of
+    a cluster are more than <code>threshold</code> (Angstrom) apart; centroid = medoid.
+<code>Butina</code> - RDKit Butina clustering of the same RMSD: members are within
+    <code>threshold</code> of the cluster centroid (two members can be up to 2x apart).
+<code>DQT</code> - QT clustering of the root-mean-square difference of rotatable torsion
+    angles (radians), so <code>threshold</code> is in radians; symmetry is not considered.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -2636,7 +2443,8 @@ Defaults to <code>QT</code>.</p>
 )
           –
           <div class="doc-md-description">
-            <p>RMSD threshold of a cluster. Defaults to 1.0.</p>
+            <p>cluster threshold, RMSD in Angstrom for <code>QT</code> and
+<code>Butina</code>, torsion RMS in radians for <code>DQT</code>. Defaults to 1.0.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -2706,10 +2514,10 @@ Defaults to True.</p>
         <p>Change settings for parallel computing.</p>
 
 
-<p><span class="doc-section-title">Parameters:</span></p>
+<p><span class="doc-section-title">Other Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>max_workers</code></b>
+          <b><code>max_workers</code></b>
               (<code><span title="int">int</span></code>)
           –
           <div class="doc-md-description">
@@ -2717,7 +2525,7 @@ Defaults to True.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>chunksize</code></b>
+          <b><code>chunksize</code></b>
               (<code><span title="int">int</span></code>)
           –
           <div class="doc-md-description">
@@ -2725,7 +2533,7 @@ Defaults to True.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>progress</code></b>
+          <b><code>progress</code></b>
               (<code><span title="bool">bool</span></code>)
           –
           <div class="doc-md-description">
@@ -3097,6 +2905,79 @@ and cis isomers in the final optimized conformers.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="rdworks.mol.Mol.etkdg_params" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">etkdg_params</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">prune_rms</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">num_threads</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-staticmethod"><code>staticmethod</code></small>
+  </span>
+
+<a href="#rdworks.mol.Mol.etkdg_params" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns a fresh ETKDGv3 parameter object used by <code>make_confs()</code>.</p>
+<p>A new object is built on every call (RDKit EmbedParameters cannot be copied),
+so per-call settings such as the random seed never leak between calls.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>seed</code></b>
+              (<code><span title="int">int</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>random seed for reproducible embedding.
+None means non-deterministic. Defaults to None.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>prune_rms</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>-1.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>RMSD threshold (Angstrom) for pruning
+near-duplicate conformers during embedding; &lt;= 0 disables. Defaults to -1.0.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>num_threads</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>number of threads; 0 uses all available. Defaults to 0.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="rdkit.Chem.rdDistGeom.EmbedParameters">EmbedParameters</span></code>
+          –
+          <div class="doc-md-description">
+            <p>rdDistGeom.EmbedParameters: ETKDGv3 parameters.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="rdworks.mol.Mol.from_molblock" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">from_molblock</span><span class="p">(</span><span class="n">molblock</span><span class="p">,</span> <span class="n">compressed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
 
@@ -3284,7 +3165,7 @@ and cis isomers in the final optimized conformers.</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>pattern</code></b>
+            <b><code>substr</code></b>
               (<code><span title="str">str</span></code>)
           –
           <div class="doc-md-description">
@@ -3506,14 +3387,16 @@ and cis isomers in the final optimized conformers.</p>
 
 
 <h4 id="rdworks.mol.Mol.make_confs" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">make_confs</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">&#39;ETKDG&#39;</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">make_confs</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">&#39;ETKDG&#39;</span><span class="p">,</span> <span class="n">calculator</span><span class="o">=</span><span class="s1">&#39;MMFF94&#39;</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">prune_rms</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
 
 <a href="#rdworks.mol.Mol.make_confs" class="headerlink" title="Permanent link">&para;</a></h4>
 
 
     <div class="doc doc-contents ">
 
-        <p>Generates 3D conformers.</p>
+        <p>Generates 3D conformers and ranks them by single-point energy.</p>
+<p>Sets <code>E_tot(kcal/mol)</code> and <code>E_rel(kcal/mol)</code> for each conformer, sorted by
+ascending energy. Existing conformers are replaced only on success.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3535,8 +3418,82 @@ and cis isomers in the final optimized conformers.</p>
 )
           –
           <div class="doc-md-description">
-            <p>conformer generation method.
-Choices are <code>ETKDG</code>, <code>CONFORGE</code>. Defaults to 'ETKDG'.</p>
+            <p>conformer generation method. Only <code>ETKDG</code>
+(RDKit ETKDGv3) is supported. Defaults to 'ETKDG'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>calculator</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Callable">Callable</span></code>, default:
+                  <code>&#39;MMFF94&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>energy model used for ranking,
+passed to <code>singlepoint_confs()</code>. If <code>MMFF94</code>/<code>MMFF94s</code> lacks parameters
+for the molecule (e.g. B, Se, metals), <code>UFF</code> is used instead with a warning.
+Defaults to 'MMFF94'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>water</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>xTB solvation model ('gbsa' or 'alpb'). Defaults to None.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>seed</code></b>
+              (<code><span title="int">int</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>random seed for reproducible conformers.
+Defaults to None (non-deterministic).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>prune_rms</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>-1.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>RMSD threshold (Angstrom) for pruning
+near-duplicate conformers during embedding; &lt;= 0 disables. Defaults to -1.0.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>verbose</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>log a summary. Defaults to False.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>if <code>n</code> &lt; 1 or <code>method</code> is not supported.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="RuntimeError">RuntimeError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>if no conformer could be embedded.</p>
           </div>
         </li>
     </ul>
@@ -3554,13 +3511,6 @@ Choices are <code>ETKDG</code>, <code>CONFORGE</code>. Defaults to 'ETKDG'.</p>
     </ul>
 
 
-<details class="reference" open>
-  <summary>Reference</summary>
-  <p>T. Seidel, C. Permann, O. Wieder, S. M. Kohlbacher, T. Langer,
-High-Quality Conformer Generation with CONFORGE: Algorithm and Performance Assessment.
-J. Chem. Inf. Model. 63, 5549-5570 (2023).</p>
-</details>
-
     </div>
 
 </div>
@@ -3569,7 +3519,7 @@ J. Chem. Inf. Model. 63, 5549-5570 (2023).</p>
 
 
 <h4 id="rdworks.mol.Mol.optimize_confs" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">optimize_confs</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s1">&#39;MMFF94&#39;</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">batchsize_atoms</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">optimize_confs</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s1">&#39;MMFF94&#39;</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.mol.Mol.optimize_confs" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3622,17 +3572,6 @@ J. Chem. Inf. Model. 63, 5549-5570 (2023).</p>
           –
           <div class="doc-md-description">
             <p>max iterations for the calculator. Defaults to 1000.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>batchsize_atoms</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>max number of atoms in one batch.
-Defaults to 16384(=16*1024). Disable batch optimization if zero or negative.</p>
           </div>
         </li>
     </ul>
@@ -3832,7 +3771,24 @@ Defaults to 16384(=16*1024). Disable batch optimization if zero or negative.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Report properties</p>
+        <p>Returns a report of properties.</p>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">mol</span><span class="o">.</span><span class="n">report_props</span><span class="p">())</span>
+</code></pre></div>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>multi-line report.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -3850,7 +3806,24 @@ Defaults to 16384(=16*1024). Disable batch optimization if zero or negative.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Report stereochemistry information for debug</p>
+        <p>Returns a report of stereochemistry information (for debugging).</p>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">mol</span><span class="o">.</span><span class="n">report_stereo</span><span class="p">())</span>
+</code></pre></div>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>multi-line report.</p>
+          </div>
+        </li>
+    </ul>
 
 
     </div>
@@ -3906,7 +3879,7 @@ Defaults to 16384(=16*1024). Disable batch optimization if zero or negative.</p>
 
 
 <h4 id="rdworks.mol.Mol.singlepoint_confs" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">singlepoint_confs</span><span class="p">(</span><span class="n">calculator</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">batchsize_atoms</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">singlepoint_confs</span><span class="p">(</span><span class="n">calculator</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.mol.Mol.singlepoint_confs" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3938,34 +3911,6 @@ Defaults to 16384(=16*1024). Disable batch optimization if zero or negative.</p>
     UFF is often used to refine conformers generated by other methods,
     such as random conformer generation, to produce more physically plausible
     and stable structures.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>fmax</code></b>
-              (<code><span title="float">float</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>fmax for the calculator convergence. Defaults to 0.05.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>max_iter</code></b>
-              (<code><span title="int">int</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>max iterations for the calculator. Defaults to 1000.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>batchsize_atoms</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>maximum number of atoms in a single batch.
-Setting any number smaller than conf.natoms to disable batch optimization.
-Defaults to 0.</p>
           </div>
         </li>
     </ul>
@@ -4046,6 +3991,168 @@ Defaults to 0.</p>
 )          –
           <div class="doc-md-description">
             <p>modified self.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.mol.Mol.to_csv" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_csv</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">confs</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">decimals</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span></code>
+
+<a href="#rdworks.mol.Mol.to_csv" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Writes the molecule (or its conformers) and properties to a .csv file.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>path</code></b>
+              (<code><span title="str">str</span> | <span title="pathlib.Path">Path</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>output filename or path.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>confs</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>one row per conformer. Defaults to False.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>decimals</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>3</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>decimal places for float numbers. Defaults to 3.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.mol.Mol.to_df" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_df</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;name&#39;</span><span class="p">,</span> <span class="n">smiles</span><span class="o">=</span><span class="s1">&#39;smiles&#39;</span><span class="p">,</span> <span class="n">confs</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+
+<a href="#rdworks.mol.Mol.to_df" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns a pandas DataFrame of the molecule (or its conformers) and properties.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>name</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;name&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>column name for name. Defaults to 'name'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>smiles</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;smiles&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>column name for SMILES. Defaults to 'smiles'.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>confs</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>one row per conformer with conformer properties
+instead of one row with molecule properties. Defaults to False.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="pandas.DataFrame">DataFrame</span></code>
+          –
+          <div class="doc-md-description">
+            <p>pd.DataFrame: pandas DataFrame.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.mol.Mol.to_geometry" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_geometry</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></code>
+
+<a href="#rdworks.mol.Mol.to_geometry" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns geometry input of a conformer for psi4 or other quantum chemistry software.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>index</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>conformer index. Defaults to 0.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>geometry input (atom symbol and X, Y, Z in Angstrom per line).</p>
           </div>
         </li>
     </ul>
@@ -4159,7 +4266,7 @@ Defaults to 0.</p>
 
 
 <h4 id="rdworks.mol.Mol.to_png" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_png</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">atom_index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">highlight_atoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">highlight_bonds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">redraw</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">coordgen</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">trim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_png</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">atom_index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">highlight_atoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">highlight_bonds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">redraw</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">coordgen</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">trim</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.mol.Mol.to_png" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -4284,7 +4391,7 @@ Defaults to 0.</p>
 
 
 <h4 id="rdworks.mol.Mol.to_sdf" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_sdf</span><span class="p">(</span><span class="n">confs</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">props</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_sdf</span><span class="p">(</span><span class="n">confs</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">props</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.mol.Mol.to_sdf" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -4303,7 +4410,8 @@ Defaults to 0.</p>
 )
           –
           <div class="doc-md-description">
-            <p>whether to include conformers. Defaults to False.</p>
+            <p>whether to write 3D conformers (with molecule and
+conformer properties) instead of the 2D molecule. Defaults to False.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -4316,16 +4424,27 @@ Defaults to 0.</p>
             <p>whether to include properties. Defaults to True.</p>
           </div>
         </li>
+        <li class="doc-section-item field-body">
+            <b><code>path</code></b>
+              (<code><span title="str">str</span> | <span title="pathlib.Path">Path</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>write to this .sdf (.sdf.gz) file instead
+of returning the strings. Defaults to None.</p>
+          </div>
+        </li>
     </ul>
 
 
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-<b><code>str</code></b> (              <code><span title="str">str</span></code>
-)          –
+              <code><span title="str">str</span> | None</code>
+          –
           <div class="doc-md-description">
-            <p>strings of SDF output.</p>
+            <p>str | None: strings of SDF output if <code>path</code> is None.</p>
           </div>
         </li>
     </ul>
@@ -4339,7 +4458,7 @@ Defaults to 0.</p>
 
 
 <h4 id="rdworks.mol.Mol.to_svg" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_svg</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">atom_index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">highlight_atoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">highlight_bonds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">redraw</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">coordgen</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">optimize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_svg</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">atom_index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">highlight_atoms</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">highlight_bonds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">redraw</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">coordgen</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">optimize</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.mol.Mol.to_svg" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -4458,6 +4577,211 @@ Defaults to 0.</p>
 )          –
           <div class="doc-md-description">
             <p>SVG string</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.mol.Mol.to_turbomole" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_turbomole</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">bohr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+
+<a href="#rdworks.mol.Mol.to_turbomole" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns TURBOMOLE coord file formatted strings of a conformer.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>index</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>conformer index. Defaults to 0.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>bohr</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>whether to use Bohr units. Defaults to False (Angstrom).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>TURBOMOLE coord formatted file.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.mol.Mol.to_xyz" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">to_xyz</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#rdworks.mol.Mol.to_xyz" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Returns multi-frame XYZ strings of all conformers.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>path</code></b>
+              (<code><span title="str">str</span> | <span title="pathlib.Path">Path</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>also write to this file. Defaults to None.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>str</code></b> (              <code><span title="str">str</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>XYZ formatted strings (the comment line of each frame is the conformer name).</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="rdworks.mol.Mol.torsion_scan" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">torsion_scan</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s1">&#39;MMFF94&#39;</span><span class="p">,</span> <span class="n">torsion_angle_idx</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">simplify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">water</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">use_converged_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
+
+<a href="#rdworks.mol.Mol.torsion_scan" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Calculates potential energy profiles for each torsion angle using ASE optimizer.</p>
+<p>It uses the first conformer as a reference.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>calculator</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Callable">Callable</span></code>, default:
+                  <code>&#39;MMFF94&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>'MMFF', 'UFF', 'xTB' or ASE calculator; or 'GAFF', 'GAFF2',
+'Parsley', 'Sage', 'Rosemary', 'AIMNet2', or 'UMA' (see <code>Conf.optimize()</code>).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>torsion_angle_idx</code></b>
+              (<code><span title="int">int</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>torsion index to calculate. Defaults to None (all).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>simplify</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>whether to use fragment surrogate. Defaults to True.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fmax</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>fmax of ASE optimizer. Defaults to 0.05.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>interval</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>20.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>interval of torsion angles in degree. Defaults to 20.0.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>use_converged_only</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>whether to use only converged data. Defaults to True.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<details class="args-for-xtb-calculator" open>
+  <summary>Args for xTB calculator</summary>
+  <p>water (str, optional): water solvation model (choose 'gbsa' or 'alpb')
+    alpb: ALPB solvation model (Analytical Linearized Poisson-Boltzmann).
+    gbsa: generalized Born (GB) model with Surface Area contributions.
+    Defaults to None.</p>
+</details>
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<b><code>Self</code></b> (              <code><span title="typing.Self">Self</span></code>
+)          –
+          <div class="doc-md-description">
+            <p>modified self.</p>
           </div>
         </li>
     </ul>

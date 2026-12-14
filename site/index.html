@@ -272,7 +272,7 @@
   
   
     <li class="md-tabs__item">
-      <a href="torsion.md" class="md-tabs__link">
+      <a href="torsion/" class="md-tabs__link">
         
   
   
@@ -483,6 +483,78 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Installation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#optional-extras" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional extras
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#installation-with-pixi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installation with pixi
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optional-calculators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional calculators
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cpu-or-gpu-build-of-pytorch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CPU or GPU build of PyTorch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#running-the-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development-with-pixi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development with pixi
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -531,6 +603,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#protomer-ensembles-at-a-target-ph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protomer Ensembles at a Target pH
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#generate-conformer" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -546,6 +629,17 @@
     <span class="md-ellipsis">
       
         Serialize/deserialize Molecule or Conformer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#calculate-energies-and-optimize-geometries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calculate Energies and Optimize Geometries
       
     </span>
   </a>
@@ -686,7 +780,7 @@
   
   
     <li class="md-nav__item">
-      <a href="torsion.md" class="md-nav__link">
+      <a href="torsion/" class="md-nav__link">
         
   
   
@@ -835,9 +929,10 @@
 
 
 <h1 id="rdworks">RDWORKS<a class="headerlink" href="#rdworks" title="Permanent link">&para;</a></h1>
-<p>Rdworks is inspired by pandas. 
+<p>rdworks is inspired by pandas. 
 Many rdworks functions work like pandas and can be chained into a workflow.</p>
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
+<p>rdworks requires Python 3.12 or later.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>rdworks
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># or build from the source</span>
@@ -845,156 +940,582 @@ Many rdworks functions work like pandas and can be chained into a workflow.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># or if you use uv package/project manager</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>$<span class="w"> </span>uv<span class="w"> </span>add<span class="w"> </span>rdworks
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># or if you use pixi (rdworks is on PyPI, not conda-forge; see &quot;Installation with pixi&quot; below)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span>--pypi<span class="w"> </span>rdworks
 </code></pre></div>
+<p>The core package covers compound libraries, stereoisomers, tautomers, conformers,
+microstates, and torsion scans with the RDKit force fields (<code>MMFF94</code>, <code>MMFF94s</code>, <code>UFF</code>)
+or any ASE calculator.</p>
+<h3 id="optional-extras">Optional extras<a class="headerlink" href="#optional-extras" title="Permanent link">&para;</a></h3>
+<p><code>pip install rdworks</code> installs only the core dependencies (about 400 MB). The extra
+calculators are optional dependency groups ("extras") that are installed only when named in
+brackets:</p>
+<table>
+<thead>
+<tr>
+<th>Extra</th>
+<th>Enables</th>
+<th>Installs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>openff</code></td>
+<td><code>'Parsley'</code>, <code>'Sage'</code>, <code>'Rosemary'</code> (and <code>'GAFF'</code>, <code>'GAFF2'</code> with AmberTools, see below)</td>
+<td><code>openmm</code>, <code>openff-toolkit</code>, <code>openff-interchange</code>, <code>openff-forcefields</code>, <code>openff-nagl</code>, <code>openff-nagl-models</code> (PyTorch via <code>openff-nagl</code>)</td>
+</tr>
+<tr>
+<td><code>aimnet2</code></td>
+<td><code>'AIMNet2'</code>, <code>'AIMNet2-B973c'</code>, ...</td>
+<td><code>aimnet</code>, <code>torch-sim-atomistic</code> (PyTorch)</td>
+</tr>
+<tr>
+<td><code>uma</code></td>
+<td><code>'UMA'</code> and other fairchem UMA models</td>
+<td><code>fairchem-core</code> (PyTorch)</td>
+</tr>
+<tr>
+<td><code>unipka</code></td>
+<td>Uni-pKa microstate free energies for protomer ensembles (<code>rdworks.unipka</code>)</td>
+<td><code>unipkainfer</code> (PyTorch)</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># one extra, several extras, or all of them</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[openff]&quot;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[openff,aimnet2]&quot;</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[openff,aimnet2,uma,unipka]&quot;</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># extras from the source repository</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[uma] @ git+https://github.com/sunghunbae/rdworks.git&quot;</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># uv</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>$<span class="w"> </span>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;rdworks[openff,aimnet2]&quot;</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># add an extra later to an existing installation</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[aimnet2]&quot;</span>
+</code></pre></div>
+<p>Each extra pulls in PyTorch, about 4 GB with the default CUDA build on Linux (see
+<a href="#cpu-or-gpu-build-of-pytorch">CPU or GPU build of PyTorch</a>). Without an extra, rdworks still
+imports and runs; asking for one of its calculators raises an <code>ImportError</code>.</p>
+<p>Some calculators need more than a Python package:</p>
+<ul>
+<li><code>'GAFF'</code>/<code>'GAFF2'</code>: the <code>openff</code> extra plus <code>openmmforcefields</code> and <code>ambertools</code>, which are
+  conda-forge only: <code>conda install -c conda-forge openmmforcefields ambertools</code>.</li>
+<li><code>'xTB'</code>: the <code>xtb</code> executable on <code>PATH</code>, e.g. <code>conda install -c conda-forge xtb</code>; there is no
+  pip extra for it.</li>
+<li><code>'UMA'</code>: Hugging Face access to the gated UMA checkpoints (see below).</li>
+<li>Uni-pKa: the checkpoint (about 570 MB) is downloaded from Hugging Face on first use. Its
+  weights were trained on the IUPAC Dissociation Constants dataset (CC BY-NC 4.0), so
+  commercial use needs additional permission from the rights holders.</li>
+</ul>
+<p>All four extras can be installed into one environment: they resolve together on Python 3.12
+and 3.13 (<code>fairchem-core</code> sets torch 2.13 and numpy &lt; 2.5). GAFF/GAFF2 is the exception on
+Windows, where <code>ambertools</code> is not available.</p>
+<h3 id="installation-with-pixi">Installation with pixi<a class="headerlink" href="#installation-with-pixi" title="Permanent link">&para;</a></h3>
+<p><a href="https://pixi.sh">pixi</a> manages conda-forge and PyPI packages in one per-project
+environment with a lock file. That fits rdworks well: GAFF/GAFF2 (<code>openmmforcefields</code>,
+<code>ambertools</code>) and xTB are conda-forge only, while the <code>aimnet2</code>, <code>uma</code>, and <code>unipka</code> extras
+are PyPI only. rdworks itself is published on PyPI, so add it with <code>--pypi</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># install pixi (Linux, macOS); on Windows:</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">#   powershell -ExecutionPolicy ByPass -c &quot;irm -useb https://pixi.sh/install.ps1 | iex&quot;</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>$<span class="w"> </span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://pixi.sh/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># a new project with Python from conda-forge</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>$<span class="w"> </span>pixi<span class="w"> </span>init<span class="w"> </span>myproject<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>myproject
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span><span class="s2">&quot;python&gt;=3.12&quot;</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># optional: take the core dependencies from conda-forge instead of PyPI;</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># pixi then uses these conda packages to satisfy rdworks&#39; PyPI requirements</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span>rdkit<span class="w"> </span>ase<span class="w"> </span>networkx<span class="w"> </span>numpy<span class="w"> </span>pandas<span class="w"> </span>pillow<span class="w"> </span>scipy<span class="w"> </span>tqdm
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># rdworks from PyPI (or from the source repository)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span>--pypi<span class="w"> </span>rdworks
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span>--pypi<span class="w"> </span><span class="s2">&quot;rdworks @ git+https://github.com/sunghunbae/rdworks.git&quot;</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="c1"># use the environment</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>my_workflow.py
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>$<span class="w"> </span>pixi<span class="w"> </span>shell<span class="w">                       </span><span class="c1"># activate it in the current shell</span>
+</code></pre></div>
+<p>Optional calculators with pixi:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># OpenFF and GAFF/GAFF2: take everything from conda-forge (ambertools is not built for Windows)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span>openmm<span class="w"> </span>openff-toolkit<span class="w"> </span>openff-interchange<span class="w"> </span>openff-forcefields<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">           </span>openff-nagl<span class="w"> </span>openff-nagl-models<span class="w"> </span>openmmforcefields<span class="w"> </span>ambertools
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># xTB executable (conda-forge)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span>xtb
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># AIMNet2, UMA, Uni-pKa: PyPI-only extras</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span>--pypi<span class="w"> </span><span class="s2">&quot;rdworks[aimnet2,uma,unipka]&quot;</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w">   </span><span class="c1"># the CLI needs the unipka extra</span>
+</code></pre></div>
+<p>UMA still needs Hugging Face access (see <a href="#optional-calculators">Optional calculators</a>). You
+can set <code>HF_TOKEN</code>, and other variables, per project in <code>pixi.toml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[activation.env]</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">HF_TOKEN</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;&lt;your Hugging Face token&gt;&quot;</span><span class="w">   </span><span class="c1"># or export it in your shell instead</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Needed when the project lives on a filesystem that rejects __pycache__ writes,</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># e.g. the Databricks /Workspace filesystem</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">PYTHONDONTWRITEBYTECODE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;1&quot;</span>
+</code></pre></div>
+<p>PyTorch with pixi:</p>
+<ul>
+<li>If PyTorch comes only from the PyPI extras, pixi installs the PyPI wheel (the CUDA build on
+  Linux). To get the CPU wheel, point <code>torch</code> at the PyTorch index in <code>pixi.toml</code>:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">[pypi-dependencies]</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">torch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;==2.13.0&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;https://download.pytorch.org/whl/cpu&quot;</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>If a conda-forge package brings PyTorch (for example <code>openff-nagl</code> above), pixi uses that
+  conda <code>pytorch</code> for the PyPI extras too. Choose the build with <code>pixi add pytorch-cpu</code> or
+  <code>pixi add pytorch-gpu</code> (declare CUDA with <code>[system-requirements] cuda = "12"</code>), and pin
+  <code>pytorch = "2.13.*"</code> when you also use the <code>uma</code> extra (<code>fairchem-core</code> needs torch 2.13,
+  numpy &lt; 2.5, and setuptools &lt; 81), as the repository's <code>all</code> environment does.</li>
+</ul>
+<p>Notes:</p>
+<ul>
+<li>Commit <code>pixi.toml</code> and <code>pixi.lock</code>; <code>pixi install</code> then recreates the same environment on
+  another machine.</li>
+<li>The optional calculators support fewer platforms than the core package; see the platform
+  table in <a href="#development-with-pixi">Development with pixi</a>.</li>
+<li>To work on rdworks itself, use the workspace defined in the repository
+  (<a href="#development-with-pixi">Development with pixi</a>) instead of adding rdworks to your own
+  project.</li>
+</ul>
+<h3 id="optional-calculators">Optional calculators<a class="headerlink" href="#optional-calculators" title="Permanent link">&para;</a></h3>
+<p><code>Conf.singlepoint()</code>, <code>Conf.optimize()</code>, <code>torsion_scan()</code>, and <code>torsion_drive()</code> accept
+the calculators below once their dependencies are installed:</p>
+<table>
+<thead>
+<tr>
+<th><code>calculator</code></th>
+<th>What it is</th>
+<th>Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'MMFF94'</code>, <code>'MMFF94s'</code>, <code>'UFF'</code></td>
+<td>RDKit force fields</td>
+<td>included</td>
+</tr>
+<tr>
+<td>ASE calculator object</td>
+<td>any ASE calculator</td>
+<td>the calculator's own package</td>
+</tr>
+<tr>
+<td><code>'xTB'</code></td>
+<td>GFN2-xTB (supports <code>water='gbsa'</code> or <code>'alpb'</code>)</td>
+<td><code>xtb</code> executable on <code>PATH</code>, e.g. <code>conda install -c conda-forge xtb</code></td>
+</tr>
+<tr>
+<td><code>'Parsley'</code>, <code>'Sage'</code>, <code>'Rosemary'</code></td>
+<td>OpenFF force fields with OpenMM</td>
+<td><code>pip install "rdworks[openff]"</code></td>
+</tr>
+<tr>
+<td><code>'GAFF'</code>, <code>'GAFF2'</code></td>
+<td>Amber GAFF/GAFF2 with OpenMM</td>
+<td><code>rdworks[openff]</code> plus <code>conda install -c conda-forge openmmforcefields ambertools</code></td>
+</tr>
+<tr>
+<td><code>'AIMNet2'</code>, <code>'AIMNet2-B973c'</code>, ...</td>
+<td>AIMNet2 neural network potential; optimizations with TorchSim</td>
+<td><code>pip install "rdworks[aimnet2]"</code></td>
+</tr>
+<tr>
+<td><code>'UMA'</code> (= <code>uma-s-1p2p1-ft-d4rev</code>), or another UMA model name</td>
+<td>fairchem UMA machine-learned potential, <code>omol</code> task for molecules; optimizations with ASE</td>
+<td><code>pip install "rdworks[uma]"</code> and Hugging Face access to the UMA checkpoints (see below)</td>
+</tr>
+</tbody>
+</table>
+<p>UMA checkpoints are gated. Request access at https://huggingface.co/facebook/UMA, then
+authenticate before the first calculation, for example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">HF_TOKEN</span><span class="o">=</span>&lt;your<span class="w"> </span>Hugging<span class="w"> </span>Face<span class="w"> </span>token&gt;
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># or</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>$<span class="w"> </span>huggingface-cli<span class="w"> </span>login
+</code></pre></div>
+<p>Notes:</p>
+<ul>
+<li>GAFF/GAFF2 and OpenFF calculations run in the gas phase and use OpenFF NAGL AM1-BCC
+  partial charges by default. With AmberTools installed, the functions in
+  <code>rdworks.openff</code> also accept <code>charge_method='am1bcc'</code>.</li>
+<li>AIMNet2 and UMA model files are downloaded on first use, and both use a CUDA GPU when
+  available.</li>
+<li>UMA uses the molecule's charge (<code>conf.charge</code>) and spin multiplicity (<code>conf.spin</code>) with the
+  <code>omol</code> task. <code>rdworks.uma</code> functions also accept <code>task=</code> and <code>optimizer=</code>
+  (<code>'FIRE'</code>, <code>'LBFGS'</code>, <code>'BFGS'</code>).</li>
+<li><code>torsion_drive()</code> runs TorsionDrive (https://doi.org/10.1063/5.0009232): constrained
+  optimizations on a periodic grid with wavefront propagation. It supports every
+  calculator above except <code>'xTB'</code>.</li>
+</ul>
+<h3 id="cpu-or-gpu-build-of-pytorch">CPU or GPU build of PyTorch<a class="headerlink" href="#cpu-or-gpu-build-of-pytorch" title="Permanent link">&para;</a></h3>
+<p>The <code>openff</code>, <code>aimnet2</code>, <code>uma</code>, and <code>unipka</code> extras install PyTorch (<code>openff</code> through the NAGL
+charge model). On Linux, the default PyTorch wheel from PyPI is the CUDA (GPU) build, which with its
+NVIDIA libraries takes about 4 GB; on macOS and Windows the default is already the CPU build.
+The CPU and GPU builds share the package name <code>torch</code> and differ only by the package index they
+come from, so choose the build with the installer before or while installing rdworks:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># pip: install the CPU build of torch first, then rdworks keeps it</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.13.0<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cpu
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[openff,aimnet2,uma,unipka]&quot;</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># uv: select the build with --torch-backend (cpu, auto, cu126, cu128, cu130, ...)</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>$<span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[openff,aimnet2,uma,unipka]&quot;</span><span class="w"> </span>--torch-backend<span class="o">=</span>cpu
+</code></pre></div>
+<p>To switch an existing environment, replace torch with the same version from the other index:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># GPU -&gt; CPU</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>$<span class="w"> </span>pip<span class="w"> </span>uninstall<span class="w"> </span>-y<span class="w"> </span>torch
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.13.0<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cpu
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># CPU -&gt; GPU (pick the index that matches your CUDA driver, e.g. cu126 or cu130);</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># this also installs the NVIDIA libraries the GPU build needs</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>$<span class="w"> </span>pip<span class="w"> </span>uninstall<span class="w"> </span>-y<span class="w"> </span>torch
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.13.0<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu130
+</code></pre></div>
+<p>Notes:</p>
+<ul>
+<li><code>fairchem-core</code> (the <code>uma</code> extra) requires <code>torch~=2.13.0</code>; keep torch at 2.13.x when
+  switching builds. Without <code>uma</code>, <code>aimnet</code> needs torch &gt;= 2.10, <code>openff-nagl</code> torch &gt;= 2.6,
+  and <code>unipkainfer</code> torch &gt;= 2.2.</li>
+<li>After switching from GPU to CPU, pip leaves the <code>nvidia-*</code> and <code>triton</code> packages installed
+  (about 2.7 GB); uninstall them or start from a fresh environment.</li>
+<li>rdworks code is the same for both builds: AIMNet2 and UMA use a CUDA GPU when one is
+  available and the CPU otherwise. The functions in <code>rdworks.aimnet2</code> and
+  <code>rdworks.uma</code> also take <code>device='cpu'</code> or <code>'cuda'</code> to choose explicitly.</li>
+</ul>
+<h3 id="running-the-tests">Running the tests<a class="headerlink" href="#running-the-tests" title="Permanent link">&para;</a></h3>
+<p>The tests are in the source repository, not in the installed package. pytest and the other
+development tools (<code>import-linter</code>, <code>ruff</code>, <code>black</code>, <code>mkdocs</code>, ...) are in the <code>dev</code>
+dependency group of <code>pyproject.toml</code>, which pip and uv install separately from the extras:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>$<span class="w"> </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/sunghunbae/rdworks.git
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>rdworks
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># pip: editable install, then the dev tools (--group needs a recent pip; upgrade pip if it is unknown)</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--group<span class="w"> </span>dev<span class="w">          </span><span class="c1"># or only: pip install pytest import-linter</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>$<span class="w"> </span>pytest
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># to also run the optional-calculator tests, install the extras too</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;.[openff,aimnet2,uma,unipka]&quot;</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>$<span class="w"> </span>pytest
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># uv (installs the dev group by default)</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>$<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w">                     </span><span class="c1"># core only</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>$<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>--all-extras<span class="w"> </span>pytest<span class="w">        </span><span class="c1"># with every extra</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>$<span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>--extra<span class="w"> </span>aimnet2<span class="w"> </span>pytest<span class="w">     </span><span class="c1"># with one extra</span>
+</code></pre></div>
+<p>Tests whose dependencies are missing are skipped, not failed:</p>
+<table>
+<thead>
+<tr>
+<th>Tests</th>
+<th>Skipped unless</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests/test_openforcefield.py</code></td>
+<td>the <code>openff</code> extra is installed</td>
+</tr>
+<tr>
+<td>GAFF/GAFF2 cases in <code>tests/test_openforcefield.py</code></td>
+<td><code>openmmforcefields</code> is installed and <code>antechamber</code> (AmberTools) is on <code>PATH</code></td>
+</tr>
+<tr>
+<td><code>tests/test_aimnet2.py</code></td>
+<td>the <code>aimnet2</code> extra is installed</td>
+</tr>
+<tr>
+<td>real-model tests in <code>tests/test_uma.py</code></td>
+<td>the <code>uma</code> extra is installed and the UMA checkpoints are accessible (<code>HF_TOKEN</code>); the other UMA tests run without it</td>
+</tr>
+<tr>
+<td>real-model tests in <code>tests/test_unipka.py</code></td>
+<td>the <code>unipka</code> extra is installed and the Uni-pKa checkpoint is already cached (in <code>UNIPKA_MODEL_DIR</code> or the <code>unipkainfer</code> default directory); the other protomer tests run without it</td>
+</tr>
+<tr>
+<td>import-layering check in <code>tests/test_import_structure.py</code></td>
+<td><code>import-linter</code> is installed</td>
+</tr>
+<tr>
+<td><code>tests/test_xtb.py</code></td>
+<td>the <code>xtb</code> executable is on <code>PATH</code>; tests that use CPCM-X solvation or geometry optimization also need those to work with your <code>xtb</code> build</td>
+</tr>
+</tbody>
+</table>
+<p>The torsion fragment tests in <code>tests/test_torsion.py</code> run either way: without <code>xtb</code>,
+<code>create_torsion_fragment()</code> skips its xTB bond-order filter and the tests check that it reports
+<code>wbo_filtered=False</code>.</p>
+<h3 id="development-with-pixi">Development with pixi<a class="headerlink" href="#development-with-pixi" title="Permanent link">&para;</a></h3>
+<p><code>pyproject.toml</code> also defines a <a href="https://pixi.sh">pixi</a> workspace (conda-forge) with one
+environment per extra and an <code>all</code> environment with every extra; the <code>openff</code> and <code>all</code>
+environments also bring the conda-only GAFF dependencies (<code>openmmforcefields</code>, <code>ambertools</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>$<span class="w"> </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/sunghunbae/rdworks.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>rdworks
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>$<span class="w"> </span>pixi<span class="w"> </span>install<span class="w">                     </span><span class="c1"># default environment</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>$<span class="w"> </span>pixi<span class="w"> </span>shell<span class="w"> </span>-e<span class="w"> </span>dev<span class="w">                </span><span class="c1"># activate the dev environment (pytest, ruff, black, mkdocs, ...)</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span><span class="nb">test</span><span class="w"> </span><span class="nb">test</span><span class="w">            </span><span class="c1"># run the test suite (core)</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span><span class="nb">test</span><span class="w"> </span>lint-imports<span class="w">    </span><span class="c1"># check the import layering contract</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>openff<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># with OpenFF and GAFF/GAFF2 (openmmforcefields, ambertools)</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>aimnet2<span class="w"> </span><span class="nb">test</span><span class="w">         </span><span class="c1"># with AIMNet2 and TorchSim</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>uma<span class="w"> </span><span class="nb">test</span><span class="w">             </span><span class="c1"># with fairchem UMA (needs HF_TOKEN for the model tests)</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>unipka<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># with Uni-pKa (unipkainfer)</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>all<span class="w"> </span><span class="nb">test</span><span class="w">             </span><span class="c1"># with every optional calculator</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>lint<span class="w">             </span><span class="c1"># ruff check src tests</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>format<span class="w">           </span><span class="c1"># black src tests</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>docs<span class="w">             </span><span class="c1"># build the documentation (mkdocs build -&gt; site/)</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>docs-serve<span class="w">       </span><span class="c1"># preview the documentation locally</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>$<span class="w"> </span>pixi<span class="w"> </span>build<span class="w">                       </span><span class="c1"># build a conda package (.conda)</span>
+</code></pre></div>
+<p>In these environments rdworks is the conda package built from the checkout
+(<code>rdworks = { path = "." }</code>), so rerun <code>pixi install</code> (or any <code>pixi run</code>) after changing
+<code>pyproject.toml</code>. The <code>aimnet2</code>, <code>uma</code>, <code>unipka</code>, and <code>dev</code> features are generated from the
+matching <code>[project.optional-dependencies]</code> and <code>[dependency-groups]</code> and installed from PyPI.</p>
+<p>The <code>default</code>, <code>dev</code>, and <code>test</code> environments are locked for Linux (x86-64, aarch64), macOS
+(Intel, Apple silicon), and Windows. The optional-calculator environments are limited by the
+platforms their dependencies are built for:</p>
+<table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Platforms</th>
+<th>Not available because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>openff</code></td>
+<td>Linux x86-64 and aarch64, macOS</td>
+<td><code>ambertools</code> is not built for Windows</td>
+</tr>
+<tr>
+<td><code>aimnet2</code></td>
+<td>Linux x86-64, macOS on Apple silicon, Windows</td>
+<td>no PyTorch &gt;= 2.10 for Intel macOS; <code>warp-lang</code> needs glibc &gt;= 2.34 on Linux aarch64</td>
+</tr>
+<tr>
+<td><code>uma</code></td>
+<td>Linux x86-64, macOS 14+ on Apple silicon, Windows</td>
+<td>same as <code>aimnet2</code>; PyTorch 2.13 needs macOS 14</td>
+</tr>
+<tr>
+<td><code>unipka</code></td>
+<td>Linux x86-64 and aarch64, macOS on Apple silicon, Windows</td>
+<td>the last Intel-macOS PyTorch (2.2.2) is built for numpy 1.x</td>
+</tr>
+<tr>
+<td><code>all</code></td>
+<td>Linux x86-64, macOS 14+ on Apple silicon</td>
+<td>the platforms all of the above support</td>
+</tr>
+</tbody>
+</table>
 <h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
 <h3 id="process-compound-library">Process Compound Library<a class="headerlink" href="#process-compound-library" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolLibr</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># initialize the library</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">libr</span> <span class="o">=</span> <span class="n">MolLibr</span><span class="p">(</span><span class="n">drug_smiles</span><span class="p">[:</span><span class="mi">5</span><span class="p">],</span> <span class="n">drug_names</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">libr</span> <span class="o">=</span> <span class="n">MolLibr</span><span class="p">([</span><span class="n">Chem</span><span class="o">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">drug_smiles</span><span class="p">[</span><span class="mi">5</span><span class="p">:</span><span class="mi">10</span><span class="p">]],</span> <span class="n">drug_names</span><span class="p">[</span><span class="mi">5</span><span class="p">:</span><span class="mi">10</span><span class="p">])</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">libr</span> <span class="o">=</span> <span class="n">MolLibr</span><span class="p">([</span><span class="n">Mol</span><span class="p">(</span><span class="n">smi</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">smi</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">drug_smiles</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">15</span><span class="p">],</span> <span class="n">drug_names</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">15</span><span class="p">])])</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="c1"># libr will be changed by +=, -=, &amp;= operators</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">libr</span> <span class="o">+=</span> <span class="n">other_libr</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># remove redundant compounds</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">libr_unique</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># select compounds satisfying ZINC druglike rules</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">drug_like_libr</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">&quot;~ZINC_druglike&quot;</span><span class="p">)</span> 
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="c1"># select compounds CNS compliant</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">cns_compliant_libr</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">&quot;~CNS&quot;</span><span class="p">)</span> 
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">cns_compliant_libr</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">&quot;CNS&quot;</span><span class="p">,</span> <span class="n">invert</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="c1"># select compounds compliant to a custom rule defined in a xml file</span>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">custom_rule_compliant_libr</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">custom_rul_xml_path</span><span class="p">,</span> <span class="n">invert</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="c1"># select neural network potential applicable compounds</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="n">ani_2x_applicable_libr</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">nnp_ready</span><span class="p">(</span><span class="s2">&quot;ANI-2x&quot;</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="c1"># select compounds similar to query with a threshold</span>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="n">sim</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">similar</span><span class="p">(</span><span class="n">query_Mol</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">MolLibr</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># initialize the library</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="n">libr</span> <span class="o">=</span> <span class="n">MolLibr</span><span class="p">(</span><span class="n">drug_smiles</span><span class="p">[:</span><span class="mi">5</span><span class="p">],</span> <span class="n">drug_names</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="n">libr</span> <span class="o">=</span> <span class="n">MolLibr</span><span class="p">([</span><span class="n">Chem</span><span class="o">.</span><span class="n">MolFromSmiles</span><span class="p">(</span><span class="n">_</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">drug_smiles</span><span class="p">[</span><span class="mi">5</span><span class="p">:</span><span class="mi">10</span><span class="p">]],</span> <span class="n">drug_names</span><span class="p">[</span><span class="mi">5</span><span class="p">:</span><span class="mi">10</span><span class="p">])</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">libr</span> <span class="o">=</span> <span class="n">MolLibr</span><span class="p">([</span><span class="n">Mol</span><span class="p">(</span><span class="n">smi</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">smi</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">drug_smiles</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">15</span><span class="p">],</span> <span class="n">drug_names</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">15</span><span class="p">])])</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c1"># libr will be changed by +=, -=, &amp;= operators</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="n">libr</span> <span class="o">+=</span> <span class="n">other_libr</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="c1"># remove redundant compounds</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="n">libr_unique</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="c1"># select compounds satisfying ZINC druglike rules</span>
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="n">drug_like_libr</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">&quot;~ZINC_druglike&quot;</span><span class="p">)</span> 
+<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>
+<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="c1"># select compounds CNS compliant</span>
+<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="n">cns_compliant_libr</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">&quot;~CNS&quot;</span><span class="p">)</span> 
+<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="n">cns_compliant_libr</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">&quot;CNS&quot;</span><span class="p">,</span> <span class="n">invert</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>
+<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a><span class="c1"># select compounds compliant to a custom rule defined in a xml file</span>
+<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a><span class="n">custom_rule_compliant_libr</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">custom_rul_xml_path</span><span class="p">,</span> <span class="n">invert</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>
+<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a><span class="c1"># select neural network potential applicable compounds</span>
+<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a><span class="n">ani_2x_applicable_libr</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">nnp_ready</span><span class="p">(</span><span class="s2">&quot;ANI-2x&quot;</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a>
+<a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a><span class="c1"># select compounds similar to query with a threshold</span>
+<a id="__codelineno-11-28" name="__codelineno-11-28" href="#__codelineno-11-28"></a><span class="n">sim</span> <span class="o">=</span> <span class="n">libr</span><span class="o">.</span><span class="n">similar</span><span class="p">(</span><span class="n">query_Mol</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="complete-stereoisomers">Complete Stereoisomers<a class="headerlink" href="#complete-stereoisomers" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mol</span><span class="p">,</span> <span class="n">MolLibr</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks.complete</span><span class="w"> </span><span class="kn">import</span> <span class="n">complete_stereoisomers</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">Mol</span><span class="p">(</span><span class="n">cmpd</span><span class="o">.</span><span class="n">smiles</span><span class="p">)</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">stereoisomers</span> <span class="o">=</span> <span class="n">complete_stereoisomers</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mol</span><span class="p">,</span> <span class="n">MolLibr</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks.complete</span><span class="w"> </span><span class="kn">import</span> <span class="n">complete_stereoisomers</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">Mol</span><span class="p">(</span><span class="n">cmpd</span><span class="o">.</span><span class="n">smiles</span><span class="p">)</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">stereoisomers</span> <span class="o">=</span> <span class="n">complete_stereoisomers</span><span class="p">(</span><span class="n">mol</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="complete-tautomers">Complete Tautomers<a class="headerlink" href="#complete-tautomers" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">m</span> <span class="o">=</span> <span class="n">Mol</span><span class="p">(</span><span class="s2">&quot;Oc1c(cccc3)c3nc2ccncc12&quot;</span><span class="p">,</span> <span class="s2">&quot;tautomer&quot;</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">libr</span> <span class="o">=</span> <span class="n">complete_tautomers</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">assert</span> <span class="n">libr</span><span class="o">.</span><span class="n">count</span><span class="p">()</span> <span class="o">==</span> <span class="mi">3</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">expected_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;tautomer.1&quot;</span><span class="p">,</span> <span class="s2">&quot;tautomer.2&quot;</span><span class="p">,</span> <span class="s2">&quot;tautomer.3&quot;</span><span class="p">]</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">_</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">libr</span><span class="p">]</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">assert</span> <span class="n">names</span> <span class="o">==</span> <span class="n">expected_names</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">expected_canonical_smiles</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="s2">&quot;O=c1c2c[nH]ccc-2nc2ccccc12&quot;</span><span class="p">,</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="s2">&quot;O=c1c2ccccc2[nH]c2ccncc12&quot;</span><span class="p">,</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="s2">&quot;Oc1c2ccccc2nc2ccncc12&quot;</span><span class="p">,</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">]</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">canonical_smiles</span> <span class="o">=</span> <span class="p">[</span><span class="n">_</span><span class="o">.</span><span class="n">smiles</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">libr</span><span class="p">]</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">difference</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">expected_canonical_smiles</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">canonical_smiles</span><span class="p">)</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">difference</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks.complete</span><span class="w"> </span><span class="kn">import</span> <span class="n">complete_tautomers</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="n">m</span> <span class="o">=</span> <span class="n">Mol</span><span class="p">(</span><span class="s2">&quot;Oc1c(cccc3)c3nc2ccncc12&quot;</span><span class="p">,</span> <span class="s2">&quot;tautomer&quot;</span><span class="p">)</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="n">libr</span> <span class="o">=</span> <span class="n">complete_tautomers</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="k">assert</span> <span class="n">libr</span><span class="o">.</span><span class="n">count</span><span class="p">()</span> <span class="o">==</span> <span class="mi">3</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="n">expected_names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;tautomer.1&quot;</span><span class="p">,</span> <span class="s2">&quot;tautomer.2&quot;</span><span class="p">,</span> <span class="s2">&quot;tautomer.3&quot;</span><span class="p">]</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">_</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">libr</span><span class="p">]</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="k">assert</span> <span class="n">names</span> <span class="o">==</span> <span class="n">expected_names</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="n">expected_canonical_smiles</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>    <span class="s2">&quot;O=c1c2c[nH]ccc-2nc2ccccc12&quot;</span><span class="p">,</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>    <span class="s2">&quot;O=c1c2ccccc2[nH]c2ccncc12&quot;</span><span class="p">,</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>    <span class="s2">&quot;Oc1c2ccccc2nc2ccncc12&quot;</span><span class="p">,</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="p">]</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="n">canonical_smiles</span> <span class="o">=</span> <span class="p">[</span><span class="n">_</span><span class="o">.</span><span class="n">smiles</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">libr</span><span class="p">]</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="n">difference</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">expected_canonical_smiles</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">canonical_smiles</span><span class="p">)</span>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">difference</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+</code></pre></div>
+<h3 id="protomer-ensembles-at-a-target-ph">Protomer Ensembles at a Target pH<a class="headerlink" href="#protomer-ensembles-at-a-target-ph" title="Permanent link">&para;</a></h3>
+<p><code>rdworks.unipka</code> enumerates protonation microstates (Uni-pKa templates), scores them with
+the Uni-pKa free-energy model (<code>rdworks[unipka]</code>), and keeps the populated states at a
+target pH for docking or virtual screening:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks.unipka</span><span class="w"> </span><span class="kn">import</span> <span class="n">UniPkaBackend</span><span class="p">,</span> <span class="n">prepare_states</span><span class="p">,</span> <span class="n">write_conformers</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">backend</span> <span class="o">=</span> <span class="n">UniPkaBackend</span><span class="p">()</span>  <span class="c1"># gpu=None: CUDA when available</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">rows</span><span class="p">,</span> <span class="n">failed</span> <span class="o">=</span> <span class="n">prepare_states</span><span class="p">([(</span><span class="s2">&quot;piperazine&quot;</span><span class="p">,</span> <span class="s2">&quot;C1CNCCN1&quot;</span><span class="p">)],</span> <span class="n">backend</span><span class="p">,</span> <span class="n">pH</span><span class="o">=</span><span class="mf">7.4</span><span class="p">)</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># rows: one dict per kept state (smiles, charge, pop_raw, pop_renorm, flags, ...)</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">write_conformers</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">&quot;protomers_confs.sdf&quot;</span><span class="p">,</span> <span class="n">n_confs</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</code></pre></div>
+<p>The <code>rdworks</code> command reports the most likely microstate(s) of each SMILES in a .smi file
+('SMILES [name]' per line) as a tab-separated table (stdout, or <code>-o out.tsv</code>/<code>out.csv</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w">                  </span><span class="c1"># pH 7.4, up to 4 states, population &gt;= 0.3, charge -1..+1</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>--pH<span class="w"> </span><span class="m">3</span><span class="w"> </span>--max-states<span class="w"> </span><span class="m">2</span><span class="w"> </span>--min-pop<span class="w"> </span><span class="m">0</span>.1<span class="w"> </span>--min-charge<span class="w"> </span><span class="m">0</span><span class="w"> </span>--max-charge<span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>--help
+</code></pre></div>
+<p>The most populated state is always reported (flagged <code>dominant_state_overcharged</code> if its
+charge is outside the window, <code>low_coverage</code> if the reported states cover less than 90% of
+the population). Microstates are enumerated over at least net charges -2..+2, so the
+populations account for states outside the charge window.</p>
+<p>The full pipeline, with 3D conformers, writes <code>&lt;prefix&gt;_states.csv</code>, <code>&lt;prefix&gt;_failed.csv</code>,
+and <code>&lt;prefix&gt;_confs.sdf</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>rdworks.unipka.proton<span class="w"> </span>-i<span class="w"> </span>mols.smi<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--pH<span class="w"> </span><span class="m">7</span>.4
 </code></pre></div>
 <h3 id="generate-conformer">Generate Conformer<a class="headerlink" href="#generate-conformer" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mol</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">batchopt</span><span class="w"> </span><span class="kn">import</span> <span class="n">BatchOptimizer</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">Mol</span><span class="p">(</span><span class="n">smiles</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">make_confs</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">&#39;ETKDG&#39;</span><span class="p">)</span> <span class="c1"># optimize with MMFF94</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">optimize_confs</span><span class="p">()</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># remove similar conformers (RMSD &lt;0.3) [and stereo-flipped conformers by default]</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">drop_confs</span><span class="p">(</span><span class="n">similar</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">similar_rmsd</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">optimize_confs</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="n">BatchOptimizer</span><span class="p">,</span> <span class="n">batchsize_atoms</span><span class="o">=</span><span class="mi">16384</span><span class="p">)</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">sort_confs</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">()</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">align_confs</span><span class="p">()</span><span class="o">.</span><span class="n">cluster_confs</span><span class="p">(</span><span class="n">sort</span><span class="o">=</span><span class="s1">&#39;energy&#39;</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mol</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">Mol</span><span class="p">(</span><span class="n">smiles</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">make_confs</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">&#39;ETKDG&#39;</span><span class="p">)</span>  <span class="c1"># ranked by MMFF94 single-point energies</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">optimize_confs</span><span class="p">()</span>                 <span class="c1"># MMFF94 by default</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="c1"># remove similar conformers (RMSD &lt;0.3) [and stereo-flipped conformers by default]</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">drop_confs</span><span class="p">(</span><span class="n">similar</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">similar_rmsd</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="c1"># optionally re-optimize with another calculator, e.g. &#39;Sage&#39;, &#39;AIMNet2&#39;, or &#39;UMA&#39;</span>
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">optimize_confs</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s1">&#39;AIMNet2&#39;</span><span class="p">)</span>
+<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">sort_confs</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">()</span>
+<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="c1"># cluster aligned conformers: &#39;QT&#39; (default), &#39;Butina&#39;, or &#39;DQT&#39; (torsion angles)</span>
+<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">align_confs</span><span class="p">()</span><span class="o">.</span><span class="n">cluster_confs</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">&#39;QT&#39;</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="s1">&#39;energy&#39;</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="serializedeserialize-molecule-or-conformer">Serialize/deserialize Molecule or Conformer<a class="headerlink" href="#serializedeserialize-molecule-or-conformer" title="Permanent link">&para;</a></h3>
 <p><code>Mol</code> and <code>Conf</code> objects have <code>serialize()</code> and <code>deserialize()</code> functions to
 exchange and reproduce the exact objects.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Conf</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">mol_serialized</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">serialize</span><span class="p">()</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">lowest_energy_conf_serialized</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">confs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">serialize</span><span class="p">()</span> 
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># lowest energy conformer</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># serialized conformer is regular string can be easily exchanged</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">Conf</span><span class="p">()</span><span class="o">.</span><span class="n">deserialize</span><span class="p">(</span><span class="n">lowest_energy_conf_serialized</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Conf</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="n">mol_serialized</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">serialize</span><span class="p">()</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="n">lowest_energy_conf_serialized</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">confs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">serialize</span><span class="p">()</span> 
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># lowest energy conformer</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># serialized conformer is regular string can be easily exchanged</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">Conf</span><span class="p">()</span><span class="o">.</span><span class="n">deserialize</span><span class="p">(</span><span class="n">lowest_energy_conf_serialized</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="calculate-energies-and-optimize-geometries">Calculate Energies and Optimize Geometries<a class="headerlink" href="#calculate-energies-and-optimize-geometries" title="Permanent link">&para;</a></h3>
+<p><code>calculator</code> can be any of the calculators listed under
+<a href="#optional-calculators">Optional calculators</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mol</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">Mol</span><span class="p">(</span><span class="s2">&quot;CC(=O)Nc1ccc(O)cc1&quot;</span><span class="p">,</span> <span class="s2">&quot;acetaminophen&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">make_confs</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">optimize_confs</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s2">&quot;MMFF94&quot;</span><span class="p">)</span>   <span class="c1"># or &#39;Sage&#39;, &#39;GAFF2&#39;, &#39;AIMNet2&#39;, &#39;UMA&#39;, ...</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">sort_confs</span><span class="p">()</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">confs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="n">conf</span><span class="o">.</span><span class="n">singlepoint</span><span class="p">(</span><span class="s2">&quot;AIMNet2&quot;</span><span class="p">)</span>                       <span class="c1"># sets conf.props[&#39;E_tot(kcal/mol)&#39;]</span>
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="n">conf</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="s2">&quot;Sage&quot;</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>                 <span class="c1"># sets &#39;E_tot_init(kcal/mol)&#39;, &#39;E_tot(kcal/mol)&#39;, &#39;Converged&#39;</span>
 </code></pre></div>
 <h3 id="profile-torsion-angle-energies">Profile Torsion Angle Energies<a class="headerlink" href="#profile-torsion-angle-energies" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">batchopt</span><span class="w"> </span><span class="kn">import</span> <span class="n">BatchSinglePointer</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">conf</span><span class="o">.</span><span class="n">calculate_sp_torsion_energies</span><span class="p">(</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>        <span class="n">calculator</span> <span class="o">=</span> <span class="n">BatchSinglePointer</span><span class="p">,</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>        <span class="n">torsion_angle_idx</span> <span class="o">=</span> <span class="n">torsion_angle_idx</span><span class="p">,</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>        <span class="n">simplify</span> <span class="o">=</span> <span class="n">simplify</span><span class="p">,</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>        <span class="n">interval</span> <span class="o">=</span> <span class="n">interval</span><span class="p">,</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>        <span class="n">water</span> <span class="o">=</span> <span class="n">water</span><span class="p">,</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>        <span class="n">batchsize_atoms</span> <span class="o">=</span> <span class="n">batchsize_atoms</span><span class="p">,</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="p">)</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="n">results</span> <span class="o">=</span> <span class="n">conf</span><span class="o">.</span><span class="n">serialize</span><span class="p">()</span>
+<p>Two scan methods store the same profile format, a list of dicts with <code>indices</code>, <code>angle</code>,
+<code>E_rel(kcal/mol)</code>, and <code>torsion_angle_idx</code> (plus <code>frag</code> and <code>frag_indices</code> when the
+torsion is scanned on a fragment, <code>simplify=True</code>):</p>
+<ul>
+<li><code>torsion_scan()</code> sets each torsion angle and relaxes the whole structure. It is fast, but
+  the torsion angle drifts during relaxation.</li>
+<li><code>torsion_drive()</code> runs TorsionDrive (https://doi.org/10.1063/5.0009232): constrained
+  optimizations on a periodic grid with wavefront propagation, so each grid point keeps
+  the lowest energy reachable from its neighbors and the scan has no hysteresis.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks.torsion</span><span class="w"> </span><span class="kn">import</span> <span class="n">torsion_drive</span><span class="p">,</span> <span class="n">get_torsion_plot_data</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># torsion_scan on the first (lowest-energy) conformer; results in mol.props[&#39;torsion&#39;]</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">torsion_scan</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s2">&quot;MMFF94&quot;</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="n">plot_data</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">to_plot_data_torsion_angle_vs_energy</span><span class="p">()</span>   <span class="c1"># {&#39;idx&#39;, &#39;angle&#39;, &#39;E_rel(kcal/mol)&#39;}</span>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="c1"># TorsionDrive on a conformer; results in conf.props[&#39;torsion&#39;]</span>
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">confs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="n">conf</span><span class="o">.</span><span class="n">get_torsion_angle_atoms</span><span class="p">()</span>                   <span class="c1"># [(5, 4, 3, 1)]: atom indices of each rotatable torsion</span>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">torsion_drive</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">calculator</span><span class="o">=</span><span class="s2">&quot;Sage&quot;</span><span class="p">,</span> <span class="n">torsion_angle_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a><span class="n">plot_data</span> <span class="o">=</span> <span class="n">get_torsion_plot_data</span><span class="p">(</span><span class="n">conf</span><span class="o">.</span><span class="n">props</span><span class="p">[</span><span class="s2">&quot;torsion&quot;</span><span class="p">])</span>
+<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="n">results</span> <span class="o">=</span> <span class="n">conf</span><span class="o">.</span><span class="n">serialize</span><span class="p">()</span>
 </code></pre></div>
+<p>The notebook <code>notebook/torsion_forcefield_comparison</code> compares Sage, GAFF2, and MMFF94
+torsion profiles with AIMNet2.</p>
 <h3 id="generate-microstates">Generate Microstates<a class="headerlink" href="#generate-microstates" title="Permanent link">&para;</a></h3>
 <p>Microstates are molecular states that have defined protonation states. 
 A molecule exists as an ensemble of microstates at a given pH condition.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">State</span><span class="p">,</span> <span class="n">StateNetwork</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="n">original_state</span> <span class="o">=</span> <span class="n">State</span><span class="p">(</span><span class="n">smiles</span><span class="o">=</span><span class="n">smiles</span><span class="p">)</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="n">num_ionizable_sites</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">original_state</span><span class="o">.</span><span class="n">sites</span><span class="p">)</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;found </span><span class="si">{</span><span class="n">num_ionizable_sites</span><span class="si">}</span><span class="s2"> ionizable sites.&quot;</span><span class="p">)</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="n">state_net</span> <span class="o">=</span> <span class="n">StateNetwork</span><span class="p">()</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="k">if</span> <span class="n">num_ionizable_sites</span> <span class="o">&gt;</span> <span class="mi">6</span><span class="p">:</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="n">state_net</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">smiles</span><span class="o">=</span><span class="n">smiles</span><span class="p">,</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>                    <span class="n">max_formal_charge</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>                    <span class="n">protomer_rule</span><span class="o">=</span><span class="s1">&#39;simple&#39;</span><span class="p">,</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>                    <span class="n">tautomer_rule</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    <span class="n">state_net</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">smiles</span><span class="o">=</span><span class="n">smiles</span><span class="p">,</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>                    <span class="n">max_formal_charge</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>                    <span class="n">protomer_rule</span><span class="o">=</span><span class="s1">&#39;default&#39;</span><span class="p">,</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>                    <span class="n">tautomer_rule</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a><span class="n">state_ens</span> <span class="o">=</span> <span class="n">state_net</span><span class="o">.</span><span class="n">get_state_ensemble</span><span class="p">()</span>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;generated </span><span class="si">{</span><span class="n">state_ens</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="si">}</span><span class="s1"> microstates.&#39;</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">State</span><span class="p">,</span> <span class="n">StateNetwork</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="n">original_state</span> <span class="o">=</span> <span class="n">State</span><span class="p">(</span><span class="n">smiles</span><span class="o">=</span><span class="n">smiles</span><span class="p">)</span>
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="n">num_ionizable_sites</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">original_state</span><span class="o">.</span><span class="n">sites</span><span class="p">)</span>
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;found </span><span class="si">{</span><span class="n">num_ionizable_sites</span><span class="si">}</span><span class="s2"> ionizable sites.&quot;</span><span class="p">)</span>
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="n">state_net</span> <span class="o">=</span> <span class="n">StateNetwork</span><span class="p">()</span>
+<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>
+<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="k">if</span> <span class="n">num_ionizable_sites</span> <span class="o">&gt;</span> <span class="mi">6</span><span class="p">:</span>
+<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>    <span class="n">state_net</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">smiles</span><span class="o">=</span><span class="n">smiles</span><span class="p">,</span>
+<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>                    <span class="n">max_formal_charge</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>                    <span class="n">protomer_rule</span><span class="o">=</span><span class="s1">&#39;simple&#39;</span><span class="p">,</span>
+<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>                    <span class="n">tautomer_rule</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a><span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>    <span class="n">state_net</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">smiles</span><span class="o">=</span><span class="n">smiles</span><span class="p">,</span>
+<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a>                    <span class="n">max_formal_charge</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a>                    <span class="n">protomer_rule</span><span class="o">=</span><span class="s1">&#39;default&#39;</span><span class="p">,</span>
+<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>                    <span class="n">tautomer_rule</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a>
+<a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a><span class="n">state_ens</span> <span class="o">=</span> <span class="n">state_net</span><span class="o">.</span><span class="n">get_state_ensemble</span><span class="p">()</span>
+<a id="__codelineno-21-25" name="__codelineno-21-25" href="#__codelineno-21-25"></a><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;generated </span><span class="si">{</span><span class="n">state_ens</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="si">}</span><span class="s1"> microstates.&#39;</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="calculate-microstate-population-with-external-dg-predictor">Calculate Microstate Population with External dG Predictor<a class="headerlink" href="#calculate-microstate-population-with-external-dg-predictor" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">unipka.deltaG</span><span class="w"> </span><span class="kn">import</span> <span class="n">UniMolFreeEnergy</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">dG_dict</span> <span class="o">=</span> <span class="n">dG_predictor</span><span class="o">.</span><span class="n">predict</span><span class="p">([</span><span class="n">st</span><span class="o">.</span><span class="n">smiles</span> <span class="k">for</span> <span class="n">st</span> <span class="ow">in</span> <span class="n">state_ens</span><span class="p">])</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># set state energies via Uni-pKa model</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># Uni-pka model specific variable for pH dependent deltaG</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># Training might be conducted with a dataset in which raw pKa values</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># were subtracted by the mean value (TRANSLATE_PH), 6.504894871171601.</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="n">dG</span> <span class="o">=</span> <span class="p">[</span><span class="n">dG_dict</span><span class="p">[</span><span class="n">st</span><span class="o">.</span><span class="n">smiles</span><span class="p">]</span> <span class="k">for</span> <span class="n">st</span> <span class="ow">in</span> <span class="n">state_ens</span><span class="p">]</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="n">state_ens</span><span class="o">.</span><span class="n">set_energies</span><span class="p">(</span><span class="n">dG</span><span class="p">,</span> <span class="n">ref_ph</span><span class="o">=</span><span class="mf">6.504894871171601</span><span class="p">)</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="n">ph_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">180</span><span class="p">)</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="n">p</span> <span class="o">=</span> <span class="n">state_ens</span><span class="o">.</span><span class="n">get_population</span><span class="p">(</span><span class="n">ph_values</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="n">beta</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="n">state_ens</span> <span class="o">=</span> <span class="n">state_ens</span><span class="o">.</span><span class="n">trim</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># representative state(s) at pH 7.4, a subset of state_ens</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="n">ph_74</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">7.4</span><span class="p">])</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="n">p_74</span> <span class="o">=</span> <span class="n">state_ens</span><span class="o">.</span><span class="n">get_population</span><span class="p">(</span><span class="n">ph_74</span><span class="p">)</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="c1"># p_74.shape == (self.size(), pH.shape[0] or number of pH)</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="n">ph74_pop</span> <span class="o">=</span> <span class="p">{</span><span class="n">state_idx</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="k">for</span> <span class="n">state_idx</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">p_74</span><span class="p">)}</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="n">dictdata</span> <span class="o">=</span> <span class="p">{</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>    <span class="s1">&#39;ensemble&#39;</span> <span class="p">:</span> <span class="n">state_ens</span><span class="o">.</span><span class="n">serialize</span><span class="p">(),</span> <span class="c1"># str</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>    <span class="s1">&#39;ph74_pop&#39;</span> <span class="p">:</span> <span class="n">ph74_pop</span><span class="p">,</span> <span class="c1"># dict</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>    <span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">unipka.deltaG</span><span class="w"> </span><span class="kn">import</span> <span class="n">UniMolFreeEnergy</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="n">dG_dict</span> <span class="o">=</span> <span class="n">dG_predictor</span><span class="o">.</span><span class="n">predict</span><span class="p">([</span><span class="n">st</span><span class="o">.</span><span class="n">smiles</span> <span class="k">for</span> <span class="n">st</span> <span class="ow">in</span> <span class="n">state_ens</span><span class="p">])</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="c1"># set state energies via Uni-pKa model</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="c1"># Uni-pka model specific variable for pH dependent deltaG</span>
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="c1"># Training might be conducted with a dataset in which raw pKa values</span>
+<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="c1"># were subtracted by the mean value (TRANSLATE_PH), 6.504894871171601.</span>
+<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="n">dG</span> <span class="o">=</span> <span class="p">[</span><span class="n">dG_dict</span><span class="p">[</span><span class="n">st</span><span class="o">.</span><span class="n">smiles</span><span class="p">]</span> <span class="k">for</span> <span class="n">st</span> <span class="ow">in</span> <span class="n">state_ens</span><span class="p">]</span>
+<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="n">state_ens</span><span class="o">.</span><span class="n">set_energies</span><span class="p">(</span><span class="n">dG</span><span class="p">,</span> <span class="n">ref_ph</span><span class="o">=</span><span class="mf">6.504894871171601</span><span class="p">)</span>
+<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>
+<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="n">ph_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">180</span><span class="p">)</span>
+<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a><span class="n">p</span> <span class="o">=</span> <span class="n">state_ens</span><span class="o">.</span><span class="n">get_population</span><span class="p">(</span><span class="n">ph_values</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="n">beta</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a><span class="n">state_ens</span> <span class="o">=</span> <span class="n">state_ens</span><span class="o">.</span><span class="n">trim</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a>
+<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a><span class="c1"># representative state(s) at pH 7.4, a subset of state_ens</span>
+<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a><span class="n">ph_74</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">7.4</span><span class="p">])</span>
+<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a><span class="n">p_74</span> <span class="o">=</span> <span class="n">state_ens</span><span class="o">.</span><span class="n">get_population</span><span class="p">(</span><span class="n">ph_74</span><span class="p">)</span>
+<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a><span class="c1"># p_74.shape == (self.size(), pH.shape[0] or number of pH)</span>
+<a id="__codelineno-22-21" name="__codelineno-22-21" href="#__codelineno-22-21"></a><span class="n">ph74_pop</span> <span class="o">=</span> <span class="p">{</span><span class="n">state_idx</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="k">for</span> <span class="n">state_idx</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">p_74</span><span class="p">)}</span>
+<a id="__codelineno-22-22" name="__codelineno-22-22" href="#__codelineno-22-22"></a><span class="n">dictdata</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-22-23" name="__codelineno-22-23" href="#__codelineno-22-23"></a>    <span class="s1">&#39;ensemble&#39;</span> <span class="p">:</span> <span class="n">state_ens</span><span class="o">.</span><span class="n">serialize</span><span class="p">(),</span> <span class="c1"># str</span>
+<a id="__codelineno-22-24" name="__codelineno-22-24" href="#__codelineno-22-24"></a>    <span class="s1">&#39;ph74_pop&#39;</span> <span class="p">:</span> <span class="n">ph74_pop</span><span class="p">,</span> <span class="c1"># dict</span>
+<a id="__codelineno-22-25" name="__codelineno-22-25" href="#__codelineno-22-25"></a>    <span class="p">}</span>
 </code></pre></div>
 
 

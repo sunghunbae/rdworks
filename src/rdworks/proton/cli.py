@@ -3,9 +3,13 @@
     $ rdworks microstates input.smi [options]
 
 reads 'SMILES [name]' lines from a .smi file, enumerates protonation microstates,
-scores them with the Uni-pKa model, and writes the most likely microstate(s) at the
-target pH as a tab-separated table (stdout by default). Needs the `unipka` extra:
-`pip install rdworks[unipka]`.
+scores them with a pKa model, and writes the most likely microstate(s) at the
+target pH as a tab-separated table (stdout by default). Models (`--backend`):
+
+    unipka  Uni-pKa (default; `pip install rdworks[unipka]`). Its weights are
+            CC BY-NC 4.0: commercial use needs permission from the rights holders.
+    pkasso  pKasso with MolGpKa (`pip install rdworks[pkasso]`); MIT-licensed
+            code and weights.
 """
 
 from __future__ import annotations
@@ -19,7 +23,7 @@ from pathlib import Path
 
 from rdkit import RDLogger
 
-from rdworks.unipka import proton
+from rdworks.proton import backends, pipeline
 
 logger = logging.getLogger(__name__)
 
@@ -54,10 +58,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     m = sub.add_parser(
         "microstates",
-        help="most likely protonation microstates at a pH (Uni-pKa)",
+        help="most likely protonation microstates at a pH (Uni-pKa or pKasso)",
         description=(
             "Enumerate protonation microstates of each SMILES in a .smi file, score them "
-            "with the Uni-pKa model, and report the most likely ones at the target pH. "
+            "with a pKa model (--backend), and report the most likely ones at the target pH. "
             "The most populated state is always reported (flagged "
             "'dominant_state_overcharged' if outside the charge window); further states "
             "need a population of at least --min-pop and a charge within "
@@ -76,9 +80,14 @@ def build_parser() -> argparse.ArgumentParser:
                    help="minimum allowed net charge (default: -1)")
     m.add_argument("-o", "--output", default=None,
                    help="output file, tab-separated (.csv: comma-separated); default: stdout")
+    m.add_argument("--backend", choices=["unipka", "pkasso"], default="unipka",
+                   help="pKa model: unipka (Uni-pKa, CC BY-NC weights) or pkasso "
+                        "(pKasso with MolGpKa, MIT) (default: unipka)")
     m.add_argument("--model-dir", default=None, help="Uni-pKa checkpoint cache directory")
     m.add_argument("--device", choices=["auto", "cpu", "gpu"], default="auto",
                    help="device for the Uni-pKa model (default: auto)")
+    m.add_argument("--threads", type=int, default=0,
+                   help="pKasso CPU threads (0: all cores; default: 0)")
     m.add_argument("--batch-size", type=_positive_int, default=64,
                    help="molecules per model call (default: 64)")
     m.add_argument("-v", "--verbose", action="store_true", help="log progress to stderr")
@@ -105,18 +114,22 @@ def microstates(args: argparse.Namespace) -> int:
     if not Path(args.input).is_file():
         parser.error(f"input file not found: {args.input}")
     try:
-        backend = proton.get_backend(
-            "unipka",
-            model_dir=args.model_dir,
-            gpu={"auto": None, "cpu": False, "gpu": True}[args.device],
-            min_formal_charge=min(_ENUMERATION_CHARGE_RANGE[0], args.min_charge),
-            max_formal_charge=max(_ENUMERATION_CHARGE_RANGE[1], args.max_charge),
-        )
+        if args.backend == "pkasso":
+            # pKasso enumerates its own microstates (no charge window) at the target pH
+            backend = backends.get_backend("pkasso", pH=args.pH, nthreads=args.threads)
+        else:
+            backend = backends.get_backend(
+                "unipka",
+                model_dir=args.model_dir,
+                gpu={"auto": None, "cpu": False, "gpu": True}[args.device],
+                min_formal_charge=min(_ENUMERATION_CHARGE_RANGE[0], args.min_charge),
+                max_formal_charge=max(_ENUMERATION_CHARGE_RANGE[1], args.max_charge),
+            )
     except ModuleNotFoundError as exc:
         parser.exit(2, f"rdworks microstates: {exc}\n")
 
-    rows, failed = proton.prepare_states(
-        proton.read_input(args.input),
+    rows, failed = pipeline.prepare_states(
+        pipeline.read_input(args.input),
         backend,
         pH=args.pH,
         min_pop=args.min_pop,

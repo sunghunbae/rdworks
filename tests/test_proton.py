@@ -1,4 +1,4 @@
-"""Tests for the protomer pipeline (rdworks.unipka.proton).
+"""Tests for the protomer pipeline (rdworks.proton).
 
 Pipeline logic runs with the mock backend and a fake Uni-pKa predictor. The model
 tests need unipkainfer and a cached checkpoint (set UNIPKA_MODEL_DIR, or use the
@@ -13,7 +13,8 @@ from pathlib import Path
 import pytest
 from rdkit import Chem
 
-from rdworks.unipka import proton as P
+from rdworks import proton as P
+from rdworks.proton import backends, model, pipeline
 
 
 def _half_charge_pkas(states, lo=0.0, hi=14.0, step=0.01):
@@ -47,7 +48,7 @@ def test_populations_half_at_pka():
     pka = 4.5
     states = [
         P.Microstate("CC(=O)O", 0, 0.0),
-        P.Microstate("CC(=O)[O-]", -1, P._ln10kt(298.15) * pka),
+        P.Microstate("CC(=O)[O-]", -1, model._ln10kt(298.15) * pka),
     ]
     pops, grel = P.populations(states, pka)
     assert pops == pytest.approx([0.5, 0.5])
@@ -65,7 +66,7 @@ def test_mock_backend_piperazine_coupled_sites():
 
 
 def test_select_states_filters():
-    ln = P._ln10kt(298.15)
+    ln = model._ln10kt(298.15)
     states = [
         P.Microstate("NCCN", 0, 0.0),
         P.Microstate("[NH3+]CCN", 1, -ln * 9.0),
@@ -86,7 +87,7 @@ def test_unipka_conversion_reproduces_pka():
     ms = P.unipka_to_microstates([("CC(=O)O", 0), ("CC(=O)[O-]", -1)], [-7.442929, -11.642598])
     pka = (-11.642598 + 7.442929) / math.log(10) + P.UNIPKA_PH_REFERENCE
     assert ms[0].dg0 == 0.0 and ms[1].n_h == -1
-    assert ms[1].dg0 == pytest.approx(P._ln10kt(298.15) * pka)
+    assert ms[1].dg0 == pytest.approx(model._ln10kt(298.15) * pka)
     assert P.populations(ms, pka)[0] == pytest.approx([0.5, 0.5])
     with pytest.raises(ValueError):
         P.unipka_to_microstates([("CC(=O)O", 0)], [0.0, 1.0])
@@ -142,8 +143,44 @@ def test_get_backend():
         P.get_backend("nope")
 
 
+def test_pkasso_conversion_reproduces_populations():
+    # acetic acid at pH 5 with pKa 4.76: neutral 1/(1+10^0.24), anion 10^0.24/(1+10^0.24)
+    r = 10 ** (5.0 - 4.76)
+    pops = [("CC(=O)[O-]", -1, r / (1 + r)), ("CC(=O)O", 0, 1 / (1 + r)), ("CC(=O)[OH2+]", 1, 0.0)]
+    ms = P.pkasso_to_microstates(pops, pH=5.0, input_charge=0, reference="CC(=O)O")
+    assert [m.smiles for m in ms] == ["CC(=O)O", "CC(=O)[O-]"]  # input first, zero pops dropped
+    assert ms[0].dg0 == 0.0 and ms[1].n_h == -1 and ms[1].charge == -1
+    assert ms[1].dg0 == pytest.approx(model._ln10kt(298.15) * 4.76)
+    assert P.populations(ms, 5.0)[0] == pytest.approx([1 / (1 + r), r / (1 + r)])
+    assert P.populations(ms, 4.76)[0] == pytest.approx([0.5, 0.5])
+    # input state not returned: the lowest dg0 becomes the reference
+    ms = P.pkasso_to_microstates(pops[:1], pH=5.0, input_charge=0, reference="CC(=O)O")
+    assert len(ms) == 1 and ms[0].dg0 == 0.0
+    assert P.pkasso_to_microstates([("C", 0, 0.0)], 7.0, 0) == []
+
+
+class _FakePkasso(P.PkassoBackend):
+    """PkassoBackend with pKasso replaced by fixed populations."""
+
+    def __init__(self, pH=7.4, table=None):
+        self.pH, self.table = pH, table or {}
+
+    def populations_at_pH(self, smiles):
+        if smiles not in self.table:
+            raise RuntimeError("pKasso failed: unknown")
+        return self.table[smiles]
+
+
+def test_pkasso_backend_with_prepare_states():
+    table = {"CCN": [("CC[NH3+]", 1, 0.999), ("CCN", 0, 0.001)]}
+    rows, failed = P.prepare_states([("ethylamine", "CCN"), ("thiol", "CCS")], _FakePkasso(table=table))
+    assert [r["smiles"] for r in rows] == ["CC[NH3+]"]  # 0.001 < min_pop
+    assert rows[0]["pop_raw"] == pytest.approx(0.999)
+    assert failed[0][0] == "thiol" and failed[0][2].startswith("backend_error:")
+
+
 def test_conformers_worker_returns_plain_data():
-    mol, ranked = P.conformers(("CC(=O)[O-]", 5, 42, 0.5))
+    mol, ranked = pipeline.conformers(("CC(=O)[O-]", 5, 42, 0.5))
     assert mol.GetNumConformers() >= 1 and ranked
     energies = [e for _, e, _ in ranked]
     assert energies == sorted(energies)
@@ -154,7 +191,7 @@ def test_cli_end_to_end_mock(tmp_path):
     inp = tmp_path / "mols.smi"
     inp.write_text("# comment\nCC(=O)O acetic\nC1CNCCN1 piperazine\nC1CC broken\n")
     prefix = tmp_path / "out"
-    rc = P.main(["-i", str(inp), "-o", str(prefix), "--backend", "mock",
+    rc = pipeline.main(["-i", str(inp), "-o", str(prefix), "--backend", "mock",
                  "--n-confs", "3", "--nproc", "1"])  # fmt: skip
     assert rc == 0
     rows = list(csv.DictReader(open(f"{prefix}_states.csv")))
@@ -199,11 +236,11 @@ def test_unipka_model_piperazine(unipka_backend):
 
 
 # ---------------------------------------------------------------- rdworks CLI
-from rdworks.unipka import cli  # noqa: E402
+from rdworks.proton import cli  # noqa: E402
 
 
 def test_select_states_asymmetric_charge_window():
-    ln = P._ln10kt(298.15)
+    ln = model._ln10kt(298.15)
     states = [  # acid pKa 4, base pKa 9: anion and zwitterion-like states at pH 7.4
         P.Microstate("NCC(=O)O", 0, 0.0),
         P.Microstate("NCC(=O)[O-]", -1, ln * 4.0),
@@ -239,7 +276,7 @@ def mock_cli_backend(monkeypatch):
         calls.update(name=name, **kw)
         return P.MockBackend()
 
-    monkeypatch.setattr(P, "get_backend", fake_get_backend)
+    monkeypatch.setattr(backends, "get_backend", fake_get_backend)
     return calls
 
 
@@ -264,6 +301,14 @@ def test_cli_microstates_mock(tmp_path, capsys, mock_cli_backend):
     # enumeration always covers at least -2..+2; the window only filters the selection
     assert mock_cli_backend["name"] == "unipka"
     assert (mock_cli_backend["min_formal_charge"], mock_cli_backend["max_formal_charge"]) == (-2, 2)
+
+
+def test_cli_microstates_pkasso_backend_options(tmp_path, capsys, mock_cli_backend):
+    smi = tmp_path / "mols.smi"
+    smi.write_text("CC(=O)O acetic\n")
+    assert cli.main(["microstates", str(smi), "--backend", "pkasso", "--pH", "5.5",
+                     "--threads", "2"]) == 0  # fmt: skip
+    assert mock_cli_backend == {"name": "pkasso", "pH": 5.5, "nthreads": 2}
 
 
 def test_cli_microstates_options_and_output_file(tmp_path, mock_cli_backend):
@@ -297,7 +342,52 @@ def test_console_script_is_declared():
 
     pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
     scripts = tomllib.loads(pyproject.read_text())["project"]["scripts"]
-    assert scripts["rdworks"] == "rdworks.unipka.cli:main"
+    assert scripts["rdworks"] == "rdworks.proton.cli:main"
+
+
+def test_package_layout():
+    # the package re-exports the public API of its modules
+    assert P.Microstate is model.Microstate and P.populations is model.populations
+    assert P.get_backend is backends.get_backend and P.PkassoBackend is backends.PkassoBackend
+    assert P.prepare_states is pipeline.prepare_states
+    assert set(P.__all__) <= set(dir(P))
+
+
+# ---------------------------------------------------------------- real pKasso (MolGpKa) model
+@pytest.fixture(scope="module")
+def pkasso_backend():
+    pytest.importorskip("pkasso")
+    return P.PkassoBackend(pH=7.4, nthreads=1)
+
+
+@pytest.mark.parametrize("smiles, expected", [("CC(=O)O", 4.76), ("c1ccncc1", 5.23), ("CN", 10.63)])
+def test_pkasso_model_pka(smiles, expected):
+    pytest.importorskip("pkasso")
+    # evaluate near the expected pKa so both states are within pKasso's cutoff
+    states = P.PkassoBackend(pH=expected, nthreads=1).microstates(P.standardize(smiles))
+    pkas = _half_charge_pkas(states, lo=0.005)  # off-grid: MolGpKa pKas have 2 decimals
+    assert min(abs(p - expected) for p in pkas) < 1.0
+
+
+def test_pkasso_model_matches_pkasso_at_other_pH(pkasso_backend):
+    mol = P.standardize("NCC(=O)O")
+    states = pkasso_backend.microstates(mol)
+    assert states[0].smiles == "NCC(=O)O" and states[0].dg0 == 0.0
+    at_pH3 = P.PkassoBackend(pH=3.0, nthreads=1).populations_at_pH("NCC(=O)O")
+    direct = {s: p for s, _, p in at_pH3}
+    pops, _ = P.populations(states, 3.0)
+    for s, p in zip(states, pops):
+        assert p == pytest.approx(direct.get(s.smiles, 0.0), abs=1e-3)
+
+
+def test_cli_microstates_pkasso_model(tmp_path, capsys):
+    pytest.importorskip("pkasso")
+    smi = tmp_path / "mols.smi"
+    smi.write_text("CC(=O)O acetic\nC1CNCCN1 piperazine\n")
+    assert cli.main(["microstates", str(smi), "--backend", "pkasso", "--threads", "1"]) == 0
+    top = {r["id"]: r for r in _read_tsv(capsys.readouterr().out) if r["state"] == "0"}
+    assert top["acetic"]["smiles"] == "CC(=O)[O-]"
+    assert top["piperazine"]["smiles"] == "C1C[NH2+]CCN1"
 
 
 def test_cli_microstates_unipka_model(tmp_path, capsys):

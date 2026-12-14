@@ -977,8 +977,13 @@ brackets:</p>
 </tr>
 <tr>
 <td><code>unipka</code></td>
-<td>Uni-pKa microstate free energies for protomer ensembles (<code>rdworks.unipka</code>)</td>
+<td>Uni-pKa microstate free energies for protomer ensembles (<code>rdworks.proton</code>)</td>
 <td><code>unipkainfer</code> (PyTorch)</td>
+</tr>
+<tr>
+<td><code>pkasso</code></td>
+<td>pKasso with MolGpKa for protomer ensembles (<code>rdworks.proton</code>, backend <code>'pkasso'</code>); MIT-licensed code and weights</td>
+<td><code>pkasso</code> (PyTorch, PyTorch Geometric)</td>
 </tr>
 </tbody>
 </table>
@@ -1008,7 +1013,8 @@ imports and runs; asking for one of its calculators raises an <code>ImportError<
 <li><code>'UMA'</code>: Hugging Face access to the gated UMA checkpoints (see below).</li>
 <li>Uni-pKa: the checkpoint (about 570 MB) is downloaded from Hugging Face on first use. Its
   weights were trained on the IUPAC Dissociation Constants dataset (CC BY-NC 4.0), so
-  commercial use needs additional permission from the rights holders.</li>
+  commercial use needs additional permission from the rights holders. For commercial work,
+  use the <code>pkasso</code> extra instead: pKasso and its MolGpKa weights are MIT-licensed.</li>
 </ul>
 <p>All four extras can be installed into one environment: they resolve together on Python 3.12
 and 3.13 (<code>fairchem-core</code> sets torch 2.13 and numpy &lt; 2.5). GAFF/GAFF2 is the exception on
@@ -1233,8 +1239,12 @@ dependency group of <code>pyproject.toml</code>, which pip and uv install separa
 <td>the <code>uma</code> extra is installed and the UMA checkpoints are accessible (<code>HF_TOKEN</code>); the other UMA tests run without it</td>
 </tr>
 <tr>
-<td>real-model tests in <code>tests/test_unipka.py</code></td>
+<td>real-model tests in <code>tests/test_proton.py</code></td>
 <td>the <code>unipka</code> extra is installed and the Uni-pKa checkpoint is already cached (in <code>UNIPKA_MODEL_DIR</code> or the <code>unipkainfer</code> default directory); the other protomer tests run without it</td>
+</tr>
+<tr>
+<td>pKasso model tests in <code>tests/test_proton.py</code></td>
+<td>the <code>pkasso</code> extra is installed</td>
 </tr>
 <tr>
 <td>import-layering check in <code>tests/test_import_structure.py</code></td>
@@ -1369,29 +1379,63 @@ platforms their dependencies are built for:</p>
 <a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">difference</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
 </code></pre></div>
 <h3 id="protomer-ensembles-at-a-target-ph">Protomer Ensembles at a Target pH<a class="headerlink" href="#protomer-ensembles-at-a-target-ph" title="Permanent link">&para;</a></h3>
-<p><code>rdworks.unipka</code> enumerates protonation microstates (Uni-pKa templates), scores them with
-the Uni-pKa free-energy model (<code>rdworks[unipka]</code>), and keeps the populated states at a
-target pH for docking or virtual screening:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks.unipka</span><span class="w"> </span><span class="kn">import</span> <span class="n">UniPkaBackend</span><span class="p">,</span> <span class="n">prepare_states</span><span class="p">,</span> <span class="n">write_conformers</span>
+<p><code>rdworks.proton</code> enumerates protonation microstates, scores them with a pKa model, and
+keeps the populated states at a target pH for docking or virtual screening. Two models
+are available:</p>
+<table>
+<thead>
+<tr>
+<th>Backend</th>
+<th>Model</th>
+<th>Install</th>
+<th>License of the model weights</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UniPkaBackend</code> (<code>'unipka'</code>)</td>
+<td>Uni-pKa templates and free energies</td>
+<td><code>rdworks[unipka]</code></td>
+<td>CC BY-NC 4.0: commercial use needs permission</td>
+</tr>
+<tr>
+<td><code>PkassoBackend</code> (<code>'pkasso'</code>)</td>
+<td>pKasso with MolGpKa micro-pKa (pKasso enumerates the states, including tautomers)</td>
+<td><code>rdworks[pkasso]</code></td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table>
+<p>See <code>src/rdworks/proton/LICENSES.md</code> for the licenses of both models. The package is split
+into <code>rdworks.proton.model</code> (<code>Microstate</code>, <code>populations()</code>), <code>rdworks.proton.backends</code>
+(<code>UniPkaBackend</code>, <code>PkassoBackend</code>, <code>MockBackend</code>, <code>get_backend()</code>), <code>rdworks.proton.pipeline</code>
+(standardization, state selection, <code>prepare_states()</code>, conformers), and <code>rdworks.proton.cli</code>
+(the <code>rdworks</code> command); the public names are importable from <code>rdworks.proton</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks.proton</span><span class="w"> </span><span class="kn">import</span> <span class="n">PkassoBackend</span><span class="p">,</span> <span class="n">UniPkaBackend</span><span class="p">,</span> <span class="n">prepare_states</span><span class="p">,</span> <span class="n">write_conformers</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">backend</span> <span class="o">=</span> <span class="n">UniPkaBackend</span><span class="p">()</span>  <span class="c1"># gpu=None: CUDA when available</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">rows</span><span class="p">,</span> <span class="n">failed</span> <span class="o">=</span> <span class="n">prepare_states</span><span class="p">([(</span><span class="s2">&quot;piperazine&quot;</span><span class="p">,</span> <span class="s2">&quot;C1CNCCN1&quot;</span><span class="p">)],</span> <span class="n">backend</span><span class="p">,</span> <span class="n">pH</span><span class="o">=</span><span class="mf">7.4</span><span class="p">)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># rows: one dict per kept state (smiles, charge, pop_raw, pop_renorm, flags, ...)</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">write_conformers</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">&quot;protomers_confs.sdf&quot;</span><span class="p">,</span> <span class="n">n_confs</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">backend</span> <span class="o">=</span> <span class="n">UniPkaBackend</span><span class="p">()</span>             <span class="c1"># gpu=None: CUDA when available</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># or, MIT-licensed: populations are evaluated at this pH (use the same pH below)</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">backend</span> <span class="o">=</span> <span class="n">PkassoBackend</span><span class="p">(</span><span class="n">pH</span><span class="o">=</span><span class="mf">7.4</span><span class="p">)</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">rows</span><span class="p">,</span> <span class="n">failed</span> <span class="o">=</span> <span class="n">prepare_states</span><span class="p">([(</span><span class="s2">&quot;piperazine&quot;</span><span class="p">,</span> <span class="s2">&quot;C1CNCCN1&quot;</span><span class="p">)],</span> <span class="n">backend</span><span class="p">,</span> <span class="n">pH</span><span class="o">=</span><span class="mf">7.4</span><span class="p">)</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># rows: one dict per kept state (smiles, charge, pop_raw, pop_renorm, flags, ...)</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="n">write_conformers</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">&quot;protomers_confs.sdf&quot;</span><span class="p">,</span> <span class="n">n_confs</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
 </code></pre></div>
 <p>The <code>rdworks</code> command reports the most likely microstate(s) of each SMILES in a .smi file
 ('SMILES [name]' per line) as a tab-separated table (stdout, or <code>-o out.tsv</code>/<code>out.csv</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w">                  </span><span class="c1"># pH 7.4, up to 4 states, population &gt;= 0.3, charge -1..+1</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>--pH<span class="w"> </span><span class="m">3</span><span class="w"> </span>--max-states<span class="w"> </span><span class="m">2</span><span class="w"> </span>--min-pop<span class="w"> </span><span class="m">0</span>.1<span class="w"> </span>--min-charge<span class="w"> </span><span class="m">0</span><span class="w"> </span>--max-charge<span class="w"> </span><span class="m">2</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>--help
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>--backend<span class="w"> </span>pkasso<span class="w">  </span><span class="c1"># pKasso/MolGpKa (MIT) instead of Uni-pKa</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>--help
 </code></pre></div>
 <p>The most populated state is always reported (flagged <code>dominant_state_overcharged</code> if its
 charge is outside the window, <code>low_coverage</code> if the reported states cover less than 90% of
-the population). Microstates are enumerated over at least net charges -2..+2, so the
-populations account for states outside the charge window.</p>
+the population). With Uni-pKa, microstates are enumerated over at least net charges
+-2..+2, so the populations account for states outside the charge window; pKasso enumerates
+its own states (up to 20 per molecule within 30 kT).</p>
 <p>The full pipeline, with 3D conformers, writes <code>&lt;prefix&gt;_states.csv</code>, <code>&lt;prefix&gt;_failed.csv</code>,
 and <code>&lt;prefix&gt;_confs.sdf</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>rdworks.unipka.proton<span class="w"> </span>-i<span class="w"> </span>mols.smi<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--pH<span class="w"> </span><span class="m">7</span>.4
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>rdworks.proton<span class="w"> </span>-i<span class="w"> </span>mols.smi<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--pH<span class="w"> </span><span class="m">7</span>.4
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>rdworks.proton<span class="w"> </span>-i<span class="w"> </span>mols.smi<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--pH<span class="w"> </span><span class="m">7</span>.4<span class="w"> </span>--backend<span class="w"> </span>pkasso
 </code></pre></div>
 <h3 id="generate-conformer">Generate Conformer<a class="headerlink" href="#generate-conformer" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mol</span>

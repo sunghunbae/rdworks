@@ -45,16 +45,22 @@ aimnet2 = [
 uma = [
     "fairchem-core>=2.26.0",
 ]
-# Uni-pKa microstate free energies for protomer ensembles (rdworks.unipka); PyPI only.
+# Uni-pKa microstate free energies for protomer ensembles (rdworks.proton); PyPI only.
 # The checkpoint (Hugging Face bindresearch/pkasso_unipka) is downloaded on first use;
 # its weights are CC BY-NC 4.0 (IUPAC dataset): commercial use needs permission.
 unipka = [
     "unipkainfer>=0.3.1",
 ]
+# pKasso with the MolGpKa micro-pKa model (rdworks.proton, backend 'pkasso'); PyPI only.
+# pKasso and the MolGpKa weights it ships are MIT-licensed (commercial use allowed).
+pkasso = [
+    "pkasso>=0.6.5",
+]
 
-# Command line: `rdworks microstates input.smi` (needs the `unipka` extra for the model)
+# Command line: `rdworks microstates input.smi` (needs the `unipka` or, with
+# `--backend pkasso`, the `pkasso` extra for the model)
 [project.scripts]
-rdworks = "rdworks.unipka.cli:main"
+rdworks = "rdworks.proton.cli:main"
 
 [project.urls]
 Homepage        = "https://github.com/sunghunbae/rdworks"
@@ -230,8 +236,8 @@ type = "layers"
 containers = ["rdworks"]
 layers = [
     # rdworks.io itself (its __init__) imports nothing up front; it forwards to io.io lazily
-    # rdworks.unipka (protomer pipeline) uses microstate; nothing imports it
-    "io.io | unipka",
+    # rdworks.proton (protomer pipeline) uses microstate; nothing imports it
+    "io.io | proton",
     "io.readers | scaffold.rgroup | scaffold.matchedseries | complete | microstate",
     "mollibr",
     "mol",

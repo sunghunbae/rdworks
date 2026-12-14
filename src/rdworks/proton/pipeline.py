@@ -1,35 +1,16 @@
-#!/usr/bin/env python
-"""Protomer-ensemble preparation for virtual screening.
+"""Protomer-ensemble preparation for virtual screening (rdworks.proton).
 
 Stages:
     1. Standardize (cleanup, largest organic fragment, neutralize, stereo).
-    2. Microstate free energies from a pKa backend (Uni-pKa or a mock).
-    3. Boltzmann populations at the target pH.
+    2. Microstate free energies from a pKa backend (rdworks.proton.backends:
+       Uni-pKa, pKasso/MolGpKa, or a mock).
+    3. Boltzmann populations at the target pH (rdworks.proton.model).
     4. Filters: population cutoff, cumulative coverage, max states, max |net charge|.
     5. Per-state 3D conformers (ETKDGv3 + MMFF94, UFF fallback), written to SDF.
 
-Free-energy convention (what a backend returns):
-    Each microstate i has
-        n_h: protons gained (+) or lost (-) relative to the input state
-        dg0: free energy (kcal/mol) of the input -> state i reaction at pH 0
-             (proton activity = 1); the input state has dg0 = 0 and n_h = 0.
-    At a given pH, G_i(pH) = dg0_i + n_h_i * RT ln(10) * pH.
-    Check: for HA <-> A- + H+ with HA as the input, A- has n_h = -1 and
-    dg0 = +RT ln(10) pKa, so G_HA(pH) = G_A-(pH) exactly when pH = pKa.
-
-Uni-pKa backend:
-    Microstates are enumerated with `rdworks.microstate.StateNetwork` (Uni-pKa
-    protonation templates) and scored with the Uni-pKa free-energy model from
-    `unipkainfer` (`pip install rdworks[unipka]`). The model returns dimensionless
-    standard free energies G_i (units of kT at 298.15 K) whose pH dependence is
-    G_i + n_i ln(10) (pH - 6.4579), 6.4579 being the mean of its training pKa
-    targets; the backend converts them to the convention above. The checkpoint
-    (~570 MB) is downloaded from Hugging Face on first use. The weights were
-    trained on the IUPAC Dissociation Constants dataset (CC BY-NC 4.0), so
-    commercial use needs additional permission from the rights holders.
-
 Usage:
-    python -m rdworks.unipka.proton -i mols.smi -o out --pH 7.4 --backend unipka
+    python -m rdworks.proton -i mols.smi -o out --pH 7.4 --backend unipka
+    python -m rdworks.proton -i mols.smi -o out --pH 7.4 --backend pkasso
     (mols.smi: "SMILES name" per line, or a CSV with columns smiles,id)
 """
 
@@ -43,54 +24,16 @@ import logging
 import math
 import multiprocessing
 from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass
 from pathlib import Path
 
 from rdkit import Chem, RDLogger
 from rdkit.Chem import AllChem
 from rdkit.Chem.MolStandardize import rdMolStandardize
 
+from rdworks.proton.backends import PkaBackend, get_backend
+from rdworks.proton.model import MOLECULE_ERRORS, Microstate, populations
+
 logger = logging.getLogger(__name__)
-
-R_KCAL = 0.0019872041  # kcal/(mol K)
-LN10 = math.log(10.0)
-# Uni-pKa free energies are referenced to the mean pKa of its training targets:
-# G_i(pH) / kT = G_i + n_i ln(10) (pH - UNIPKA_PH_REFERENCE), as in pkasso.
-UNIPKA_PH_REFERENCE = 6.457855284082695
-
-# errors that skip one molecule instead of stopping a campaign
-_MOLECULE_ERRORS = (ValueError, RuntimeError, KeyError, IndexError)
-
-
-def _ln10kt(T: float) -> float:
-    return R_KCAL * T * LN10
-
-
-# --------------------------------------------------------------------------
-# Data model
-# --------------------------------------------------------------------------
-@dataclass
-class Microstate:
-    """One protonation microstate.
-
-    Attributes:
-        smiles (str): canonical isomeric SMILES of the protomer.
-        n_h (int): protons gained (+) or lost (-) relative to the input state.
-        dg0 (float): free energy (kcal/mol) at pH 0 relative to the input state.
-        charge (int | None): net formal charge; computed from `smiles` once if not given.
-    """
-
-    smiles: str
-    n_h: int
-    dg0: float
-    charge: int | None = None
-
-    def __post_init__(self) -> None:
-        if self.charge is None:
-            mol = Chem.MolFromSmiles(self.smiles)
-            if mol is None:
-                raise ValueError(f"invalid microstate SMILES: {self.smiles}")
-            self.charge = Chem.GetFormalCharge(mol)
 
 
 # --------------------------------------------------------------------------
@@ -131,248 +74,7 @@ def standardize(smiles: str) -> Chem.Mol | None:
 
 
 # --------------------------------------------------------------------------
-# Stage 2: pKa backends
-# --------------------------------------------------------------------------
-class PkaBackend:
-    """Base class of pKa backends; see the free-energy convention in the module docstring."""
-
-    def microstates(self, mol: Chem.Mol, T: float = 298.15) -> list[Microstate]:
-        """Microstates of one molecule; the first one is the input state."""
-        raise NotImplementedError
-
-    def microstates_batch(
-        self, mols: Sequence[Chem.Mol], T: float = 298.15
-    ) -> list[list[Microstate]]:
-        """Microstates of several molecules (override to batch model calls)."""
-        return [self.microstates(mol, T) for mol in mols]
-
-
-def unipka_to_microstates(
-    states: Sequence[tuple[str, int]],
-    free_energies: Sequence[float],
-    T: float = 298.15,
-) -> list[Microstate]:
-    """Convert Uni-pKa standard free energies to the convention of this module.
-
-    Args:
-        states (Sequence[tuple[str, int]]): (SMILES, formal charge); the first is the input state.
-        free_energies (Sequence[float]): Uni-pKa standard free energies (kT) of `states`.
-        T (float): temperature (K). Uni-pKa energies are for 298.15 K; other temperatures
-            only rescale kT.
-
-    Returns:
-        list[Microstate]: microstates with n_h and dg0 (kcal/mol) relative to the input.
-    """
-    if len(states) != len(free_energies):
-        raise ValueError(f"{len(states)} states but {len(free_energies)} free energies")
-    if not states:
-        return []
-    kt = R_KCAL * T
-    q0, g0 = states[0][1], free_energies[0]
-    out = []
-    for (smiles, charge), g in zip(states, free_energies):
-        n_h = charge - q0
-        dg0 = kt * ((g - g0) - n_h * LN10 * UNIPKA_PH_REFERENCE)
-        out.append(Microstate(smiles, n_h, dg0, charge))
-    return out
-
-
-class UniPkaBackend(PkaBackend):
-    """Uni-pKa (https://github.com/dptech-corp/Uni-pKa) through `unipkainfer`.
-
-    Microstates come from `rdworks.microstate.StateNetwork` (Uni-pKa protonation
-    templates, no tautomers); free energies come from the Uni-pKa model, which is
-    loaded once per process and called once per batch of molecules.
-
-    Args:
-        model_dir (str | Path | None): checkpoint cache; defaults to the unipkainfer user data dir.
-        folds (Sequence[int]): model folds (0-4) to average. Defaults to (1,).
-        gpu (bool | None): True/False to force GPU/CPU; None uses CUDA when available.
-        nthreads (int | None): RDKit threads for the model's conformers (0 = all).
-        min_formal_charge (int): lowest net charge enumerated. Defaults to -2.
-        max_formal_charge (int): highest net charge enumerated. Defaults to +2.
-        protomer_rule (str): 'default' or 'simple' Uni-pKa templates.
-        max_microstates (int): molecules with more microstates fail (cost guard).
-        drop_unreasonable (bool): drop enumerated states outside the model's training
-            domain (`rdworks.microstate.UnreasonablePatterns`, matched with explicit Hs,
-            plus amide anions on sp3-only nitrogens such as piperazine [N-], and
-            O-protonated cations such as C=[OH+] or [OH2+]); the model otherwise assigns
-            them spuriously low free energies. Defaults to True.
-    """
-
-    _OUT_OF_DOMAIN = (
-        # aliphatic amide anion: [N-] bonded only to sp3 carbons / H (pKa ~ 35)
-        Chem.MolFromSmarts("[N-;!$(N~[!CX4;!#1])]"),
-        # O-protonated cation (protonated carbonyl, acid, alcohol, ether; pKa < 0)
-        Chem.MolFromSmarts("[O+;!H0]"),
-    )
-
-    def __init__(
-        self,
-        model_dir: str | Path | None = None,
-        folds: Sequence[int] = (1,),
-        gpu: bool | None = None,
-        nthreads: int | None = None,
-        min_formal_charge: int = -2,
-        max_formal_charge: int = 2,
-        protomer_rule: str = "default",
-        max_microstates: int = 256,
-        drop_unreasonable: bool = True,
-    ) -> None:
-        try:
-            import unipkainfer
-        except ModuleNotFoundError as exc:
-            raise ModuleNotFoundError(
-                "the Uni-pKa backend needs unipkainfer: pip install 'rdworks[unipka]'"
-            ) from exc
-        kw = {"folds": tuple(folds), "gpu": gpu}
-        if model_dir is not None:
-            kw["model_dir"] = Path(model_dir)
-        if nthreads is not None:
-            kw["nthreads"] = nthreads
-        self.config = unipkainfer.UnipkaFreeEnergyConfig(**kw)
-        self._predict = unipkainfer.predict_standard_free_energies
-        self.min_formal_charge = min_formal_charge
-        self.max_formal_charge = max_formal_charge
-        self.protomer_rule = protomer_rule
-        self.max_microstates = max_microstates
-        self.drop_unreasonable = drop_unreasonable
-
-    def is_unreasonable(self, smiles: str) -> bool:
-        """True if a microstate is outside the domain the Uni-pKa model was trained on."""
-        from rdworks.microstate import UnreasonablePatterns
-
-        mol = Chem.MolFromSmiles(smiles)
-        if mol is None:
-            return True
-        molh = Chem.AddHs(mol)  # several patterns need explicit [#1]
-        patterns = (*UnreasonablePatterns, *self._OUT_OF_DOMAIN)
-        return any(molh.HasSubstructMatch(p) for p in patterns)
-
-    def enumerate(self, mol: Chem.Mol) -> list[tuple[str, int]]:
-        """(canonical SMILES, charge) of the microstates; the first is the input state."""
-        from rdworks.microstate import StateNetwork
-
-        net = StateNetwork().build(
-            Chem.MolToSmiles(mol),
-            min_formal_charge=self.min_formal_charge,
-            max_formal_charge=self.max_formal_charge,
-            protomer_rule=self.protomer_rule,
-        )
-        states = [(st.key, st.charge) for st in net.visited_states]
-        if self.drop_unreasonable:  # never drop the input state (reference)
-            states = states[:1] + [s for s in states[1:] if not self.is_unreasonable(s[0])]
-        if len(states) > self.max_microstates:
-            raise ValueError(
-                f"{len(states)} microstates exceed max_microstates={self.max_microstates}"
-            )
-        return states
-
-    def free_energies(self, smiles: Sequence[str]) -> list[float]:
-        """Uni-pKa standard free energies (kT) in the order of `smiles`."""
-        mols = [Chem.MolFromSmiles(s) for s in smiles]
-        df = self._predict(mols, config=self.config)
-        g = [float(x) for x in df["standard_free_energy"]]
-        if len(g) != len(smiles):
-            raise RuntimeError(f"Uni-pKa returned {len(g)} energies for {len(smiles)} states")
-        return g
-
-    def microstates(self, mol: Chem.Mol, T: float = 298.15) -> list[Microstate]:
-        return self.microstates_batch([mol], T)[0]
-
-    def microstates_batch(
-        self, mols: Sequence[Chem.Mol], T: float = 298.15
-    ) -> list[list[Microstate]]:
-        groups = [self.enumerate(mol) for mol in mols]
-        flat = [smiles for group in groups for smiles, _ in group]
-        if not flat:
-            return [[] for _ in mols]
-        energies = iter(self.free_energies(flat))
-        return [
-            unipka_to_microstates(group, [next(energies) for _ in group], T)
-            for group in groups
-        ]
-
-
-class MockBackend(PkaBackend):
-    """
-    Toy ensemble for testing the pipeline logic only (not for production).
-    Detects aliphatic amines (intrinsic pKa 9.5) and carboxylic acids (4.5),
-    enumerates all site subsets, and adds a distance-dependent electrostatic
-    penalty between like charges so that coupled sites behave sensibly
-    (e.g. piperazine pKa1 ~ 9.5, pKa2 ~ 6).
-    """
-
-    BASE = Chem.MolFromSmarts(
-        "[NX3;!$(N-[#6]=[#7,#8,#16]);!$(N-a);!$(N-[!#6;!#1]);!$(N-C#N)]"
-    )
-    ACID = Chem.MolFromSmarts("[CX3](=O)[OX2H1]")
-    PKA_BASE, PKA_ACID, W_PK = 9.5, 4.5, 3.5  # W in pK units for d<=4 bonds
-    MAX_SITES = 8
-
-    def microstates(self, mol, T: float = 298.15) -> list[Microstate]:
-        ln10kt = R_KCAL * T * math.log(10)
-        sites = [(m[0], +1, self.PKA_BASE) for m in mol.GetSubstructMatches(self.BASE)]
-        sites += [(m[2], -1, self.PKA_ACID) for m in mol.GetSubstructMatches(self.ACID)]
-        sites = sites[: self.MAX_SITES]
-        dm = Chem.GetDistanceMatrix(mol)
-        out: dict[str, Microstate] = {}
-        for k in range(len(sites) + 1):
-            for subset in itertools.combinations(sites, k):
-                rw = Chem.RWMol(mol)
-                dg, n_h = 0.0, 0
-                for idx, sign, pka in subset:
-                    a = rw.GetAtomWithIdx(idx)
-                    if sign > 0:  # protonate amine
-                        a.SetFormalCharge(1)
-                        a.SetNumExplicitHs(a.GetTotalNumHs() + 1)
-                        dg -= ln10kt * pka
-                        n_h += 1
-                    else:         # deprotonate acid
-                        a.SetFormalCharge(-1)
-                        a.SetNumExplicitHs(0)
-                        dg += ln10kt * pka
-                        n_h -= 1
-                    a.SetNoImplicit(True)
-                for (i, si, _), (j, sj, _) in itertools.combinations(subset, 2):
-                    w = self.W_PK * ln10kt * 4.0 / max(dm[i][j], 4.0)
-                    dg += w if si == sj else -0.5 * w
-                try:
-                    Chem.SanitizeMol(rw)
-                except ValueError:  # MolSanitizeException subclasses ValueError
-                    continue
-                smi = Chem.MolToSmiles(rw)
-                out[smi] = Microstate(smi, n_h, dg)
-        return list(out.values())
-
-
-def get_backend(name: str, **kw) -> PkaBackend:
-    """Backend by name: 'unipka' (keyword arguments go to UniPkaBackend) or 'mock'."""
-    if name == "mock":
-        return MockBackend()
-    if name == "unipka":
-        return UniPkaBackend(**kw)
-    raise ValueError(f"unknown pKa backend: {name!r}")
-
-
-# --------------------------------------------------------------------------
-# Stage 3: populations
-# --------------------------------------------------------------------------
-def populations(
-    states: Sequence[Microstate], pH: float, T: float = 298.15
-) -> tuple[list[float], list[float]]:
-    """Boltzmann populations and free energies (kcal/mol, relative to the lowest) at pH."""
-    kt = R_KCAL * T
-    ln10kt = _ln10kt(T)
-    g = [s.dg0 + s.n_h * ln10kt * pH for s in states]
-    gmin = min(g)
-    w = [math.exp(-(gi - gmin) / kt) for gi in g]
-    z = sum(w)
-    return [wi / z for wi in w], [gi - gmin for gi in g]
-
-
-# --------------------------------------------------------------------------
-# Stage 4: filters
+# Stages 3-4: populations (rdworks.proton.model) and filters
 # --------------------------------------------------------------------------
 def select_states(
     states: Sequence[Microstate],
@@ -435,7 +137,7 @@ def _score(backend: PkaBackend, parsed: list, T: float, failed: list) -> list:
         return []
     try:
         return list(zip(parsed, backend.microstates_batch([m for *_, m in parsed], T)))
-    except _MOLECULE_ERRORS as exc:
+    except MOLECULE_ERRORS as exc:
         if len(parsed) == 1:
             name, smi, _ = parsed[0]
             logger.warning("%s: pKa backend failed: %s", name, exc)
@@ -609,13 +311,14 @@ def read_input(path: str | Path) -> Iterator[tuple[str, str]]:
 
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
-        prog="python -m rdworks.unipka.proton",
+        prog="python -m rdworks.proton",
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("-i", "--input", required=True)
     ap.add_argument("-o", "--out-prefix", default="protomers")
-    ap.add_argument("--backend", choices=["mock", "unipka"], default="unipka")
+    ap.add_argument("--backend", choices=["mock", "unipka", "pkasso"], default="unipka",
+                    help="pKa model: unipka (CC BY-NC weights) or pkasso (MolGpKa, MIT)")  # fmt: skip
     ap.add_argument("--pH", type=float, default=7.4)
     ap.add_argument("--temp", type=float, default=298.15)
     ap.add_argument("--min-pop", type=float, default=0.02)
@@ -648,6 +351,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     RDLogger.DisableLog("rdApp.*")  # application-level choice, not done on import
 
     kw = {}
+    if a.backend == "pkasso":
+        kw = {"pH": a.pH}
     if a.backend == "unipka":
         kw = dict(
             model_dir=a.model_dir,

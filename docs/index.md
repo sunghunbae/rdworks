@@ -36,7 +36,8 @@ brackets:
 | `openff` | `'Parsley'`, `'Sage'`, `'Rosemary'` (and `'GAFF'`, `'GAFF2'` with AmberTools, see below) | `openmm`, `openff-toolkit`, `openff-interchange`, `openff-forcefields`, `openff-nagl`, `openff-nagl-models` (PyTorch via `openff-nagl`) |
 | `aimnet2` | `'AIMNet2'`, `'AIMNet2-B973c'`, ... | `aimnet`, `torch-sim-atomistic` (PyTorch) |
 | `uma` | `'UMA'` and other fairchem UMA models | `fairchem-core` (PyTorch) |
-| `unipka` | Uni-pKa microstate free energies for protomer ensembles (`rdworks.unipka`) | `unipkainfer` (PyTorch) |
+| `unipka` | Uni-pKa microstate free energies for protomer ensembles (`rdworks.proton`) | `unipkainfer` (PyTorch) |
+| `pkasso` | pKasso with MolGpKa for protomer ensembles (`rdworks.proton`, backend `'pkasso'`); MIT-licensed code and weights | `pkasso` (PyTorch, PyTorch Geometric) |
 
 ```sh
 # one extra, several extras, or all of them
@@ -67,7 +68,8 @@ Some calculators need more than a Python package:
 * `'UMA'`: Hugging Face access to the gated UMA checkpoints (see below).
 * Uni-pKa: the checkpoint (about 570 MB) is downloaded from Hugging Face on first use. Its
   weights were trained on the IUPAC Dissociation Constants dataset (CC BY-NC 4.0), so
-  commercial use needs additional permission from the rights holders.
+  commercial use needs additional permission from the rights holders. For commercial work,
+  use the `pkasso` extra instead: pKasso and its MolGpKa weights are MIT-licensed.
 
 All four extras can be installed into one environment: they resolve together on Python 3.12
 and 3.13 (`fairchem-core` sets torch 2.13 and numpy < 2.5). GAFF/GAFF2 is the exception on
@@ -266,7 +268,8 @@ Tests whose dependencies are missing are skipped, not failed:
 | GAFF/GAFF2 cases in `tests/test_openforcefield.py` | `openmmforcefields` is installed and `antechamber` (AmberTools) is on `PATH` |
 | `tests/test_aimnet2.py` | the `aimnet2` extra is installed |
 | real-model tests in `tests/test_uma.py` | the `uma` extra is installed and the UMA checkpoints are accessible (`HF_TOKEN`); the other UMA tests run without it |
-| real-model tests in `tests/test_unipka.py` | the `unipka` extra is installed and the Uni-pKa checkpoint is already cached (in `UNIPKA_MODEL_DIR` or the `unipkainfer` default directory); the other protomer tests run without it |
+| real-model tests in `tests/test_proton.py` | the `unipka` extra is installed and the Uni-pKa checkpoint is already cached (in `UNIPKA_MODEL_DIR` or the `unipkainfer` default directory); the other protomer tests run without it |
+| pKasso model tests in `tests/test_proton.py` | the `pkasso` extra is installed |
 | import-layering check in `tests/test_import_structure.py` | `import-linter` is installed |
 | `tests/test_xtb.py` | the `xtb` executable is on `PATH`; tests that use CPCM-X solvation or geometry optimization also need those to work with your `xtb` build |
 
@@ -383,14 +386,27 @@ assert len(difference) == 0
 
 ### Protomer Ensembles at a Target pH
 
-`rdworks.unipka` enumerates protonation microstates (Uni-pKa templates), scores them with
-the Uni-pKa free-energy model (`rdworks[unipka]`), and keeps the populated states at a
-target pH for docking or virtual screening:
+`rdworks.proton` enumerates protonation microstates, scores them with a pKa model, and
+keeps the populated states at a target pH for docking or virtual screening. Two models
+are available:
+
+| Backend | Model | Install | License of the model weights |
+| --- | --- | --- | --- |
+| `UniPkaBackend` (`'unipka'`) | Uni-pKa templates and free energies | `rdworks[unipka]` | CC BY-NC 4.0: commercial use needs permission |
+| `PkassoBackend` (`'pkasso'`) | pKasso with MolGpKa micro-pKa (pKasso enumerates the states, including tautomers) | `rdworks[pkasso]` | MIT |
+
+See `src/rdworks/proton/LICENSES.md` for the licenses of both models. The package is split
+into `rdworks.proton.model` (`Microstate`, `populations()`), `rdworks.proton.backends`
+(`UniPkaBackend`, `PkassoBackend`, `MockBackend`, `get_backend()`), `rdworks.proton.pipeline`
+(standardization, state selection, `prepare_states()`, conformers), and `rdworks.proton.cli`
+(the `rdworks` command); the public names are importable from `rdworks.proton`.
 
 ```py
-from rdworks.unipka import UniPkaBackend, prepare_states, write_conformers
+from rdworks.proton import PkassoBackend, UniPkaBackend, prepare_states, write_conformers
 
-backend = UniPkaBackend()  # gpu=None: CUDA when available
+backend = UniPkaBackend()             # gpu=None: CUDA when available
+# or, MIT-licensed: populations are evaluated at this pH (use the same pH below)
+backend = PkassoBackend(pH=7.4)
 rows, failed = prepare_states([("piperazine", "C1CNCCN1")], backend, pH=7.4)
 # rows: one dict per kept state (smiles, charge, pop_raw, pop_renorm, flags, ...)
 write_conformers(rows, "protomers_confs.sdf", n_confs=20)
@@ -402,19 +418,22 @@ The `rdworks` command reports the most likely microstate(s) of each SMILES in a 
 ```sh
 $ rdworks microstates mols.smi                  # pH 7.4, up to 4 states, population >= 0.3, charge -1..+1
 $ rdworks microstates mols.smi --pH 3 --max-states 2 --min-pop 0.1 --min-charge 0 --max-charge 2
+$ rdworks microstates mols.smi --backend pkasso  # pKasso/MolGpKa (MIT) instead of Uni-pKa
 $ rdworks microstates --help
 ```
 
 The most populated state is always reported (flagged `dominant_state_overcharged` if its
 charge is outside the window, `low_coverage` if the reported states cover less than 90% of
-the population). Microstates are enumerated over at least net charges -2..+2, so the
-populations account for states outside the charge window.
+the population). With Uni-pKa, microstates are enumerated over at least net charges
+-2..+2, so the populations account for states outside the charge window; pKasso enumerates
+its own states (up to 20 per molecule within 30 kT).
 
 The full pipeline, with 3D conformers, writes `<prefix>_states.csv`, `<prefix>_failed.csv`,
 and `<prefix>_confs.sdf`:
 
 ```sh
-$ python -m rdworks.unipka.proton -i mols.smi -o out --pH 7.4
+$ python -m rdworks.proton -i mols.smi -o out --pH 7.4
+$ python -m rdworks.proton -i mols.smi -o out --pH 7.4 --backend pkasso
 ```
 
 ### Generate Conformer

@@ -12,7 +12,7 @@ uses them:
 * `src/rdworks/openff/LICENSES.md`: OpenMM, OpenFF Toolkit, Interchange, NAGL, NAGL models,
   OpenFF force fields, openmmforcefields, AmberTools
 * `src/rdworks/uma/LICENSES.md`: fairchem-core, UMA checkpoints (FAIR Chemistry License)
-* `src/rdworks/unipka/LICENSES.md`: unipkainfer, Uni-pKa, Uni-pKa model weights (CC BY-NC 4.0)
+* `src/rdworks/proton/LICENSES.md`: unipkainfer, Uni-pKa, Uni-pKa model weights (CC BY-NC 4.0); pKasso and MolGpKa (MIT)
 * `src/rdworks/xtb/LICENSES.md`: xtb (LGPL-3.0-or-later)
 
 ## Redistributed material

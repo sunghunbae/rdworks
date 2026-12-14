@@ -4,13 +4,16 @@ rdworks is released under the MIT License (`LICENSE` in the repository root). Th
 holds the licenses of third-party material that rdworks **redistributes**: data files
 copied or adapted from other projects and shipped inside the `rdworks` package.
 
-Optional calculators that rdworks only imports or runs (AIMNet2, OpenFF/OpenMM, UMA,
-Uni-pKa, xtb) are not redistributed. Their licenses are summarized next to the code that
-uses them:
+Optional calculators that rdworks only imports or runs (AIMNet2, OpenFF, OpenMM,
+AmberTools, UMA, Uni-pKa, pKasso, xtb) are not redistributed. Their licenses are
+summarized in one `LICENSES.md` per origin (`openmm/` and `ambertools/` hold only that file):
 
 * `src/rdworks/aimnet2/LICENSES.md`: AIMNet2 (`aimnet`), TorchSim
-* `src/rdworks/openff/LICENSES.md`: OpenMM, OpenFF Toolkit, Interchange, NAGL, NAGL models,
-  OpenFF force fields, openmmforcefields, AmberTools
+* `src/rdworks/ambertools/LICENSES.md`: AmberTools (`antechamber`, `parmchk2`, `sqm`),
+  GAFF/GAFF2 parameters
+* `src/rdworks/openff/LICENSES.md`: OpenFF Toolkit, Interchange, NAGL, NAGL models (CC BY 4.0),
+  OpenFF force fields (CC BY 4.0)
+* `src/rdworks/openmm/LICENSES.md`: OpenMM, openmmforcefields
 * `src/rdworks/uma/LICENSES.md`: fairchem-core, UMA checkpoints (FAIR Chemistry License)
 * `src/rdworks/proton/LICENSES.md`: unipkainfer, Uni-pKa, Uni-pKa model weights (CC BY-NC 4.0); pKasso and MolGpKa (MIT)
 * `src/rdworks/xtb/LICENSES.md`: xtb (LGPL-3.0-or-later)

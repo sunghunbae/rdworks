@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.0">
     
     
       
@@ -31,7 +31,7 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.618322db.min.css">
       
       
 
@@ -640,12 +640,12 @@
   <a href="#rdworks.torsion.sp_relaxation-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Functions:
+        Functions
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions:">
+    <nav class="md-nav" aria-label="Functions">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -735,12 +735,12 @@
   <a href="#rdworks.torsion.wavefront-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Functions:
+        Functions
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions:">
+    <nav class="md-nav" aria-label="Functions">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -885,12 +885,12 @@
   <a href="#rdworks.openff.openforcefield-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Functions:
+        Functions
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions:">
+    <nav class="md-nav" aria-label="Functions">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1024,12 +1024,12 @@
   <a href="#rdworks.aimnet2.aimnet2-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Functions:
+        Functions
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions:">
+    <nav class="md-nav" aria-label="Functions">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1174,12 +1174,12 @@
   <a href="#rdworks.uma.uma-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Functions:
+        Functions
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions:">
+    <nav class="md-nav" aria-label="Functions">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1263,12 +1263,12 @@
   <a href="#rdworks.torsion.atom_indices-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Functions:
+        Functions
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions:">
+    <nav class="md-nav" aria-label="Functions">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1319,12 +1319,12 @@
   <a href="#rdworks.torsion.fragment-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Functions:
+        Functions
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions:">
+    <nav class="md-nav" aria-label="Functions">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1364,12 +1364,12 @@
   <a href="#rdworks.torsion.plot-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Functions:
+        Functions
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Functions:">
+    <nav class="md-nav" aria-label="Functions">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1560,16 +1560,16 @@ list of dicts with <code>indices</code>, <code>angle</code>, <code>E_rel(kcal/mo
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mol</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks.torsion</span><span class="w"> </span><span class="kn">import</span> <span class="n">torsion_drive</span><span class="p">,</span> <span class="n">get_torsion_plot_data</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">Mol</span><span class="p">(</span><span class="s2">"CC(=O)Nc1ccc(O)cc1"</span><span class="p">,</span> <span class="s2">"acetaminophen"</span><span class="p">)</span><span class="o">.</span><span class="n">make_confs</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">optimize_confs</span><span class="p">()</span><span class="o">.</span><span class="n">sort_confs</span><span class="p">()</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">Mol</span><span class="p">(</span><span class="s2">&quot;CC(=O)Nc1ccc(O)cc1&quot;</span><span class="p">,</span> <span class="s2">&quot;acetaminophen&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">make_confs</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">optimize_confs</span><span class="p">()</span><span class="o">.</span><span class="n">sort_confs</span><span class="p">()</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># relaxed scan of the first conformer</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">torsion_scan</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s2">"MMFF94"</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">mol</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">torsion_scan</span><span class="p">(</span><span class="n">calculator</span><span class="o">=</span><span class="s2">&quot;MMFF94&quot;</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># TorsionDrive of one torsion with the OpenFF Sage force field</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">mol</span><span class="o">.</span><span class="n">confs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">conf</span><span class="o">.</span><span class="n">get_torsion_angle_atoms</span><span class="p">()</span>  <span class="c1"># [(5, 4, 3, 1)]</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">torsion_drive</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">calculator</span><span class="o">=</span><span class="s2">"Sage"</span><span class="p">,</span> <span class="n">torsion_angle_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">plot_data</span> <span class="o">=</span> <span class="n">get_torsion_plot_data</span><span class="p">(</span><span class="n">conf</span><span class="o">.</span><span class="n">props</span><span class="p">[</span><span class="s2">"torsion"</span><span class="p">])</span>  <span class="c1"># {'idx', 'angle', 'E_rel(kcal/mol)'}</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">conf</span> <span class="o">=</span> <span class="n">torsion_drive</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">calculator</span><span class="o">=</span><span class="s2">&quot;Sage&quot;</span><span class="p">,</span> <span class="n">torsion_angle_idx</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="n">plot_data</span> <span class="o">=</span> <span class="n">get_torsion_plot_data</span><span class="p">(</span><span class="n">conf</span><span class="o">.</span><span class="n">props</span><span class="p">[</span><span class="s2">&quot;torsion&quot;</span><span class="p">])</span>  <span class="c1"># {&#39;idx&#39;, &#39;angle&#39;, &#39;E_rel(kcal/mol)&#39;}</span>
 </code></pre></div>
 <h2 id="calculators">Calculators<a class="headerlink" href="#calculators" title="Permanent link">&para;</a></h2>
 <p>The same <code>calculator</code> values work in <code>Conf.singlepoint()</code>, <code>Conf.optimize()</code>,
@@ -1664,7 +1664,7 @@ in <code>conf.props['torsion']</code>. <code>Conf</code> methods of the same nam
 
 
 <h3 id="rdworks.torsion.sp_relaxation-classes">Classes<a href="#rdworks.torsion.sp_relaxation-classes" class="headerlink" title="Permanent link">&para;</a></h3>
-<h3 id="rdworks.torsion.sp_relaxation-functions">Functions:<a href="#rdworks.torsion.sp_relaxation-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.sp_relaxation-functions">Functions<a href="#rdworks.torsion.sp_relaxation-functions" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-function">
 
@@ -1971,7 +1971,7 @@ when no grid point improves, which removes the hysteresis of a one-directional s
 </div>
 
 <h3 id="rdworks.torsion.wavefront-classes">Classes<a href="#rdworks.torsion.wavefront-classes" class="headerlink" title="Permanent link">&para;</a></h3>
-<h3 id="rdworks.torsion.wavefront-functions">Functions:<a href="#rdworks.torsion.wavefront-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.wavefront-functions">Functions<a href="#rdworks.torsion.wavefront-functions" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-function">
 
@@ -2435,7 +2435,7 @@ GAFF/GAFF2 also need <code>openmmforcefields</code> and <code>ambertools</code> 
 
 
 <h4 id="rdworks.openff.openforcefield.FORCEFIELDS" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">FORCEFIELDS</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'gaff'</span><span class="p">:</span> <span class="s1">'gaff-1.81'</span><span class="p">,</span> <span class="s1">'gaff2'</span><span class="p">:</span> <span class="s1">'gaff-2.11'</span><span class="p">,</span> <span class="s1">'parsley'</span><span class="p">:</span> <span class="s1">'openff_unconstrained-1.3.1.offxml'</span><span class="p">,</span> <span class="s1">'sage'</span><span class="p">:</span> <span class="s1">'openff_unconstrained-2.3.0.offxml'</span><span class="p">,</span> <span class="s1">'rosemary'</span><span class="p">:</span> <span class="s1">'openff_unconstrained-3.0.0-rc1.offxml'</span><span class="p">}</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">FORCEFIELDS</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;gaff&#39;</span><span class="p">:</span> <span class="s1">&#39;gaff-1.81&#39;</span><span class="p">,</span> <span class="s1">&#39;gaff2&#39;</span><span class="p">:</span> <span class="s1">&#39;gaff-2.11&#39;</span><span class="p">,</span> <span class="s1">&#39;parsley&#39;</span><span class="p">:</span> <span class="s1">&#39;openff_unconstrained-1.3.1.offxml&#39;</span><span class="p">,</span> <span class="s1">&#39;sage&#39;</span><span class="p">:</span> <span class="s1">&#39;openff_unconstrained-2.3.0.offxml&#39;</span><span class="p">,</span> <span class="s1">&#39;rosemary&#39;</span><span class="p">:</span> <span class="s1">&#39;openff_unconstrained-3.0.0-rc1.offxml&#39;</span><span class="p">}</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
@@ -2475,7 +2475,7 @@ GAFF/GAFF2 also need <code>openmmforcefields</code> and <code>ambertools</code> 
 
 
 <h4 id="rdworks.openff.openforcefield.NAGL_MODEL" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">NAGL_MODEL</span> <span class="o">=</span> <span class="s1">'openff-gnn-am1bcc-0.1.0-rc.1.pt'</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">NAGL_MODEL</span> <span class="o">=</span> <span class="s1">&#39;openff-gnn-am1bcc-0.1.0-rc.1.pt&#39;</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
@@ -2511,13 +2511,13 @@ GAFF/GAFF2 also need <code>openmmforcefields</code> and <code>ambertools</code> 
 </div>
 
 <h3 id="rdworks.openff.openforcefield-classes">Classes<a href="#rdworks.openff.openforcefield-classes" class="headerlink" title="Permanent link">&para;</a></h3>
-<h3 id="rdworks.openff.openforcefield-functions">Functions:<a href="#rdworks.openff.openforcefield-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.openff.openforcefield-functions">Functions<a href="#rdworks.openff.openforcefield-functions" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-function">
 
 
 <h4 id="rdworks.openff.openforcefield.constrained_optimize" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">constrained_optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">forcefield</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">force_constant</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">charge_method</span><span class="o">=</span><span class="s1">'nagl'</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">constrained_optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">forcefield</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">force_constant</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">charge_method</span><span class="o">=</span><span class="s1">&#39;nagl&#39;</span><span class="p">)</span></code>
 
 <a href="#rdworks.openff.openforcefield.constrained_optimize" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -2642,7 +2642,7 @@ in kcal/mol/rad^2. Defaults to 1.0e3.</p>
     <ul>
         <li class="doc-section-item field-body">
             <b><code>calculator</code></b>
-              (<code><span title="str">str</span> | Callable</code>)
+              (<code><span title="str">str</span> | <span title="Callable">Callable</span></code>)
           –
           <div class="doc-md-description">
             <p>calculator passed to torsion scans (name or ASE calculator).</p>
@@ -2672,7 +2672,7 @@ or an OpenFF '.offxml' file name (case-insensitive short names).</p>
 
 
 <h4 id="rdworks.openff.openforcefield.optimize" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">forcefield</span><span class="o">=</span><span class="s1">'Sage'</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">charge_method</span><span class="o">=</span><span class="s1">'nagl'</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">forcefield</span><span class="o">=</span><span class="s1">&#39;Sage&#39;</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">charge_method</span><span class="o">=</span><span class="s1">&#39;nagl&#39;</span><span class="p">)</span></code>
 
 <a href="#rdworks.openff.openforcefield.optimize" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -2813,7 +2813,7 @@ force field name (see <code>resolve_forcefield()</code>). Defaults to 'Sage'.</p
 
 
 <h4 id="rdworks.openff.openforcefield.singlepoint" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">singlepoint</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">forcefield</span><span class="o">=</span><span class="s1">'Sage'</span><span class="p">,</span> <span class="n">charge_method</span><span class="o">=</span><span class="s1">'nagl'</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">singlepoint</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">forcefield</span><span class="o">=</span><span class="s1">&#39;Sage&#39;</span><span class="p">,</span> <span class="n">charge_method</span><span class="o">=</span><span class="s1">&#39;nagl&#39;</span><span class="p">)</span></code>
 
 <a href="#rdworks.openff.openforcefield.singlepoint" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -2933,7 +2933,7 @@ model and device, so repeated calls (e.g. a torsion scan) load the model only on
 
 
 <h4 id="rdworks.aimnet2.aimnet2.OPTIMIZERS" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">OPTIMIZERS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'fire'</span><span class="p">,</span> <span class="s1">'lbfgs'</span><span class="p">,</span> <span class="s1">'bfgs'</span><span class="p">,</span> <span class="s1">'gradient_descent'</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">OPTIMIZERS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;fire&#39;</span><span class="p">,</span> <span class="s1">&#39;lbfgs&#39;</span><span class="p">,</span> <span class="s1">&#39;bfgs&#39;</span><span class="p">,</span> <span class="s1">&#39;gradient_descent&#39;</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
@@ -2969,13 +2969,13 @@ model and device, so repeated calls (e.g. a torsion scan) load the model only on
 </div>
 
 <h3 id="rdworks.aimnet2.aimnet2-classes">Classes<a href="#rdworks.aimnet2.aimnet2-classes" class="headerlink" title="Permanent link">&para;</a></h3>
-<h3 id="rdworks.aimnet2.aimnet2-functions">Functions:<a href="#rdworks.aimnet2.aimnet2-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.aimnet2.aimnet2-functions">Functions<a href="#rdworks.aimnet2.aimnet2-functions" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-function">
 
 
 <h4 id="rdworks.aimnet2.aimnet2.constrained_optimize" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">constrained_optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">force_constant</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">'fire'</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">constrained_optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">force_constant</span><span class="o">=</span><span class="mf">1000.0</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">&#39;fire&#39;</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.aimnet2.aimnet2.constrained_optimize" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3109,7 +3109,7 @@ in kcal/mol/rad^2. Defaults to 1.0e3.</p>
     <ul>
         <li class="doc-section-item field-body">
             <b><code>calculator</code></b>
-              (<code><span title="str">str</span> | Callable</code>)
+              (<code><span title="str">str</span> | <span title="Callable">Callable</span></code>)
           –
           <div class="doc-md-description">
             <p>calculator passed to torsion scans (name or ASE calculator).</p>
@@ -3139,7 +3139,7 @@ in kcal/mol/rad^2. Defaults to 1.0e3.</p>
 
 
 <h4 id="rdworks.aimnet2.aimnet2.optimize" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">'AIMNet2'</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">'fire'</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">&#39;AIMNet2&#39;</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">&#39;fire&#39;</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.aimnet2.aimnet2.optimize" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3234,7 +3234,7 @@ in kcal/mol/rad^2. Defaults to 1.0e3.</p>
 
 
 <h4 id="rdworks.aimnet2.aimnet2.singlepoint" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">singlepoint</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">'AIMNet2'</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">singlepoint</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">&#39;AIMNet2&#39;</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.aimnet2.aimnet2.singlepoint" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3355,7 +3355,7 @@ license there and authenticate, e.g. with the <code>HF_TOKEN</code> environment 
 
 
 <h4 id="rdworks.uma.uma.DEFAULT_MODEL" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">DEFAULT_MODEL</span> <span class="o">=</span> <span class="s1">'uma-s-1p2p1-ft-d4rev'</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">DEFAULT_MODEL</span> <span class="o">=</span> <span class="s1">&#39;uma-s-1p2p1-ft-d4rev&#39;</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
@@ -3375,7 +3375,7 @@ license there and authenticate, e.g. with the <code>HF_TOKEN</code> environment 
 
 
 <h4 id="rdworks.uma.uma.DEFAULT_TASK" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">DEFAULT_TASK</span> <span class="o">=</span> <span class="s1">'omol'</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">DEFAULT_TASK</span> <span class="o">=</span> <span class="s1">&#39;omol&#39;</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
@@ -3395,7 +3395,7 @@ license there and authenticate, e.g. with the <code>HF_TOKEN</code> environment 
 
 
 <h4 id="rdworks.uma.uma.OPTIMIZERS" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">OPTIMIZERS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'FIRE'</span><span class="p">,</span> <span class="s1">'LBFGS'</span><span class="p">,</span> <span class="s1">'BFGS'</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">OPTIMIZERS</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;FIRE&#39;</span><span class="p">,</span> <span class="s1">&#39;LBFGS&#39;</span><span class="p">,</span> <span class="s1">&#39;BFGS&#39;</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
@@ -3431,13 +3431,13 @@ license there and authenticate, e.g. with the <code>HF_TOKEN</code> environment 
 </div>
 
 <h3 id="rdworks.uma.uma-classes">Classes<a href="#rdworks.uma.uma-classes" class="headerlink" title="Permanent link">&para;</a></h3>
-<h3 id="rdworks.uma.uma-functions">Functions:<a href="#rdworks.uma.uma-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.uma.uma-functions">Functions<a href="#rdworks.uma.uma-functions" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-function">
 
 
 <h4 id="rdworks.uma.uma.constrained_optimize" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">constrained_optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">'FIRE'</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">DEFAULT_TASK</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">constrained_optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">indices</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">&#39;FIRE&#39;</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">DEFAULT_TASK</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.uma.uma.constrained_optimize" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3574,7 +3574,7 @@ is held exactly by <code>FixInternals</code>, which adds no energy term.</p>
     <ul>
         <li class="doc-section-item field-body">
             <b><code>calculator</code></b>
-              (<code><span title="str">str</span> | Callable</code>)
+              (<code><span title="str">str</span> | <span title="Callable">Callable</span></code>)
           –
           <div class="doc-md-description">
             <p>calculator passed to torsion scans (name or ASE calculator).</p>
@@ -3604,7 +3604,7 @@ is held exactly by <code>FixInternals</code>, which adds no energy term.</p>
 
 
 <h4 id="rdworks.uma.uma.optimize" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">'UMA'</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">'FIRE'</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">DEFAULT_TASK</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">optimize</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">&#39;UMA&#39;</span><span class="p">,</span> <span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="s1">&#39;FIRE&#39;</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">DEFAULT_TASK</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.uma.uma.optimize" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3743,7 +3743,7 @@ Defaults to 0.05.</p>
 
 
 <h4 id="rdworks.uma.uma.singlepoint" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">singlepoint</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">'UMA'</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">DEFAULT_TASK</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <code class="highlight language-python"><span class="n">singlepoint</span><span class="p">(</span><span class="n">conf</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s1">&#39;UMA&#39;</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="n">DEFAULT_TASK</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#rdworks.uma.uma.singlepoint" class="headerlink" title="Permanent link">&para;</a></h4>
 
@@ -3857,7 +3857,7 @@ Defaults to 'UMA'.</p>
 
 
 
-<h3 id="rdworks.torsion.atom_indices-functions">Functions:<a href="#rdworks.torsion.atom_indices-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.atom_indices-functions">Functions<a href="#rdworks.torsion.atom_indices-functions" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-function">
 
@@ -3962,7 +3962,7 @@ A rotatable bond is skipped when:
 
 
 <h3 id="rdworks.torsion.fragment-classes">Classes<a href="#rdworks.torsion.fragment-classes" class="headerlink" title="Permanent link">&para;</a></h3>
-<h3 id="rdworks.torsion.fragment-functions">Functions:<a href="#rdworks.torsion.fragment-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.fragment-functions">Functions<a href="#rdworks.torsion.fragment-functions" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-function">
 
@@ -4102,7 +4102,7 @@ https://www.biorxiv.org/content/10.1101/2020.08.27.270934v2</p>
 
 
 
-<h3 id="rdworks.torsion.plot-functions">Functions:<a href="#rdworks.torsion.plot-functions" class="headerlink" title="Permanent link">&para;</a></h3>
+<h3 id="rdworks.torsion.plot-functions">Functions<a href="#rdworks.torsion.plot-functions" class="headerlink" title="Permanent link">&para;</a></h3>
 
 <div class="doc doc-object doc-function">
 
@@ -4215,10 +4215,10 @@ Defaults to None (all torsion angles).</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "search.highlight", "search.suggest", "search.share", "content.code.select", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "search.highlight", "search.suggest", "search.share", "content.code.select", "content.code.copy"], "search": "../assets/javascripts/workers/search.7a47a382.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../assets/javascripts/bundle.e71a0d61.min.js"></script>
       
         <script src="../javascripts/mathjax.js"></script>
       

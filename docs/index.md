@@ -33,12 +33,13 @@ brackets:
 | `openff` | `'Parsley'`, `'Sage'`, `'Rosemary'` (and `'GAFF'`, `'GAFF2'` with AmberTools, see below) | `openmm`, `openff-toolkit`, `openff-interchange`, `openff-forcefields`, `openff-nagl`, `openff-nagl-models` (PyTorch via `openff-nagl`) |
 | `aimnet2` | `'AIMNet2'`, `'AIMNet2-B973c'`, ... | `aimnet`, `torch-sim-atomistic` (PyTorch) |
 | `uma` | `'UMA'` and other fairchem UMA models | `fairchem-core` (PyTorch) |
+| `unipka` | Uni-pKa microstate free energies for protomer ensembles (`rdworks.unipka`) | `unipkainfer` (PyTorch) |
 
 ```sh
 # one extra, several extras, or all of them
 $ pip install "rdworks[openff]"
 $ pip install "rdworks[openff,aimnet2]"
-$ pip install "rdworks[openff,aimnet2,uma]"
+$ pip install "rdworks[openff,aimnet2,uma,unipka]"
 
 # extras from the source repository
 $ pip install "rdworks[uma] @ git+https://github.com/sunghunbae/rdworks.git"
@@ -61,6 +62,13 @@ Some calculators need more than a Python package:
 * `'xTB'`: the `xtb` executable on `PATH`, e.g. `conda install -c conda-forge xtb`; there is no
   pip extra for it.
 * `'UMA'`: Hugging Face access to the gated UMA checkpoints (see below).
+* Uni-pKa: the checkpoint (about 570 MB) is downloaded from Hugging Face on first use. Its
+  weights were trained on the IUPAC Dissociation Constants dataset (CC BY-NC 4.0), so
+  commercial use needs additional permission from the rights holders.
+
+All four extras can be installed into one environment: they resolve together on Python 3.12
+and 3.13 (`fairchem-core` sets torch 2.13 and numpy < 2.5). GAFF/GAFF2 is the exception on
+Windows, where `ambertools` is not available.
 
 ### Optional calculators
 
@@ -102,8 +110,8 @@ Notes:
 
 ### CPU or GPU build of PyTorch
 
-The `openff`, `aimnet2`, and `uma` extras install PyTorch (`openff` through the NAGL charge
-model). On Linux, the default PyTorch wheel from PyPI is the CUDA (GPU) build, which with its
+The `openff`, `aimnet2`, `uma`, and `unipka` extras install PyTorch (`openff` through the NAGL
+charge model). On Linux, the default PyTorch wheel from PyPI is the CUDA (GPU) build, which with its
 NVIDIA libraries takes about 4 GB; on macOS and Windows the default is already the CPU build.
 The CPU and GPU builds share the package name `torch` and differ only by the package index they
 come from, so choose the build with the installer before or while installing rdworks:
@@ -111,10 +119,10 @@ come from, so choose the build with the installer before or while installing rdw
 ```sh
 # pip: install the CPU build of torch first, then rdworks keeps it
 $ pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
-$ pip install "rdworks[openff,aimnet2,uma]"
+$ pip install "rdworks[openff,aimnet2,uma,unipka]"
 
 # uv: select the build with --torch-backend (cpu, auto, cu126, cu128, cu130, ...)
-$ uv pip install "rdworks[openff,aimnet2,uma]" --torch-backend=cpu
+$ uv pip install "rdworks[openff,aimnet2,uma,unipka]" --torch-backend=cpu
 ```
 
 To switch an existing environment, replace torch with the same version from the other index:
@@ -133,7 +141,8 @@ $ pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cu130
 Notes:
 
 * `fairchem-core` (the `uma` extra) requires `torch~=2.13.0`; keep torch at 2.13.x when
-  switching builds. Without `uma`, `aimnet` needs torch >= 2.10 and `openff-nagl` torch >= 2.6.
+  switching builds. Without `uma`, `aimnet` needs torch >= 2.10, `openff-nagl` torch >= 2.6,
+  and `unipkainfer` torch >= 2.2.
 * After switching from GPU to CPU, pip leaves the `nvidia-*` and `triton` packages installed
   (about 2.7 GB); uninstall them or start from a fresh environment.
 * rdworks code is the same for both builds: AIMNet2 and UMA use a CUDA GPU when one is
@@ -156,7 +165,7 @@ $ pip install --group dev          # or only: pip install pytest import-linter
 $ pytest
 
 # to also run the optional-calculator tests, install the extras too
-$ pip install -e ".[openff,aimnet2,uma]"
+$ pip install -e ".[openff,aimnet2,uma,unipka]"
 $ pytest
 
 # uv (installs the dev group by default)
@@ -173,6 +182,7 @@ Tests whose dependencies are missing are skipped, not failed:
 | GAFF/GAFF2 cases in `tests/test_openforcefield.py` | `openmmforcefields` is installed and `antechamber` (AmberTools) is on `PATH` |
 | `tests/test_aimnet2.py` | the `aimnet2` extra is installed |
 | real-model tests in `tests/test_uma.py` | the `uma` extra is installed and the UMA checkpoints are accessible (`HF_TOKEN`); the other UMA tests run without it |
+| real-model tests in `tests/test_unipka.py` | the `unipka` extra is installed and the Uni-pKa checkpoint is already cached (in `UNIPKA_MODEL_DIR` or the `unipkainfer` default directory); the other protomer tests run without it |
 | import-layering check in `tests/test_import_structure.py` | `import-linter` is installed |
 | `tests/test_xtb.py` | the `xtb` executable is on `PATH`; tests that use CPCM-X solvation or geometry optimization also need those to work with your `xtb` build |
 
@@ -183,8 +193,8 @@ The torsion fragment tests in `tests/test_torsion.py` run either way: without `x
 ### Development with pixi
 
 `pyproject.toml` also defines a [pixi](https://pixi.sh) workspace (conda-forge) with one
-environment per extra; the `openff` environment also brings the conda-only GAFF
-dependencies (`openmmforcefields`, `ambertools`):
+environment per extra and an `all` environment with every extra; the `openff` and `all`
+environments also bring the conda-only GAFF dependencies (`openmmforcefields`, `ambertools`):
 
 ```sh
 $ pixi install                     # default environment
@@ -193,6 +203,8 @@ $ pixi run -e test lint-imports    # check the import layering contract
 $ pixi run -e openff test          # with OpenFF and GAFF/GAFF2 (openmmforcefields, ambertools)
 $ pixi run -e aimnet2 test         # with AIMNet2 and TorchSim
 $ pixi run -e uma test             # with fairchem UMA (needs HF_TOKEN for the model tests)
+$ pixi run -e unipka test          # with Uni-pKa (unipkainfer)
+$ pixi run -e all test             # with every optional calculator
 $ pixi build                       # build a conda package (.conda)
 ```
 
@@ -205,6 +217,8 @@ platforms their dependencies are built for:
 | `openff` | Linux x86-64 and aarch64, macOS | `ambertools` is not built for Windows |
 | `aimnet2` | Linux x86-64, macOS on Apple silicon, Windows | no PyTorch >= 2.10 for Intel macOS; `warp-lang` needs glibc >= 2.34 on Linux aarch64 |
 | `uma` | Linux x86-64, macOS 14+ on Apple silicon, Windows | same as `aimnet2`; PyTorch 2.13 needs macOS 14 |
+| `unipka` | Linux x86-64 and aarch64, macOS on Apple silicon, Windows | the last Intel-macOS PyTorch (2.2.2) is built for numpy 1.x |
+| `all` | Linux x86-64, macOS 14+ on Apple silicon | the platforms all of the above support |
 
 ## Usage
 
@@ -270,6 +284,28 @@ expected_canonical_smiles = [
 canonical_smiles = [_.smiles for _ in libr]
 difference = set(expected_canonical_smiles) - set(canonical_smiles)
 assert len(difference) == 0
+```
+
+### Protomer Ensembles at a Target pH
+
+`rdworks.unipka` enumerates protonation microstates (Uni-pKa templates), scores them with
+the Uni-pKa free-energy model (`rdworks[unipka]`), and keeps the populated states at a
+target pH for docking or virtual screening:
+
+```py
+from rdworks.unipka import UniPkaBackend, prepare_states, write_conformers
+
+backend = UniPkaBackend()  # gpu=None: CUDA when available
+rows, failed = prepare_states([("piperazine", "C1CNCCN1")], backend, pH=7.4)
+# rows: one dict per kept state (smiles, charge, pop_raw, pop_renorm, flags, ...)
+write_conformers(rows, "protomers_confs.sdf", n_confs=20)
+```
+
+From the command line, it writes `<prefix>_states.csv`, `<prefix>_failed.csv`, and
+`<prefix>_confs.sdf`:
+
+```sh
+$ python -m rdworks.unipka.proton -i mols.smi -o out --pH 7.4
 ```
 
 ### Generate Conformer

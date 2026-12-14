@@ -45,6 +45,12 @@ aimnet2 = [
 uma = [
     "fairchem-core>=2.26.0",
 ]
+# Uni-pKa microstate free energies for protomer ensembles (rdworks.unipka); PyPI only.
+# The checkpoint (Hugging Face bindresearch/pkasso_unipka) is downloaded on first use;
+# its weights are CC BY-NC 4.0 (IUPAC dataset): commercial use needs permission.
+unipka = [
+    "unipkainfer>=0.3.1",
+]
 
 [project.urls]
 Homepage        = "https://github.com/sunghunbae/rdworks"
@@ -114,6 +120,11 @@ openff = { features = ["openff", "test"], solve-group = "openff" }
 aimnet2 = { features = ["aimnet2", "test"], solve-group = "aimnet2" }
 # feature generated from [project.optional-dependencies].uma (installed from PyPI)
 uma = { features = ["uma", "test"], solve-group = "uma" }
+# feature generated from [project.optional-dependencies].unipka (installed from PyPI)
+unipka = { features = ["unipka", "test"], solve-group = "unipka" }
+# every optional calculator in one environment; its platforms are the intersection of the
+# features' platforms (linux-64, osx-arm64), and it inherits uma's numpy < 2.5 and macOS 14
+all = { features = ["openff", "aimnet2", "uma", "unipka", "test"], solve-group = "all" }
 
 # The `dev` feature is generated from [dependency-groups].dev (installed from PyPI)
 [tool.pixi.tasks]
@@ -162,6 +173,11 @@ numpy = ">=2.3.5,<2.5"
 [tool.pixi.feature.uma.system-requirements]
 macos = "14.0"
 
+# unipkainfer needs torch >= 2.2; the last Intel-macOS torch (2.2.2) is built against
+# numpy 1.x, which conflicts with rdworks' numpy >= 2.3.5
+[tool.pixi.feature.unipka]
+platforms = ["linux-64", "linux-aarch64", "osx-arm64", "win-64"]
+
 [tool.pixi.feature.test.dependencies]
 pytest = "*"
 import-linter = "*"
@@ -199,7 +215,8 @@ type = "layers"
 containers = ["rdworks"]
 layers = [
     # rdworks.io itself (its __init__) imports nothing up front; it forwards to io.io lazily
-    "io.io",
+    # rdworks.unipka (protomer pipeline) uses microstate; nothing imports it
+    "io.io | unipka",
     "io.readers | scaffold.rgroup | scaffold.matchedseries | complete | microstate",
     "mollibr",
     "mol",

@@ -195,12 +195,17 @@ class UniPkaBackend(PkaBackend):
         max_microstates (int): molecules with more microstates fail (cost guard).
         drop_unreasonable (bool): drop enumerated states outside the model's training
             domain (`rdworks.microstate.UnreasonablePatterns`, matched with explicit Hs,
-            plus amide anions on sp3-only nitrogens such as piperazine [N-]); the model
-            otherwise assigns them spuriously low free energies. Defaults to True.
+            plus amide anions on sp3-only nitrogens such as piperazine [N-], and
+            O-protonated cations such as C=[OH+] or [OH2+]); the model otherwise assigns
+            them spuriously low free energies. Defaults to True.
     """
 
-    # aliphatic amide anion: [N-] bonded only to sp3 carbons / H (pKa ~ 35)
-    _ALIPHATIC_AMIDE_ANION = Chem.MolFromSmarts("[N-;!$(N~[!CX4;!#1])]")
+    _OUT_OF_DOMAIN = (
+        # aliphatic amide anion: [N-] bonded only to sp3 carbons / H (pKa ~ 35)
+        Chem.MolFromSmarts("[N-;!$(N~[!CX4;!#1])]"),
+        # O-protonated cation (protonated carbonyl, acid, alcohol, ether; pKa < 0)
+        Chem.MolFromSmarts("[O+;!H0]"),
+    )
 
     def __init__(
         self,
@@ -241,7 +246,7 @@ class UniPkaBackend(PkaBackend):
         if mol is None:
             return True
         molh = Chem.AddHs(mol)  # several patterns need explicit [#1]
-        patterns = (*UnreasonablePatterns, self._ALIPHATIC_AMIDE_ANION)
+        patterns = (*UnreasonablePatterns, *self._OUT_OF_DOMAIN)
         return any(molh.HasSubstructMatch(p) for p in patterns)
 
     def enumerate(self, mol: Chem.Mol) -> list[tuple[str, int]]:
@@ -378,28 +383,36 @@ def select_states(
     max_states: int = 4,
     max_abs_charge: int = 1,
     min_coverage: float = 0.9,
+    *,
+    min_charge: int | None = None,
+    max_charge: int | None = None,
 ) -> tuple[list[dict], list[str], float]:
     """Select the states to dock.
 
-    * The dominant state is always kept (flagged if over the charge cap).
-    * Other states need |charge| <= max_abs_charge and population >= min_pop.
+    * The dominant state is always kept (flagged if outside the charge window).
+    * Other states need min_charge <= charge <= max_charge and population >= min_pop;
+      the window defaults to -max_abs_charge..+max_abs_charge.
     * Selection stops at max_states or once cum_pop of the raw ensemble is covered.
 
     Returns:
         tuple[list[dict], list[str], float]: kept states (sorted by population, with
         pop_raw and pop_renorm), flags, and the population coverage of the kept states.
     """
+    lo = -max_abs_charge if min_charge is None else min_charge
+    hi = max_abs_charge if max_charge is None else max_charge
+    if lo > hi:
+        raise ValueError(f"min_charge ({lo}) > max_charge ({hi})")
     pops, grel = populations(states, pH, T)
     ranked = sorted(zip(states, pops, grel), key=lambda x: -x[1])
     kept, cum, flags = [], 0.0, []
     for rank, (s, p, g) in enumerate(ranked):
         if rank == 0:
-            if abs(s.charge) > max_abs_charge:
+            if not lo <= s.charge <= hi:
                 flags.append("dominant_state_overcharged")
         else:
             if len(kept) >= max_states or cum >= cum_pop:
                 break
-            if abs(s.charge) > max_abs_charge or p < min_pop:
+            if not lo <= s.charge <= hi or p < min_pop:
                 continue
         kept.append(dict(smiles=s.smiles, charge=s.charge, n_h=s.n_h, pop_raw=p, dg_rel=g))
         cum += p
@@ -443,11 +456,15 @@ def prepare_states(
     max_abs_charge: int = 1,
     min_coverage: float = 0.9,
     batch_size: int = 64,
+    *,
+    min_charge: int | None = None,
+    max_charge: int | None = None,
 ) -> tuple[list[dict], list[tuple[str, str, str]]]:
     """Stages 1-4 for (name, SMILES) records.
 
     Runs in the calling process (a GPU model must not be forked); the backend is
-    called once per `batch_size` molecules.
+    called once per `batch_size` molecules. `min_charge`/`max_charge` set an
+    asymmetric charge window (see `select_states`).
 
     Returns:
         tuple[list[dict], list[tuple[str, str, str]]]: state rows and (name, SMILES, reason)
@@ -467,8 +484,9 @@ def prepare_states(
                 failed.append((name, smi, "no_microstates"))
                 continue
             kept, flags, cov = select_states(
-                states, pH, T, min_pop, cum_pop, max_states, max_abs_charge, min_coverage
-            )
+                states, pH, T, min_pop, cum_pop, max_states, max_abs_charge, min_coverage,
+                min_charge=min_charge, max_charge=max_charge,
+            )  # fmt: skip
             for j, k in enumerate(kept):
                 k.update(id=name, input_smiles=smi, state=j, coverage=cov, flags=";".join(flags))
                 rows.append(k)

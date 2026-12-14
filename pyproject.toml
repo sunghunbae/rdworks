@@ -52,6 +52,10 @@ unipka = [
     "unipkainfer>=0.3.1",
 ]
 
+# Command line: `rdworks microstates input.smi` (needs the `unipka` extra for the model)
+[project.scripts]
+rdworks = "rdworks.unipka.cli:main"
+
 [project.urls]
 Homepage        = "https://github.com/sunghunbae/rdworks"
 Repository      = "https://github.com/sunghunbae/rdworks.git"
@@ -124,7 +128,7 @@ uma = { features = ["uma", "test"], solve-group = "uma" }
 unipka = { features = ["unipka", "test"], solve-group = "unipka" }
 # every optional calculator in one environment; its platforms are the intersection of the
 # features' platforms (linux-64, osx-arm64), and it inherits uma's numpy < 2.5 and macOS 14
-all = { features = ["openff", "aimnet2", "uma", "unipka", "test"], solve-group = "all" }
+all = { features = ["openff", "aimnet2", "uma", "unipka", "all", "test"], solve-group = "all" }
 
 # The `dev` feature is generated from [dependency-groups].dev (installed from PyPI)
 [tool.pixi.tasks]
@@ -177,6 +181,17 @@ macos = "14.0"
 # numpy 1.x, which conflicts with rdworks' numpy >= 2.3.5
 [tool.pixi.feature.unipka]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64", "win-64"]
+
+# unipkainfer 0.3.1 requires pandas < 3; keep the conda-forge pandas below that
+[tool.pixi.feature.unipka.dependencies]
+pandas = ">=2.3.3,<3"
+
+# In `all`, openff-nagl brings the conda-forge pytorch, which pixi then pins for the PyPI
+# packages; fairchem-core (uma) needs torch 2.13 and setuptools < 81, so pin the conda
+# packages to those here only
+[tool.pixi.feature.all.dependencies]
+pytorch = "2.13.*"
+setuptools = "<81"
 
 [tool.pixi.feature.test.dependencies]
 pytest = "*"

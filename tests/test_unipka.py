@@ -118,7 +118,9 @@ def test_unipka_backend_batches_and_filters():
     assert out[0][0].smiles == "C1CNCCN1" and out[0][0].dg0 == 0.0
     assert not any("[N-]" in s for s in pip)  # aliphatic amide anions dropped
     assert "C1C[NH2+]CC[NH2+]1" in pip
-    assert "CC([O-])=[OH+]" not in {m.smiles for m in out[1]}
+    acetic = {m.smiles for m in out[1]}
+    assert not any("[OH+]" in s or "[OH2+]" in s for s in acetic)  # O-protonated cations
+    assert {"CC(=O)O", "CC(=O)[O-]"} <= acetic
     keep_all = _FakeUniPka(drop_unreasonable=False).microstates(mols[0])
     assert any("[N-]" in m.smiles for m in keep_all)
 
@@ -194,3 +196,121 @@ def test_unipka_model_piperazine(unipka_backend):
     assert {s.charge for s in states} == {0, 1, 2}
     pkas = _half_charge_pkas(states)
     assert pkas == pytest.approx([5.35, 9.73], abs=0.6)
+
+
+# ---------------------------------------------------------------- rdworks CLI
+from rdworks.unipka import cli  # noqa: E402
+
+
+def test_select_states_asymmetric_charge_window():
+    ln = P._ln10kt(298.15)
+    states = [  # acid pKa 4, base pKa 9: anion and zwitterion-like states at pH 7.4
+        P.Microstate("NCC(=O)O", 0, 0.0),
+        P.Microstate("NCC(=O)[O-]", -1, ln * 4.0),
+        P.Microstate("[NH3+]CC(=O)O", 1, -ln * 9.0),
+        P.Microstate("[NH3+]CC(=O)[O-]", 0, ln * 4.0 - ln * 9.0),
+    ]
+    kept, flags, _ = P.select_states(states, 7.4, min_pop=0.0, cum_pop=1.0,
+                                     min_charge=0, max_charge=1)  # fmt: skip
+    assert all(0 <= k["charge"] <= 1 for k in kept[1:]) and flags == []
+    assert -1 not in {k["charge"] for k in kept}
+    with pytest.raises(ValueError):
+        P.select_states(states, 7.4, min_charge=1, max_charge=0)
+
+
+def test_cli_parser_defaults():
+    a = cli.build_parser().parse_args(["microstates", "mols.smi"])
+    assert (a.max_states, a.min_pop, a.pH, a.max_charge, a.min_charge) == (4, 0.3, 7.4, 1, -1)
+    assert a.func is cli.microstates
+
+
+@pytest.mark.parametrize("bad", [["--min-pop", "1.5"], ["--max-states", "0"]])
+def test_cli_rejects_bad_options(bad, capsys):
+    with pytest.raises(SystemExit) as exc:
+        cli.build_parser().parse_args(["microstates", "mols.smi", *bad])
+    assert exc.value.code == 2
+
+
+@pytest.fixture
+def mock_cli_backend(monkeypatch):
+    calls = {}
+
+    def fake_get_backend(name, **kw):
+        calls.update(name=name, **kw)
+        return P.MockBackend()
+
+    monkeypatch.setattr(P, "get_backend", fake_get_backend)
+    return calls
+
+
+def _read_tsv(text):
+    return list(csv.DictReader(text.splitlines(), delimiter="\t"))
+
+
+def test_cli_microstates_mock(tmp_path, capsys, mock_cli_backend):
+    smi = tmp_path / "mols.smi"
+    smi.write_text("CC(=O)O acetic\nC1CNCCN1 piperazine\nC1CC broken\n")
+    assert cli.main(["microstates", str(smi)]) == 0
+    rows = _read_tsv(capsys.readouterr().out)
+    assert list(rows[0]) == cli.OUTPUT_COLUMNS
+    by_id = {}
+    for r in rows:
+        by_id.setdefault(r["id"], []).append(r)
+    assert set(by_id) == {"acetic", "piperazine"}
+    assert [r["smiles"] for r in by_id["acetic"]] == ["CC(=O)[O-]"]
+    for r in rows:
+        assert -1 <= int(r["charge"]) <= 1 or "dominant_state_overcharged" in r["flags"]
+        assert r["state"] == "0" or float(r["population"]) >= 0.3
+    # enumeration always covers at least -2..+2; the window only filters the selection
+    assert mock_cli_backend["name"] == "unipka"
+    assert (mock_cli_backend["min_formal_charge"], mock_cli_backend["max_formal_charge"]) == (-2, 2)
+
+
+def test_cli_microstates_options_and_output_file(tmp_path, mock_cli_backend):
+    smi = tmp_path / "mols.smi"
+    smi.write_text("NCCCC(=O)O gaba\n")
+    out = tmp_path / "out.csv"
+    args = ["microstates", str(smi), "--pH", "2.0", "--min-pop", "0.01", "--max-states", "2",
+            "--min-charge", "0", "--max-charge", "3", "-o", str(out)]  # fmt: skip
+    assert cli.main(args) == 0
+    rows = list(csv.DictReader(open(out)))  # .csv -> comma-separated
+    assert 1 <= len(rows) <= 2 and rows[0]["charge"] == "1"  # cation dominates at pH 2
+    assert all(0 <= int(r["charge"]) <= 3 for r in rows)
+    assert mock_cli_backend["max_formal_charge"] == 3
+
+
+def test_cli_microstates_errors(tmp_path, mock_cli_backend):
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["microstates", str(tmp_path / "missing.smi")])
+    assert exc.value.code == 2
+    smi = tmp_path / "mols.smi"
+    smi.write_text("CCO\n")
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["microstates", str(smi), "--min-charge", "1", "--max-charge", "0"])
+    assert exc.value.code == 2
+    smi.write_text("C1CC broken\n")
+    assert cli.main(["microstates", str(smi)]) == 1  # nothing could be processed
+
+
+def test_console_script_is_declared():
+    import tomllib
+
+    pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    scripts = tomllib.loads(pyproject.read_text())["project"]["scripts"]
+    assert scripts["rdworks"] == "rdworks.unipka.cli:main"
+
+
+def test_cli_microstates_unipka_model(tmp_path, capsys):
+    model_dir = _model_dir()
+    smi = tmp_path / "mols.smi"
+    smi.write_text("CC(=O)O acetic\nC1CNCCN1 piperazine\n")
+    common = ["microstates", str(smi), "--model-dir", str(model_dir), "--device", "cpu"]
+    assert cli.main(common) == 0
+    top = {r["id"]: r for r in _read_tsv(capsys.readouterr().out) if r["state"] == "0"}
+    assert top["acetic"]["smiles"] == "CC(=O)[O-]"
+    assert top["piperazine"]["smiles"] == "C1C[NH2+]CCN1"
+    # pH 3 is ~1.6 units below the acetic acid pKa: ~98% neutral, no O-protonated states
+    assert cli.main([*common, "--pH", "3", "--min-pop", "0.001", "--max-charge", "2"]) == 0
+    acetic = [r for r in _read_tsv(capsys.readouterr().out) if r["id"] == "acetic"]
+    assert acetic[0]["smiles"] == "CC(=O)O" and float(acetic[0]["population"]) > 0.95
+    assert not any("[OH" in r["smiles"] for r in acetic)

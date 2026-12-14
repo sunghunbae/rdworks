@@ -301,8 +301,22 @@ rows, failed = prepare_states([("piperazine", "C1CNCCN1")], backend, pH=7.4)
 write_conformers(rows, "protomers_confs.sdf", n_confs=20)
 ```
 
-From the command line, it writes `<prefix>_states.csv`, `<prefix>_failed.csv`, and
-`<prefix>_confs.sdf`:
+The `rdworks` command reports the most likely microstate(s) of each SMILES in a .smi file
+('SMILES [name]' per line) as a tab-separated table (stdout, or `-o out.tsv`/`out.csv`):
+
+```sh
+$ rdworks microstates mols.smi                  # pH 7.4, up to 4 states, population >= 0.3, charge -1..+1
+$ rdworks microstates mols.smi --pH 3 --max-states 2 --min-pop 0.1 --min-charge 0 --max-charge 2
+$ rdworks microstates --help
+```
+
+The most populated state is always reported (flagged `dominant_state_overcharged` if its
+charge is outside the window, `low_coverage` if the reported states cover less than 90% of
+the population). Microstates are enumerated over at least net charges -2..+2, so the
+populations account for states outside the charge window.
+
+The full pipeline, with 3D conformers, writes `<prefix>_states.csv`, `<prefix>_failed.csv`,
+and `<prefix>_confs.sdf`:
 
 ```sh
 $ python -m rdworks.unipka.proton -i mols.smi -o out --pH 7.4

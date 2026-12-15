@@ -6,6 +6,11 @@ For each molecule the report has
   target pH) with its 2D drawing, SMILES, and net charge; a table of the
   populations at pH 1.2, 6.5, and 7.4; and the population of each microstate
   vs pH, one color per microstate;
+* ionizable sites: the atoms whose formal charge differs between microstates,
+  drawn on a reference microstate; the charge of each site vs pH, a table of the
+  site charges at the same pH values, and the site pKa values (where a site
+  charge crosses a half-integer). Symmetry-equivalent atoms (e.g. the two
+  carboxylate oxygens, the two piperazine nitrogens) form one site;
 * macrostate: the average net charge vs pH and the population of each net
   charge (the macrostates) at the same pH values.
 
@@ -17,6 +22,7 @@ installed with rdworks' `ase` dependency.
 from __future__ import annotations
 
 import io
+import math
 import textwrap
 from collections.abc import Sequence
 from pathlib import Path
@@ -63,6 +69,111 @@ def macrostate_populations(
     for p, s in zip(populations(states, pH, T)[0], states):
         out[s.charge] = out.get(s.charge, 0.0) + p
     return dict(sorted(out.items()))
+
+
+def _skeleton(mol: Chem.Mol) -> Chem.Mol:
+    """Heavy-atom graph without bond orders, aromaticity, charges, or hydrogens.
+
+    Protonation states and tautomers of one molecule have the same skeleton, which
+    maps their atoms onto each other.
+    """
+    skel = Chem.RWMol(Chem.RemoveHs(mol, sanitize=False))
+    for bond in skel.GetBonds():
+        bond.SetBondType(Chem.BondType.SINGLE)
+        bond.SetIsAromatic(False)
+    for atom in skel.GetAtoms():
+        atom.SetIsAromatic(False)
+        atom.SetFormalCharge(0)
+        atom.SetNumExplicitHs(0)
+        atom.SetNoImplicit(True)
+        atom.SetChiralTag(Chem.ChiralType.CHI_UNSPECIFIED)
+    skel.UpdatePropertyCache(strict=False)
+    return skel.GetMol()
+
+
+def ionizable_sites(
+    states: Sequence[Microstate], reference: int = 0
+) -> tuple[list[tuple[int, ...]], list[list[int] | None]]:
+    """Ionizable sites and their formal charge in each microstate.
+
+    Atoms of every state are mapped onto `states[reference]` through the heavy-atom
+    skeleton; symmetry-equivalent atoms of the skeleton form one site, whose charge is
+    the sum of their formal charges (so the choice among equivalent atom mappings does
+    not matter). A site is ionizable if its charge differs between the states.
+
+    Args:
+        states (Sequence[Microstate]): microstates of one molecule.
+        reference (int): index of the state whose atom indices label the sites.
+
+    Returns:
+        tuple: the sites (tuples of atom indices in the reference state, by first atom)
+        and, per state, the charge of each site (None if the state could not be mapped).
+    """
+    ref = Chem.MolFromSmiles(states[reference].smiles)
+    if ref is None:
+        return [], [None] * len(states)
+    ref_skel = _skeleton(ref)
+    n = ref_skel.GetNumAtoms()
+    ranks = list(Chem.CanonicalRankAtoms(ref_skel, breakTies=False))
+    classes: dict[int, list[int]] = {}
+    for i, r in enumerate(ranks):
+        classes.setdefault(r, []).append(i)
+    groups = sorted(tuple(g) for g in classes.values())
+
+    per_state: list[list[int] | None] = []
+    for s in states:
+        mol = Chem.MolFromSmiles(s.smiles)
+        mol = Chem.RemoveHs(mol) if mol is not None else None
+        if mol is None or mol.GetNumAtoms() != n:
+            per_state.append(None)
+            continue
+        match = _skeleton(mol).GetSubstructMatch(ref_skel)
+        if len(match) != n:
+            per_state.append(None)
+            continue
+        q = [mol.GetAtomWithIdx(match[i]).GetFormalCharge() for i in range(n)]
+        per_state.append([sum(q[i] for i in g) for g in groups])
+
+    mapped = [c for c in per_state if c is not None]
+    keep = [k for k in range(len(groups)) if len({c[k] for c in mapped}) > 1]
+    sites = [groups[k] for k in keep]
+    return sites, [None if c is None else [c[k] for k in keep] for c in per_state]
+
+
+def site_charge_curves(
+    states: Sequence[Microstate],
+    site_charges: Sequence[Sequence[int] | None],
+    pH_values: Sequence[float],
+    T: float = 298.15,
+) -> list[list[float]]:
+    """Population-weighted charge of each site (columns) at each pH (rows).
+
+    States that could not be mapped (None) are left out and the remaining
+    populations renormalized.
+    """
+    idx = [i for i, c in enumerate(site_charges) if c is not None]
+    if not idx:
+        return [[] for _ in pH_values]
+    sub = [states[i] for i in idx]
+    n_sites = len(site_charges[idx[0]])
+    out = []
+    for pops in population_curves(sub, pH_values, T):
+        out.append([sum(p * site_charges[i][k] for p, i in zip(pops, idx))
+                    for k in range(n_sites)])  # fmt: skip
+    return out
+
+
+def half_crossings(pH_values: Sequence[float], curve: Sequence[float]) -> list[float]:
+    """pH values where a charge curve crosses a half-integer (the site pKa values)."""
+    out = []
+    for (x0, y0), (x1, y1) in zip(zip(pH_values, curve), zip(pH_values[1:], curve[1:])):
+        lo, hi = sorted((y0, y1))
+        h = math.floor(lo - 0.5) + 0.5
+        while h <= hi:
+            if lo < h < hi or (h == y1 and y0 != y1):
+                out.append(x0 + (h - y0) * (x1 - x0) / (y1 - y0))
+            h += 1.0
+    return sorted(out)
 
 
 def _colors(n: int) -> list:
@@ -171,6 +282,90 @@ def _population_page(pdf, name, input_smiles, states, labels, colors, report_pH,
     plt.close(fig)
 
 
+def _site_drawing(mol: Chem.Mol, sites, colors, size=(520, 380)):
+    import matplotlib.image as mpimg
+
+    mol = Chem.Mol(mol)
+    atoms, atom_colors = [], {}
+    for k, site in enumerate(sites):
+        for i in site:
+            mol.GetAtomWithIdx(i).SetProp("atomNote", f"S{k + 1}")
+            atoms.append(i)
+            atom_colors[i] = tuple(float(c) for c in colors[k][:3])
+    d = rdMolDraw2D.MolDraw2DCairo(*size)
+    d.drawOptions().annotationFontScale = 0.8
+    rdMolDraw2D.PrepareAndDrawMolecule(d, mol, highlightAtoms=atoms,
+                                       highlightAtomColors=atom_colors)  # fmt: skip
+    d.FinishDrawing()
+    return mpimg.imread(io.BytesIO(d.GetDrawingText()), format="png")
+
+
+def _site_label(mol: Chem.Mol, site) -> str:
+    return ", ".join(f"{mol.GetAtomWithIdx(i).GetSymbol()}{i + 1}" for i in site)
+
+
+def _sites_page(pdf, name, input_smiles, states, report_pH, grid, T) -> bool:
+    """Ionizable-site page; False (no page) if no site changes charge."""
+    import matplotlib.pyplot as plt
+
+    # reference: the most populated state with the smallest |charge| (states are ordered)
+    reference = min(range(len(states)), key=lambda i: abs(states[i].charge))
+    sites, site_q = ionizable_sites(states, reference)
+    if not sites:
+        return False
+    ref = Chem.MolFromSmiles(states[reference].smiles)
+    colors = _colors(len(sites))
+    labels = [f"S{k + 1}" for k in range(len(sites))]
+
+    fig = plt.figure(figsize=_A4)
+    _header(fig, name, input_smiles, "ionizable sites")
+    ax = fig.add_axes((0.05, 0.70, 0.40, 0.23))
+    ax.imshow(_site_drawing(ref, sites, colors))
+    ax.axis("off")
+    fig.text(0.25, 0.695, f"atoms numbered on M{reference + 1}", fontsize=7, ha="center",
+             va="top", color="0.4")  # fmt: skip
+
+    pax = fig.add_axes((0.55, 0.72, 0.40, 0.20))
+    curves = site_charge_curves(states, site_q, grid, T)
+    for k, label in enumerate(labels):
+        pax.plot(grid, [c[k] for c in curves], color=colors[k], lw=1.5, label=label)
+    for pH in report_pH:
+        pax.axvline(pH, color="0.6", lw=0.8, ls="--")
+    pax.axhline(0.0, color="0.8", lw=0.8)
+    pax.set_xlim(grid[0], grid[-1])
+    pax.set_xlabel("pH")
+    pax.set_ylabel("site charge")
+    pax.legend(loc="best", fontsize=7, frameon=False)
+
+    at_pH = site_charge_curves(states, site_q, report_pH, T)
+    cells = []
+    for k, (label, site) in enumerate(zip(labels, sites)):
+        pkas = half_crossings(grid, [c[k] for c in curves])
+        cells.append([label, _site_label(ref, site),
+                      *(f"{at_pH[j][k]:+.3f}" for j in range(len(report_pH))),
+                      ", ".join(f"{x:.2f}" for x in pkas) or "-"])  # fmt: skip
+    tax = fig.add_axes((0.05, 0.10, 0.90, 0.52))
+    tax.axis("off")
+    cols = ["site", "atoms", *(f"pH {pH:g}" for pH in report_pH), "pKa"]
+    table = tax.table(cellText=cells, colLabels=cols, loc="upper center", cellLoc="center")
+    table.auto_set_font_size(False)
+    table.set_fontsize(8 if len(cells) <= 20 else 6)
+    table.scale(1.0, 1.2)
+    for k in range(len(cells)):
+        table[k + 1, 0].get_text().set_color(colors[k])
+        table[k + 1, 0].get_text().set_weight("bold")
+    n_unmapped = sum(c is None for c in site_q)
+    foot = ("site charge: sum of the formal charges of the site atoms (symmetry-equivalent "
+            "atoms form one site), population-weighted over the microstates; pKa: pH where "
+            "the site charge crosses a half-integer")  # fmt: skip
+    if n_unmapped:
+        foot += f"; {n_unmapped} microstate(s) could not be mapped and are left out"
+    fig.text(0.05, 0.03, "\n".join(textwrap.wrap(foot, 150)), fontsize=6, color="0.4")
+    pdf.savefig(fig)
+    plt.close(fig)
+    return True
+
+
 def _macrostate_page(pdf, name, input_smiles, states, report_pH, grid, T) -> None:
     import matplotlib.pyplot as plt
 
@@ -242,6 +437,7 @@ def write_report(
             _microstate_pages(pdf, name, input_smiles, ordered, labels, colors)
             _population_page(pdf, name, input_smiles, ordered, labels, colors,
                              report_pH, grid, T, note)  # fmt: skip
+            _sites_page(pdf, name, input_smiles, ordered, report_pH, grid, T)
             _macrostate_page(pdf, name, input_smiles, ordered, report_pH, grid, T)
         n_pages = pdf.get_pagecount()
     return n_pages

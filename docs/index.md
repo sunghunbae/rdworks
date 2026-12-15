@@ -450,8 +450,11 @@ populations account for states outside the charge window.
 
 The full pipeline, with 3D conformers, writes `<prefix>_states.csv`, `<prefix>_failed.csv`,
 and `<prefix>_confs.sdf`; `--report out.pdf` adds a PDF report with, per molecule, every
-microstate (2D drawing, SMILES, populations at pH 1.2, 6.5, and 7.4, population vs pH) and
-the macrostate (average charge vs pH, population of each net charge):
+microstate (2D drawing, SMILES, populations at pH 1.2, 6.5, and 7.4, population vs pH), the
+ionizable atom sites (charge of each site vs pH, site charges at pH 1.2, 6.5, and 7.4, and
+the site pKa values where a site charge crosses a half-integer; symmetry-equivalent atoms
+such as the two carboxylate oxygens form one site), and the macrostate (average charge vs
+pH, population of each net charge):
 
 ```sh
 $ python -m rdworks.proton -i mols.smi -o out --pH 7.4                   # pKasso

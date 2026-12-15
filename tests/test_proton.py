@@ -268,8 +268,37 @@ def test_write_report_pages(tmp_path):
     ensembles = [(n, s, mock.microstates(Chem.MolFromSmiles(s)))
                  for n, s in [("acetic", "CC(=O)O"), ("piperazine", "C1CNCCN1")]]  # fmt: skip
     ensembles.append(("empty", "C", []))  # molecules without states are skipped
-    # 3 pages (microstates, populations, macrostate) per molecule
-    assert report.write_report(ensembles, tmp_path / "r.pdf") == 6
+    # 4 pages (microstates, populations, ionizable sites, macrostate) per molecule
+    assert report.write_report(ensembles, tmp_path / "r.pdf") == 8
+
+
+def test_report_ionizable_sites():
+    from rdworks.proton import report
+
+    mock = P.MockBackend()
+    grid = report.ph_grid(step=0.01)
+
+    def site_pkas(smiles):
+        states = mock.microstates(Chem.MolFromSmiles(smiles))
+        sites, q = report.ionizable_sites(states)
+        assert all(c is not None for c in q)
+        curves = report.site_charge_curves(states, q, grid)
+        ref = Chem.MolFromSmiles(states[0].smiles)
+        return {report._site_label(ref, s): report.half_crossings(grid, [c[k] for c in curves])
+                for k, s in enumerate(sites)}  # fmt: skip
+
+    # the two carboxylate oxygens are one site, titrating at the mock acid pKa
+    (acid,) = site_pkas("CC(=O)O").items()
+    assert acid[0].count("O") == 2 and acid[1] == pytest.approx([P.MockBackend.PKA_ACID], abs=0.01)
+    # GABA: one amine and one carboxylate site; their charges sum to the net charge
+    gaba = site_pkas("NCCCC(=O)O")
+    assert sorted(k[0] for k in gaba) == ["N", "O"] and all(len(v) == 1 for v in gaba.values())
+    states = mock.microstates(Chem.MolFromSmiles("NCCCC(=O)O"))
+    _, q = report.ionizable_sites(states)
+    assert all(sum(c) == s.charge for c, s in zip(q, states))
+    # a single neutral state has no ionizable site
+    assert report.ionizable_sites(mock.microstates(Chem.MolFromSmiles("CCO")))[0] == []
+    assert report.half_crossings([0.0, 1.0, 2.0], [1.0, 0.0, -1.0]) == [0.5, 1.5]
 
 
 def test_prepare_states_collects_ensembles():

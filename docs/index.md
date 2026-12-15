@@ -29,7 +29,9 @@ or any ASE calculator.
 
 `pip install rdworks` installs only the core dependencies (about 400 MB). The extra
 calculators are optional dependency groups ("extras") that are installed only when named in
-brackets:
+brackets. The extras are new since the last PyPI release (0.74.1), which does not define
+them: until the next release, install the extras from the source repository (pip only warns
+`rdworks 0.74.1 does not provide the extra` and installs the core package):
 
 | Extra | Enables | Installs |
 | --- | --- | --- |
@@ -40,24 +42,27 @@ brackets:
 | `pkasso` | pKasso with MolGpKa for protomer ensembles (`rdworks.proton`, backend `'pkasso'`); MIT-licensed code and weights | `pkasso` (PyTorch, PyTorch Geometric) |
 
 ```sh
-# one extra, several extras, or all of them
-$ pip install "rdworks[openff]"
-$ pip install "rdworks[openff,aimnet2]"
-$ pip install "rdworks[openff,aimnet2,uma,unipka]"
+# one extra, several extras, or all five, from the source repository
+$ pip install "rdworks[pkasso] @ git+https://github.com/sunghunbae/rdworks.git"
+$ pip install "rdworks[openff,aimnet2] @ git+https://github.com/sunghunbae/rdworks.git"
+$ pip install "rdworks[openff,aimnet2,uma,pkasso,unipka] @ git+https://github.com/sunghunbae/rdworks.git"
 
-# extras from the source repository
-$ pip install "rdworks[uma] @ git+https://github.com/sunghunbae/rdworks.git"
+# from PyPI, once a release with the extras is published
+$ pip install "rdworks[openff,aimnet2,uma,pkasso,unipka]"
 
 # uv
-$ uv add "rdworks[openff,aimnet2]"
+$ uv add "rdworks[pkasso] @ git+https://github.com/sunghunbae/rdworks.git"
 
 # add an extra later to an existing installation
-$ pip install "rdworks[aimnet2]"
+$ pip install "rdworks[aimnet2] @ git+https://github.com/sunghunbae/rdworks.git"
 ```
 
 Each extra pulls in PyTorch, about 4 GB with the default CUDA build on Linux (see
 [CPU or GPU build of PyTorch](#cpu-or-gpu-build-of-pytorch)). Without an extra, rdworks still
-imports and runs; asking for one of its calculators raises an `ImportError`.
+imports and runs; asking for one of its calculators raises an `ImportError`. The `rdworks`
+command (`rdworks microstates`) and `python -m rdworks.proton` need the `pkasso` extra for
+their default pKa model (or `unipka` with `--backend unipka`); the PDF report of
+`python -m rdworks.proton --report` needs no extra (matplotlib comes with `ase`).
 
 Some calculators need more than a Python package:
 
@@ -115,8 +120,9 @@ $ pixi add openmm openff-toolkit openff-interchange openff-forcefields \
 # xTB executable (conda-forge)
 $ pixi add xtb
 
-# AIMNet2, UMA, pKasso, Uni-pKa: PyPI-only extras
-$ pixi add --pypi "rdworks[aimnet2,uma,pkasso,unipka]"
+# AIMNet2, UMA, pKasso, Uni-pKa: PyPI-only extras (from the source repository until a
+# PyPI release defines the extras)
+$ pixi add --pypi "rdworks[aimnet2,uma,pkasso,unipka] @ git+https://github.com/sunghunbae/rdworks.git"
 $ pixi run rdworks microstates mols.smi   # the CLI needs the pkasso extra (default model)
 ```
 
@@ -145,7 +151,7 @@ PyTorch with pixi:
   conda `pytorch` for the PyPI extras too. Choose the build with `pixi add pytorch-cpu` or
   `pixi add pytorch-gpu` (declare CUDA with `[system-requirements] cuda = "12"`), and pin
   `pytorch = "2.13.*"` when you also use the `uma` extra (`fairchem-core` needs torch 2.13,
-  numpy < 2.5, and setuptools < 81), as the repository's `all` environment does.
+  numpy < 2.5, and setuptools < 81), as the repository's `all` (and `default`) environment does.
 
 Notes:
 
@@ -155,7 +161,8 @@ Notes:
   table in [Development with pixi](#development-with-pixi).
 * To work on rdworks itself, use the workspace defined in the repository
   ([Development with pixi](#development-with-pixi)) instead of adding rdworks to your own
-  project.
+  project. There, `pixi install` and `pixi shell` use the `default` environment, which is
+  the same as `all` (every optional calculator; Linux x86-64 and macOS 14+ on Apple silicon).
 
 ### Optional calculators
 
@@ -282,11 +289,14 @@ The torsion fragment tests in `tests/test_torsion.py` run either way: without `x
 
 `pyproject.toml` also defines a [pixi](https://pixi.sh) workspace (conda-forge) with one
 environment per extra and an `all` environment with every extra; the `openff` and `all`
-environments also bring the conda-only GAFF dependencies (`openmmforcefields`, `ambertools`):
+environments also bring the conda-only GAFF dependencies (`openmmforcefields`, `ambertools`).
+The `default` environment (`pixi install`, `pixi shell`, `pixi run` without `-e`) is the
+same as `all`; use `-e test` or `-e dev` for the core package only:
 
 ```sh
 $ git clone https://github.com/sunghunbae/rdworks.git && cd rdworks
-$ pixi install                     # default environment
+$ pixi install                     # default environment (= all)
+$ pixi shell                       # activate it (every optional calculator)
 $ pixi shell -e dev                # activate the dev environment (pytest, ruff, black, mkdocs, ...)
 $ pixi run -e test test            # run the test suite (core)
 $ pixi run -e test lint-imports    # check the import layering contract
@@ -308,7 +318,7 @@ In these environments rdworks is the conda package built from the checkout
 `pyproject.toml`. The `aimnet2`, `uma`, `pkasso`, `unipka`, and `dev` features are generated from the
 matching `[project.optional-dependencies]` and `[dependency-groups]` and installed from PyPI.
 
-The `default`, `dev`, and `test` environments are locked for Linux (x86-64, aarch64), macOS
+The `dev` and `test` environments are locked for Linux (x86-64, aarch64), macOS
 (Intel, Apple silicon), and Windows. The optional-calculator environments are limited by the
 platforms their dependencies are built for:
 
@@ -320,6 +330,7 @@ platforms their dependencies are built for:
 | `pkasso` | Linux x86-64 and aarch64, macOS on Apple silicon, Windows | same as `unipka`; Python is kept below 3.14 and rdkit at >= 2026.03.2 for `pkasso` |
 | `unipka` | Linux x86-64 and aarch64, macOS on Apple silicon, Windows | the last Intel-macOS PyTorch (2.2.2) is built for numpy 1.x |
 | `all` | Linux x86-64, macOS 14+ on Apple silicon | the platforms all of the above support |
+| `default` | Linux x86-64, macOS 14+ on Apple silicon | same as `all` |
 
 ## Usage
 
@@ -434,11 +445,14 @@ with Uni-pKa, microstates are enumerated over at least net charges -2..+2. Eithe
 populations account for states outside the charge window.
 
 The full pipeline, with 3D conformers, writes `<prefix>_states.csv`, `<prefix>_failed.csv`,
-and `<prefix>_confs.sdf`:
+and `<prefix>_confs.sdf`; `--report out.pdf` adds a PDF report with, per molecule, every
+microstate (2D drawing, SMILES, populations at pH 1.2, 6.5, and 7.4, population vs pH) and
+the macrostate (average charge vs pH, population of each net charge):
 
 ```sh
 $ python -m rdworks.proton -i mols.smi -o out --pH 7.4                   # pKasso
 $ python -m rdworks.proton -i mols.smi -o out --pH 7.4 --backend unipka  # Uni-pKa
+$ python -m rdworks.proton -i mols.smi -o out --report out.pdf           # + PDF report
 ```
 
 ### Generate Conformer

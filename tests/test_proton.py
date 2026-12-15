@@ -204,6 +204,54 @@ def test_cli_end_to_end_mock(tmp_path):
     assert {m.GetProp("parent_id") for m in sdf} == {"acetic", "piperazine"}
 
 
+# ---------------------------------------------------------------- PDF report
+def test_report_curves_and_macrostates():
+    from rdworks.proton import report
+
+    acetic = P.MockBackend().microstates(Chem.MolFromSmiles("CC(=O)O"))
+    grid = report.ph_grid()
+    assert grid[0] == 0.0 and grid[-1] == 14.0 and len(grid) == 281
+    for pops in report.population_curves(acetic, grid):
+        assert math.isclose(sum(pops), 1.0)
+    # mock carboxylic acid pKa 4.5: average charge -0.5 at pH 4.5
+    (q,) = report.average_charge(acetic, [P.MockBackend.PKA_ACID])
+    assert math.isclose(q, -0.5, abs_tol=1e-6)
+    macro = report.macrostate_populations(acetic, 6.5)
+    assert list(macro) == [-1, 0] and math.isclose(macro[-1], 1 / (1 + 10**-2.0))
+    img = report._drawing("CC(=O)[O-]")
+    assert img is not None and img.ndim == 3 and img[..., :3].min() < 0.5  # something drawn
+
+
+def test_report_cli_mock(tmp_path):
+    inp = tmp_path / "mols.smi"
+    inp.write_text("CC(=O)O acetic\nC1CNCCN1 piperazine\nC1CC broken\n")
+    pdf = tmp_path / "report.pdf"
+    rc = pipeline.main(["-i", str(inp), "-o", str(tmp_path / "out"), "--backend", "mock",
+                        "--no-3d", "--report", str(pdf)])  # fmt: skip
+    assert rc == 0
+    assert pdf.read_bytes().startswith(b"%PDF")
+
+
+def test_write_report_pages(tmp_path):
+    from rdworks.proton import report
+
+    mock = P.MockBackend()
+    ensembles = [(n, s, mock.microstates(Chem.MolFromSmiles(s)))
+                 for n, s in [("acetic", "CC(=O)O"), ("piperazine", "C1CNCCN1")]]  # fmt: skip
+    ensembles.append(("empty", "C", []))  # molecules without states are skipped
+    # 3 pages (microstates, populations, macrostate) per molecule
+    assert report.write_report(ensembles, tmp_path / "r.pdf") == 6
+
+
+def test_prepare_states_collects_ensembles():
+    ensembles = []
+    rows, failed = pipeline.prepare_states(
+        [("acetic", "CC(=O)O"), ("broken", "C1CC")], P.MockBackend(), ensembles=ensembles
+    )
+    assert [(n, s) for n, s, _ in ensembles] == [("acetic", "CC(=O)O")]
+    assert {st.smiles for st in ensembles[0][2]} == {"CC(=O)O", "CC(=O)[O-]"}
+
+
 # ---------------------------------------------------------------- real model
 def _model_dir():
     unipkainfer = pytest.importorskip("unipkainfer")

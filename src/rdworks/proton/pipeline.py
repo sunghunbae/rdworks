@@ -11,6 +11,7 @@ Stages:
 Usage:
     python -m rdworks.proton -i mols.smi -o out --pH 7.4                   # pKasso (MolGpKa)
     python -m rdworks.proton -i mols.smi -o out --pH 7.4 --backend unipka  # Uni-pKa
+    python -m rdworks.proton -i mols.smi -o out --report out.pdf           # + PDF report
     (mols.smi: "SMILES name" per line, or a CSV with columns smiles,id)
 """
 
@@ -161,12 +162,15 @@ def prepare_states(
     *,
     min_charge: int | None = None,
     max_charge: int | None = None,
+    ensembles: list | None = None,
 ) -> tuple[list[dict], list[tuple[str, str, str]]]:
     """Stages 1-4 for (name, SMILES) records.
 
     Runs in the calling process (a GPU model must not be forked); the backend is
     called once per `batch_size` molecules. `min_charge`/`max_charge` set an
-    asymmetric charge window (see `select_states`).
+    asymmetric charge window (see `select_states`). If `ensembles` is a list, the
+    (name, input SMILES, all microstates) of each scored molecule are appended to it
+    (e.g. for `rdworks.proton.report.write_report`).
 
     Returns:
         tuple[list[dict], list[tuple[str, str, str]]]: state rows and (name, SMILES, reason)
@@ -185,6 +189,8 @@ def prepare_states(
             if not states:
                 failed.append((name, smi, "no_microstates"))
                 continue
+            if ensembles is not None:
+                ensembles.append((name, smi, states))
             kept, flags, cov = select_states(
                 states, pH, T, min_pop, cum_pop, max_states, max_abs_charge, min_coverage,
                 min_charge=min_charge, max_charge=max_charge,
@@ -327,6 +333,10 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--max-states", type=int, default=4)
     ap.add_argument("--max-abs-charge", type=int, default=1)
     ap.add_argument("--batch-size", type=int, default=64, help="molecules per model call")
+    ap.add_argument("--report", default=None, metavar="PDF",
+                    help="also write a PDF report: every microstate (2D drawing, SMILES, "
+                         "populations at pH 1.2/6.5/7.4, population vs pH) and the "
+                         "macrostate (average charge vs pH)")  # fmt: skip
     g = ap.add_argument_group("Uni-pKa")
     g.add_argument("--model-dir", default=None, help="checkpoint cache directory")
     g.add_argument("--folds", type=int, nargs="+", default=[1], help="model folds (0-4) to average")
@@ -345,7 +355,8 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Command-line entry point; writes <prefix>_states.csv, _failed.csv, and _confs.sdf."""
+    """Command-line entry point; writes <prefix>_states.csv, _failed.csv, _confs.sdf,
+    and the --report PDF."""
     a = _parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     RDLogger.DisableLog("rdApp.*")  # application-level choice, not done on import
@@ -364,9 +375,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             max_microstates=a.max_microstates,
         )
     backend = get_backend(a.backend, **kw)
+    ensembles = [] if a.report else None
     rows, failed = prepare_states(
         read_input(a.input), backend, a.pH, a.temp, a.min_pop, a.cum_pop,
         a.max_states, a.max_abs_charge, a.min_coverage, a.batch_size,
+        ensembles=ensembles,
     )  # fmt: skip
 
     with open(f"{a.out_prefix}_states.csv", "w", newline="") as fh:
@@ -379,6 +392,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         "%d protomer states from %d molecules; %d failed",
         len(rows), len({r["id"] for r in rows}), len(failed),
     )  # fmt: skip
+
+    if a.report:
+        from rdworks.proton.report import write_report  # matplotlib only when needed
+
+        note = f"pKa model: {a.backend}; T = {a.temp:g} K"
+        if a.backend == "pkasso":
+            note += (f"; pKasso states evaluated at pH {a.pH:g}, populations at other pH "
+                     "from their free energies")  # fmt: skip
+        n_pages = write_report(ensembles, a.report, pH=a.pH, T=a.temp, note=note)
+        logger.info("%d-page report of %d molecules written to %s",
+                    n_pages, len(ensembles), a.report)  # fmt: skip
 
     if not a.no_3d:
         n = write_conformers(

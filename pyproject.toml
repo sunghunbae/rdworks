@@ -103,7 +103,7 @@ source-include = [
 
 # ---------------------------------------------------------------------------
 # pixi: workspace + conda package build (pixi-build)
-#   pixi install           -> create the default environment
+#   pixi install           -> create the default environment (= `all`, every calculator)
 #   pixi run -e test test  -> run the test suite
 #   pixi build             -> build a conda package (.conda) of rdworks
 # ---------------------------------------------------------------------------
@@ -122,7 +122,9 @@ PYTHONDONTWRITEBYTECODE = "1"
 rdworks = { path = "." }
 
 [tool.pixi.environments]
-default = { solve-group = "default" }
+# the default environment (`pixi shell`, `pixi run`, `pixi install` without -e) has the
+# same features as `all` below and is solved with it, so the two are identical
+default = { features = ["openff", "aimnet2", "uma", "unipka", "pkasso", "all", "test"], solve-group = "all" }
 dev = { features = ["dev", "test"], solve-group = "default" }
 test = { features = ["test"], solve-group = "default" }
 openff = { features = ["openff", "test"], solve-group = "openff" }

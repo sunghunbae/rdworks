@@ -1068,8 +1068,10 @@ can set <code>HF_TOKEN</code>, and other variables, per project in <code>pixi.to
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[activation.env]</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">HF_TOKEN</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;your Hugging Face token&gt;"</span><span class="w">   </span><span class="c1"># or export it in your shell instead</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># Needed when the project lives on a filesystem that rejects __pycache__ writes,</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># e.g. the Databricks /Workspace filesystem</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">PYTHONDONTWRITEBYTECODE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1"</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># e.g. the Databricks /Workspace filesystem: keep the bytecode cache in the environment.</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># (Avoid PYTHONDONTWRITEBYTECODE: PyPI wheels such as torch ship without .pyc, so every</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># start would recompile them, several seconds for the pKa models.)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">PYTHONPYCACHEPREFIX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"$CONDA_PREFIX/.pycache"</span>
 </code></pre></div>
 <p>PyTorch with pixi:</p>
 <ul>
@@ -1444,12 +1446,14 @@ into <code>rdworks.proton.model</code> (<code>Microstate</code>, <code>populatio
 <a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="n">write_conformers</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">"protomers_confs.sdf"</span><span class="p">,</span> <span class="n">n_confs</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
 </code></pre></div>
 <p>The <code>rdworks</code> command reports the most likely microstate(s) of each SMILES in a .smi file
-('SMILES [name]' per line) as a tab-separated table (stdout, or <code>-o out.tsv</code>/<code>out.csv</code>):</p>
+('SMILES [name]' per line) as a comma-separated table (stdout, or <code>-o out.csv</code>);
+<code>--report out.pdf</code> also writes the PDF report described below:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w">                  </span><span class="c1"># pKasso, pH 7.4, up to 4 states, population &gt;= 0.3, charge -1..+1</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>--pH<span class="w"> </span><span class="m">3</span><span class="w"> </span>--max-states<span class="w"> </span><span class="m">2</span><span class="w"> </span>--min-pop<span class="w"> </span><span class="m">0</span>.1<span class="w"> </span>--min-charge<span class="w"> </span><span class="m">0</span><span class="w"> </span>--max-charge<span class="w"> </span><span class="m">2</span>
 <a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>--threads<span class="w"> </span><span class="m">4</span><span class="w">      </span><span class="c1"># pKasso CPU threads (default: all cores)</span>
 <a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>--backend<span class="w"> </span>unipka<span class="w"> </span><span class="c1"># Uni-pKa (CC BY-NC weights) instead of pKasso</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>--help
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>-o<span class="w"> </span>out.csv<span class="w"> </span>--report<span class="w"> </span>out.pdf<span class="w">  </span><span class="c1"># + PDF report</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>--help
 </code></pre></div>
 <p>The most populated state is always reported (flagged <code>dominant_state_overcharged</code> if its
 charge is outside the window, <code>low_coverage</code> if the reported states cover less than 90% of

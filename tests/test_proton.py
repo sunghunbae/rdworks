@@ -232,6 +232,35 @@ def test_report_cli_mock(tmp_path):
     assert pdf.read_bytes().startswith(b"%PDF")
 
 
+def test_microstates_cli_report(tmp_path, monkeypatch, capsys):
+    from rdworks.proton import cli
+
+    monkeypatch.setattr(backends, "get_backend", lambda name, **kw: P.MockBackend())
+    inp = tmp_path / "mols.smi"
+    inp.write_text("CC(=O)O acetic\nC1CNCCN1 piperazine\n")
+    pdf = tmp_path / "ms.pdf"
+    assert cli.main(["microstates", str(inp), "--report", str(pdf)]) == 0
+    rows = _read_csv(capsys.readouterr().out)  # comma-separated on stdout
+    assert {r["id"] for r in rows} == {"acetic", "piperazine"}
+    assert pdf.read_bytes().startswith(b"%PDF")
+
+
+def test_import_rdworks_is_lazy():
+    import subprocess
+    import sys
+
+    code = ("import sys, rdworks.proton.cli; "
+            "print(sorted(m for m in ('pandas', 'scipy', 'ase', 'networkx', 'matplotlib') "
+            "if m in sys.modules))")  # fmt: skip
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "[]"
+    import rdworks
+
+    assert rdworks.Mol is __import__("rdworks.mol", fromlist=["Mol"]).Mol
+    with pytest.raises(AttributeError):
+        rdworks.NoSuchName
+
+
 def test_write_report_pages(tmp_path):
     from rdworks.proton import report
 
@@ -328,15 +357,15 @@ def mock_cli_backend(monkeypatch):
     return calls
 
 
-def _read_tsv(text):
-    return list(csv.DictReader(text.splitlines(), delimiter="\t"))
+def _read_csv(text):
+    return list(csv.DictReader(text.splitlines()))
 
 
 def test_cli_microstates_mock(tmp_path, capsys, mock_cli_backend):
     smi = tmp_path / "mols.smi"
     smi.write_text("CC(=O)O acetic\nC1CNCCN1 piperazine\nC1CC broken\n")
     assert cli.main(["microstates", str(smi)]) == 0
-    rows = _read_tsv(capsys.readouterr().out)
+    rows = _read_csv(capsys.readouterr().out)
     assert list(rows[0]) == cli.OUTPUT_COLUMNS
     by_id = {}
     for r in rows:
@@ -441,7 +470,7 @@ def test_cli_microstates_pkasso_model(tmp_path, capsys):
     smi = tmp_path / "mols.smi"
     smi.write_text("CC(=O)O acetic\nC1CNCCN1 piperazine\n")
     assert cli.main(["microstates", str(smi), "--backend", "pkasso", "--threads", "1"]) == 0
-    top = {r["id"]: r for r in _read_tsv(capsys.readouterr().out) if r["state"] == "0"}
+    top = {r["id"]: r for r in _read_csv(capsys.readouterr().out) if r["state"] == "0"}
     assert top["acetic"]["smiles"] == "CC(=O)[O-]"
     assert top["piperazine"]["smiles"] == "C1C[NH2+]CCN1"
 
@@ -452,11 +481,11 @@ def test_cli_microstates_unipka_model(tmp_path, capsys):
     smi.write_text("CC(=O)O acetic\nC1CNCCN1 piperazine\n")
     common = ["microstates", str(smi), "--model-dir", str(model_dir), "--device", "cpu"]
     assert cli.main(common) == 0
-    top = {r["id"]: r for r in _read_tsv(capsys.readouterr().out) if r["state"] == "0"}
+    top = {r["id"]: r for r in _read_csv(capsys.readouterr().out) if r["state"] == "0"}
     assert top["acetic"]["smiles"] == "CC(=O)[O-]"
     assert top["piperazine"]["smiles"] == "C1C[NH2+]CCN1"
     # pH 3 is ~1.6 units below the acetic acid pKa: ~98% neutral, no O-protonated states
     assert cli.main([*common, "--pH", "3", "--min-pop", "0.001", "--max-charge", "2"]) == 0
-    acetic = [r for r in _read_tsv(capsys.readouterr().out) if r["id"] == "acetic"]
+    acetic = [r for r in _read_csv(capsys.readouterr().out) if r["id"] == "acetic"]
     assert acetic[0]["smiles"] == "CC(=O)O" and float(acetic[0]["population"]) > 0.95
     assert not any("[OH" in r["smiles"] for r in acetic)

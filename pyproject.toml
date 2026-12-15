@@ -112,10 +112,13 @@ channels = ["conda-forge"]
 platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
 preview = ["pixi-build"]
 
-# Don't write __pycache__/*.pyc: the Databricks /Workspace filesystem rejects it
-# (OSError [Errno 95] Operation not supported). Applies to `pixi shell` and `pixi run`.
+# Keep the bytecode cache (*.pyc) inside the environment instead of __pycache__ next to
+# the sources: the Databricks /Workspace filesystem rejects __pycache__ writes (OSError
+# [Errno 95]). Don't turn the cache off (PYTHONDONTWRITEBYTECODE): the PyPI wheels (torch,
+# torch-geometric, pkasso, ...) ship without .pyc, and recompiling them on every start
+# made `rdworks microstates` take ~8 s longer to launch. Applies to `pixi shell`/`pixi run`.
 [tool.pixi.activation.env]
-PYTHONDONTWRITEBYTECODE = "1"
+PYTHONPYCACHEPREFIX = "$CONDA_PREFIX/.pycache"
 
 # Use the locally built conda package of rdworks in the pixi environments
 [tool.pixi.dependencies]

@@ -133,8 +133,10 @@ can set `HF_TOKEN`, and other variables, per project in `pixi.toml`:
 [activation.env]
 HF_TOKEN = "<your Hugging Face token>"   # or export it in your shell instead
 # Needed when the project lives on a filesystem that rejects __pycache__ writes,
-# e.g. the Databricks /Workspace filesystem
-PYTHONDONTWRITEBYTECODE = "1"
+# e.g. the Databricks /Workspace filesystem: keep the bytecode cache in the environment.
+# (Avoid PYTHONDONTWRITEBYTECODE: PyPI wheels such as torch ship without .pyc, so every
+# start would recompile them, several seconds for the pKa models.)
+PYTHONPYCACHEPREFIX = "$CONDA_PREFIX/.pycache"
 ```
 
 PyTorch with pixi:
@@ -428,13 +430,15 @@ write_conformers(rows, "protomers_confs.sdf", n_confs=20)
 ```
 
 The `rdworks` command reports the most likely microstate(s) of each SMILES in a .smi file
-('SMILES [name]' per line) as a tab-separated table (stdout, or `-o out.tsv`/`out.csv`):
+('SMILES [name]' per line) as a comma-separated table (stdout, or `-o out.csv`);
+`--report out.pdf` also writes the PDF report described below:
 
 ```sh
 $ rdworks microstates mols.smi                  # pKasso, pH 7.4, up to 4 states, population >= 0.3, charge -1..+1
 $ rdworks microstates mols.smi --pH 3 --max-states 2 --min-pop 0.1 --min-charge 0 --max-charge 2
 $ rdworks microstates mols.smi --threads 4      # pKasso CPU threads (default: all cores)
 $ rdworks microstates mols.smi --backend unipka # Uni-pKa (CC BY-NC weights) instead of pKasso
+$ rdworks microstates mols.smi -o out.csv --report out.pdf  # + PDF report
 $ rdworks microstates --help
 ```
 

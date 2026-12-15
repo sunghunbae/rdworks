@@ -4,7 +4,8 @@
 
 reads 'SMILES [name]' lines from a .smi file, enumerates protonation microstates,
 scores them with a pKa model, and writes the most likely microstate(s) at the
-target pH as a tab-separated table (stdout by default). Models (`--backend`):
+target pH as a comma-separated (CSV) table (stdout by default); `--report out.pdf` also
+writes a PDF report of all microstates and the macrostate. Models (`--backend`):
 
     pkasso  pKasso with MolGpKa (default; `pip install rdworks[pkasso]`);
             MIT-licensed code and weights.
@@ -79,7 +80,11 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--min-charge", type=int, default=-1,
                    help="minimum allowed net charge (default: -1)")
     m.add_argument("-o", "--output", default=None,
-                   help="output file, tab-separated (.csv: comma-separated); default: stdout")
+                   help="output CSV file (comma-separated); default: stdout")
+    m.add_argument("--report", default=None, metavar="PDF",
+                   help="also write a PDF report: every microstate (2D drawing, SMILES, "
+                        "populations at pH 1.2/6.5/7.4, population vs pH) and the "
+                        "macrostate (average charge vs pH)")
     m.add_argument("--backend", choices=["pkasso", "unipka"], default="pkasso",
                    help="pKa model: pkasso (pKasso with MolGpKa, MIT) or unipka "
                         "(Uni-pKa, CC BY-NC weights) (default: pkasso)")
@@ -96,8 +101,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _write_rows(rows: Sequence[dict], fh) -> None:
-    delimiter = "," if getattr(fh, "name", "").endswith(".csv") else "\t"
-    w = csv.writer(fh, delimiter=delimiter, lineterminator="\n")
+    w = csv.writer(fh, lineterminator="\n")
     w.writerow(OUTPUT_COLUMNS)
     for r in rows:
         w.writerow([
@@ -128,6 +132,7 @@ def microstates(args: argparse.Namespace) -> int:
     except ModuleNotFoundError as exc:
         parser.exit(2, f"rdworks microstates: {exc}\n")
 
+    ensembles = [] if args.report else None
     rows, failed = pipeline.prepare_states(
         pipeline.read_input(args.input),
         backend,
@@ -138,6 +143,7 @@ def microstates(args: argparse.Namespace) -> int:
         batch_size=args.batch_size,
         min_charge=args.min_charge,
         max_charge=args.max_charge,
+        ensembles=ensembles,
     )
     for name, smi, reason in failed:
         logger.warning("%s (%s) failed: %s", name, smi, reason)
@@ -147,6 +153,15 @@ def microstates(args: argparse.Namespace) -> int:
             _write_rows(rows, fh)
     else:
         _write_rows(rows, sys.stdout)
+    if args.report:
+        from rdworks.proton.report import write_report  # matplotlib only when needed
+
+        note = f"pKa model: {args.backend}; T = 298.15 K"
+        if args.backend == "pkasso":
+            note += (f"; pKasso states evaluated at pH {args.pH:g}, populations at other pH "
+                     "from their free energies")  # fmt: skip
+        n_pages = write_report(ensembles, args.report, pH=args.pH, note=note)
+        logger.info("%d-page report written to %s", n_pages, args.report)
     logger.info(
         "%d microstates for %d molecules; %d failed",
         len(rows), len({r["id"] for r in rows}), len(failed),

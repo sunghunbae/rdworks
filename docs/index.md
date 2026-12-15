@@ -72,7 +72,8 @@ Some calculators need more than a Python package:
   pip extra for it.
 * `'g-xTB'`: the g-xtb build of `xtb` (a modified xtb 6.7.1, GPL-3.0) from the
   [g-xtb releases](https://github.com/grimme-lab/g-xtb/releases), as `$GXTB_EXEC` or as `xtb` on
-  `PATH`. It also runs GFN2-xTB, so it can serve both calculators.
+  `PATH`. It also runs GFN2-xTB, so it can serve both calculators. See
+  [Installing g-xTB](#installing-g-xtb).
 * `'UMA'`: Hugging Face access to the gated UMA checkpoints (see below).
 * pKasso (the default pKa model of `rdworks.proton`): pKasso and its MolGpKa weights are
   MIT-licensed and ship with the `pkasso` package; it needs rdkit >= 2026.03.02.
@@ -207,6 +208,62 @@ Notes:
 * `torsion_drive()` runs TorsionDrive (https://doi.org/10.1063/5.0009232): constrained
   optimizations on a periodic grid with wavefront propagation. It supports every
   calculator above except `'xTB'` and `'g-xTB'`.
+
+### Installing g-xTB
+
+g-xTB is not on conda-forge or PyPI. It runs with the `xtb` program built by the g-xtb
+project (a modified xtb 6.7.1, statically linked, no parameter files needed), which is
+published as release archives for Linux (x86-64), macOS (Apple silicon and Intel), and
+Windows at https://github.com/grimme-lab/g-xtb/releases. For the v2.0.1 release on Linux:
+
+```sh
+$ V=v2.0.1
+$ F=xtb-6.7.1-gxtb-140526-linux-x86_64.tar.xz   # macOS: ...-macos-arm64.tar.gz or
+                                                #   ...-macos-x86_64.tar.gz; Windows: ...-windows-x86_64.zip
+$ curl -fsSLO https://github.com/grimme-lab/g-xtb/releases/download/$V/$F
+$ curl -fsSLO https://github.com/grimme-lab/g-xtb/releases/download/$V/$F.sha256
+$ sha256sum -c $F.sha256                        # macOS: shasum -a 256 -c $F.sha256
+$ tar -xf $F                                    # creates xtb-6.7.1/bin/{xtb,cpx}
+```
+
+Then tell rdworks where it is. Either set `GXTB_EXEC`, which keeps a separate GFN2-xTB
+`xtb` (e.g. from conda-forge) on `PATH` for `'xTB'`:
+
+```sh
+$ export GXTB_EXEC=$PWD/xtb-6.7.1/bin/xtb
+```
+
+or put the g-xtb `bin` directory first on `PATH`; its `xtb` (with `cpx`) runs both
+`'g-xTB'` and `'xTB'` (GFN2-xTB, including CPCM-X):
+
+```sh
+$ export PATH=$PWD/xtb-6.7.1/bin:$PATH
+```
+
+In a pixi project, set it once in the manifest instead (`[activation.env]` in `pixi.toml`,
+or `[tool.pixi.activation.env]` in `pyproject.toml`):
+
+```toml
+[activation.env]
+GXTB_EXEC = "/path/to/xtb-6.7.1/bin/xtb"
+```
+
+Check the installation:
+
+```sh
+$ $GXTB_EXEC --version                          # * xtb version 6.7.1 ...
+$ python -c "from rdworks.xtb.gxtb import GxTB; print(GxTB().is_ready())"   # True
+```
+
+```py
+from rdworks.xtb.gxtb import GxTB
+
+results = GxTB(conf.rdmol).singlepoint(water="gbe")   # PE, Gsolv (kcal/mol), charges, wbo
+conf.optimize("g-xTB")                                # or through Conf/Mol
+```
+
+The g-xtb binaries are GPL-3.0 licensed (see `src/rdworks/xtb/LICENSES.md`); rdworks runs
+them as a separate program and does not redistribute them.
 
 ### CPU or GPU build of PyTorch
 

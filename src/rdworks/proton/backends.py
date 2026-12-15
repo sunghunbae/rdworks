@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import warnings
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -282,7 +283,15 @@ class PkassoBackend(PkaBackend):
         **options,
     ) -> None:
         try:
-            from pkasso.main import pKasso
+            # pkasso imports svgutils, whose compose.py has an invalid escape sequence
+            # ('\.' in a non-raw string): Python 3.12+ warns (SyntaxWarning) whenever it
+            # compiles that file, i.e. on the first import and whenever .pyc files are not
+            # cached. pkasso's own filter for it does not apply to compile-time warnings.
+            with warnings.catch_warnings():
+                warnings.filterwarnings(
+                    "ignore", message=r"invalid escape sequence", category=SyntaxWarning
+                )
+                from pkasso.main import pKasso
         except ModuleNotFoundError as exc:
             raise ModuleNotFoundError(
                 "the pKasso backend needs pkasso: pip install 'rdworks[pkasso]'"

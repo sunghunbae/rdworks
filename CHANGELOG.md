@@ -1,6 +1,7 @@
 # Change Log
 
 ## Unreleased
+- `PkassoBackend` silences the `SyntaxWarning: invalid escape sequence '\.'` from svgutils (a pkasso dependency), which Python 3.12+ printed whenever it compiled `svgutils/compose.py` (first run, or every run without a bytecode cache); the filter applies only while pkasso is imported
 - the PDF report (`--report`) has an ionizable-sites page per molecule: the atoms whose formal charge differs between the microstates (mapped through the heavy-atom skeleton, so tautomers map too; symmetry-equivalent atoms form one site), highlighted on a reference microstate, with the charge of each site vs pH, a table of site charges at pH 1.2, 6.5, and 7.4, and the site pKa values (pH where a site charge crosses a half-integer). New `rdworks.proton.report.ionizable_sites()`, `site_charge_curves()`, and `half_crossings()`
 - `rdworks microstates` gained `--report out.pdf` (the same PDF report as `python -m rdworks.proton --report`) and now writes comma-separated (CSV) output to stdout and `-o` (it was tab-separated unless the file name ended in .csv)
 - faster start of the `rdworks` command: `import rdworks` no longer imports `Conf`, `Mol`, `MolLibr`, `State*`, and `MatchedSeries` (with pandas, scipy, ase, networkx) up front; they load on first use (`from rdworks import Mol` and `rdworks.Mol` work as before). `rdworks microstates --help` takes ~0.6 s instead of ~4 s

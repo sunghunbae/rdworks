@@ -494,6 +494,22 @@ def test_pkasso_model_matches_pkasso_at_other_pH(pkasso_backend):
         assert p == pytest.approx(direct.get(s.smiles, 0.0), abs=1e-3)
 
 
+def test_pkasso_backend_import_without_syntax_warning(tmp_path):
+    # svgutils (imported by pkasso) warns when compiled; PkassoBackend hides it.
+    # A fresh bytecode cache forces the compile; -W error turns any leak into a failure.
+    import subprocess
+    import sys
+
+    pytest.importorskip("pkasso")
+    env = {**os.environ, "PYTHONPYCACHEPREFIX": str(tmp_path / "pycache")}
+    env.pop("PYTHONDONTWRITEBYTECODE", None)
+    code = "from rdworks.proton import PkassoBackend; PkassoBackend()"
+    out = subprocess.run([sys.executable, "-W", "error::SyntaxWarning", "-c", code],
+                         env=env, capture_output=True, text=True)  # fmt: skip
+    assert out.returncode == 0, out.stderr
+    assert "SyntaxWarning" not in out.stderr
+
+
 def test_cli_microstates_pkasso_model(tmp_path, capsys):
     pytest.importorskip("pkasso")
     smi = tmp_path / "mols.smi"

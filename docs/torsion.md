@@ -36,6 +36,7 @@ The same `calculator` values work in `Conf.singlepoint()`, `Conf.optimize()`,
 | `'MMFF94'`, `'MMFF94s'`, `'UFF'` | RDKit | included |
 | ASE calculator object | ASE | the calculator's own package |
 | `'xTB'` (not in `torsion_drive()`) | `rdworks.xtb` | `xtb` executable on `PATH` |
+| `'g-xTB'` (not in `torsion_drive()`) | `rdworks.xtb.gxtb` | g-xtb build of `xtb` as `$GXTB_EXEC` or on `PATH` |
 | `'Parsley'`, `'Sage'`, `'Rosemary'`, `'GAFF'`, `'GAFF2'` | `rdworks.openff` (OpenMM) | `pip install "rdworks[openff]"`; GAFF also needs conda-forge `openmmforcefields ambertools` |
 | `'AIMNet2'`, `'AIMNet2-B973c'`, ... | `rdworks.aimnet2` (TorchSim) | `pip install "rdworks[aimnet2]"` |
 | `'UMA'` (= `uma-s-1p2p1-ft-d4rev`, `omol` task), ... | `rdworks.uma` (fairchem, ASE) | `pip install "rdworks[uma]"` and Hugging Face access to facebook/UMA |

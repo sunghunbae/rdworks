@@ -9,6 +9,11 @@ sample inputs and outputs of xtb runs.
 | Component | Used for | License | Source |
 | --- | --- | --- | --- |
 | xtb (GFN2-xTB) | single points, optimizations, solvation (GBSA/ALPB, CPCM-X) | LGPL-3.0-or-later | https://github.com/grimme-lab/xtb |
+| g-xtb build of xtb (g-xTB, `rdworks.xtb.gxtb`) | g-xTB single points, optimizations, solvation (GBE, ddCOSMO) | GPL-3.0 (g-xtb repository) | https://github.com/grimme-lab/g-xtb |
+
+The g-xtb release binaries are distributed under the GPL-3.0 of the g-xtb repository. As
+with xtb, rdworks only runs them as a separate program and does not redistribute them; if
+you redistribute a g-xtb binary, follow the GPL-3.0 (license text and corresponding source).
 
 From the xtb README:
 

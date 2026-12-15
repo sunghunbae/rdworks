@@ -70,6 +70,9 @@ Some calculators need more than a Python package:
   conda-forge only: `conda install -c conda-forge openmmforcefields ambertools`.
 * `'xTB'`: the `xtb` executable on `PATH`, e.g. `conda install -c conda-forge xtb`; there is no
   pip extra for it.
+* `'g-xTB'`: the g-xtb build of `xtb` (a modified xtb 6.7.1, GPL-3.0) from the
+  [g-xtb releases](https://github.com/grimme-lab/g-xtb/releases), as `$GXTB_EXEC` or as `xtb` on
+  `PATH`. It also runs GFN2-xTB, so it can serve both calculators.
 * `'UMA'`: Hugging Face access to the gated UMA checkpoints (see below).
 * pKasso (the default pKa model of `rdworks.proton`): pKasso and its MolGpKa weights are
   MIT-licensed and ship with the `pkasso` package; it needs rdkit >= 2026.03.02.
@@ -176,6 +179,7 @@ the calculators below once their dependencies are installed:
 | `'MMFF94'`, `'MMFF94s'`, `'UFF'` | RDKit force fields | included |
 | ASE calculator object | any ASE calculator | the calculator's own package |
 | `'xTB'` | GFN2-xTB (supports `water='gbsa'` or `'alpb'`) | `xtb` executable on `PATH`, e.g. `conda install -c conda-forge xtb` |
+| `'g-xTB'` (= `'gxTB'`) | g-xTB, `rdworks.xtb.gxtb.GxTB` (supports `water='gbe'` or `'cosmo'`, electrostatic only; `'gbsa'`/`'alpb'` use `'gbe'`, `'cpcmx'` uses `'cosmo'`) | g-xtb build of `xtb` as `$GXTB_EXEC` or on `PATH` |
 | `'Parsley'`, `'Sage'`, `'Rosemary'` | OpenFF force fields with OpenMM | `pip install "rdworks[openff]"` |
 | `'GAFF'`, `'GAFF2'` | Amber GAFF/GAFF2 with OpenMM | `rdworks[openff]` plus `conda install -c conda-forge openmmforcefields ambertools` |
 | `'AIMNet2'`, `'AIMNet2-B973c'`, ... | AIMNet2 neural network potential; optimizations with TorchSim | `pip install "rdworks[aimnet2]"` |
@@ -202,7 +206,7 @@ Notes:
   (`'FIRE'`, `'LBFGS'`, `'BFGS'`).
 * `torsion_drive()` runs TorsionDrive (https://doi.org/10.1063/5.0009232): constrained
   optimizations on a periodic grid with wavefront propagation. It supports every
-  calculator above except `'xTB'`.
+  calculator above except `'xTB'` and `'g-xTB'`.
 
 ### CPU or GPU build of PyTorch
 
@@ -282,6 +286,7 @@ Tests whose dependencies are missing are skipped, not failed:
 | pKasso model tests in `tests/test_proton.py` | the `pkasso` extra is installed |
 | import-layering check in `tests/test_import_structure.py` | `import-linter` is installed |
 | `tests/test_xtb.py` | the `xtb` executable is on `PATH`; tests that use CPCM-X solvation or geometry optimization also need those to work with your `xtb` build |
+| g-xTB calculation tests in `tests/test_gxtb.py` | the g-xtb build of `xtb` is `$GXTB_EXEC` or on `PATH` (`xtb --gxtb` works) |
 
 The torsion fragment tests in `tests/test_torsion.py` run either way: without `xtb`,
 `create_torsion_fragment()` skips its xTB bond-order filter and the tests check that it reports

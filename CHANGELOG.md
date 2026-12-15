@@ -1,6 +1,7 @@
 # Change Log
 
-## Unreleased
+## 0.75.0 (Dec 15, 2026)
+- added g-xTB support next to the unchanged GFN2-xTB wrapper: `rdworks.xtb.gxtb.GxTB` (a `GFN2xTB` subclass with the same `singlepoint()`/`optimize()` interface) runs the g-xtb build of `xtb` (`--gxtb`; `$GXTB_EXEC` or `xtb` on PATH), and `Conf.singlepoint()`/`optimize()` (and `torsion_scan()`) accept `calculator='g-xTB'` (= `'gxTB'`; `'GFN2-xTB'` is an alias of `'xTB'`). Water models: `'gbe'` and `'cosmo'` (electrostatic only); `'gbsa'`/`'alpb'` use `'gbe'` and `'cpcmx'` uses `'cosmo'`; `Gsolv` is the solvated minus gas-phase energy. No ESP output. `rdworks.xtb.gxtb.xtb_class()` maps calculator names to the wrapper class
 - `PkassoBackend` silences the `SyntaxWarning: invalid escape sequence '\.'` from svgutils (a pkasso dependency), which Python 3.12+ printed whenever it compiled `svgutils/compose.py` (first run, or every run without a bytecode cache); the filter applies only while pkasso is imported
 - the PDF report (`--report`) has an ionizable-sites page per molecule: the atoms whose formal charge differs between the microstates (mapped through the heavy-atom skeleton, so tautomers map too; symmetry-equivalent atoms form one site), highlighted on a reference microstate, with the charge of each site vs pH, a table of site charges at pH 1.2, 6.5, and 7.4, and the site pKa values (pH where a site charge crosses a half-integer). New `rdworks.proton.report.ionizable_sites()`, `site_charge_curves()`, and `half_crossings()`
 - `rdworks microstates` gained `--report out.pdf` (the same PDF report as `python -m rdworks.proton --report`) and now writes comma-separated (CSV) output to stdout and `-o` (it was tab-separated unless the file name ended in .csv)

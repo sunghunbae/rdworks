@@ -66,21 +66,22 @@ Some calculators need more than a Python package:
 * `'xTB'`: the `xtb` executable on `PATH`, e.g. `conda install -c conda-forge xtb`; there is no
   pip extra for it.
 * `'UMA'`: Hugging Face access to the gated UMA checkpoints (see below).
-* Uni-pKa: the checkpoint (about 570 MB) is downloaded from Hugging Face on first use. Its
-  weights were trained on the IUPAC Dissociation Constants dataset (CC BY-NC 4.0), so
-  commercial use needs additional permission from the rights holders. For commercial work,
-  use the `pkasso` extra instead: pKasso and its MolGpKa weights are MIT-licensed.
+* pKasso (the default pKa model of `rdworks.proton`): pKasso and its MolGpKa weights are
+  MIT-licensed and ship with the `pkasso` package; it needs rdkit >= 2026.03.02.
+* Uni-pKa (`--backend unipka`): the checkpoint (about 570 MB) is downloaded from Hugging
+  Face on first use. Its weights were trained on the IUPAC Dissociation Constants dataset
+  (CC BY-NC 4.0), so commercial use needs additional permission from the rights holders.
 
-All four extras can be installed into one environment: they resolve together on Python 3.12
-and 3.13 (`fairchem-core` sets torch 2.13 and numpy < 2.5). GAFF/GAFF2 is the exception on
-Windows, where `ambertools` is not available.
+All five extras can be installed into one environment: they resolve together on Python 3.12
+and 3.13 (`fairchem-core` sets torch 2.13 and numpy < 2.5; `pkasso` sets rdkit >= 2026.03.02).
+GAFF/GAFF2 is the exception on Windows, where `ambertools` is not available.
 
 ### Installation with pixi
 
 [pixi](https://pixi.sh) manages conda-forge and PyPI packages in one per-project
 environment with a lock file. That fits rdworks well: GAFF/GAFF2 (`openmmforcefields`,
-`ambertools`) and xTB are conda-forge only, while the `aimnet2`, `uma`, and `unipka` extras
-are PyPI only. rdworks itself is published on PyPI, so add it with `--pypi`:
+`ambertools`) and xTB are conda-forge only, while the `aimnet2`, `uma`, `pkasso`, and
+`unipka` extras are PyPI only. rdworks itself is published on PyPI, so add it with `--pypi`:
 
 ```sh
 # install pixi (Linux, macOS); on Windows:
@@ -114,9 +115,9 @@ $ pixi add openmm openff-toolkit openff-interchange openff-forcefields \
 # xTB executable (conda-forge)
 $ pixi add xtb
 
-# AIMNet2, UMA, Uni-pKa: PyPI-only extras
-$ pixi add --pypi "rdworks[aimnet2,uma,unipka]"
-$ pixi run rdworks microstates mols.smi   # the CLI needs the unipka extra
+# AIMNet2, UMA, pKasso, Uni-pKa: PyPI-only extras
+$ pixi add --pypi "rdworks[aimnet2,uma,pkasso,unipka]"
+$ pixi run rdworks microstates mols.smi   # the CLI needs the pkasso extra (default model)
 ```
 
 UMA still needs Hugging Face access (see [Optional calculators](#optional-calculators)). You
@@ -196,7 +197,7 @@ Notes:
 
 ### CPU or GPU build of PyTorch
 
-The `openff`, `aimnet2`, `uma`, and `unipka` extras install PyTorch (`openff` through the NAGL
+The `openff`, `aimnet2`, `uma`, `pkasso`, and `unipka` extras install PyTorch (`openff` through the NAGL
 charge model). On Linux, the default PyTorch wheel from PyPI is the CUDA (GPU) build, which with its
 NVIDIA libraries takes about 4 GB; on macOS and Windows the default is already the CPU build.
 The CPU and GPU builds share the package name `torch` and differ only by the package index they
@@ -205,10 +206,10 @@ come from, so choose the build with the installer before or while installing rdw
 ```sh
 # pip: install the CPU build of torch first, then rdworks keeps it
 $ pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
-$ pip install "rdworks[openff,aimnet2,uma,unipka]"
+$ pip install "rdworks[openff,aimnet2,uma,pkasso,unipka]"
 
 # uv: select the build with --torch-backend (cpu, auto, cu126, cu128, cu130, ...)
-$ uv pip install "rdworks[openff,aimnet2,uma,unipka]" --torch-backend=cpu
+$ uv pip install "rdworks[openff,aimnet2,uma,pkasso,unipka]" --torch-backend=cpu
 ```
 
 To switch an existing environment, replace torch with the same version from the other index:
@@ -228,7 +229,7 @@ Notes:
 
 * `fairchem-core` (the `uma` extra) requires `torch~=2.13.0`; keep torch at 2.13.x when
   switching builds. Without `uma`, `aimnet` needs torch >= 2.10, `openff-nagl` torch >= 2.6,
-  and `unipkainfer` torch >= 2.2.
+  and `pkasso` and `unipkainfer` torch >= 2.2.
 * After switching from GPU to CPU, pip leaves the `nvidia-*` and `triton` packages installed
   (about 2.7 GB); uninstall them or start from a fresh environment.
 * rdworks code is the same for both builds: AIMNet2 and UMA use a CUDA GPU when one is
@@ -251,7 +252,7 @@ $ pip install --group dev          # or only: pip install pytest import-linter
 $ pytest
 
 # to also run the optional-calculator tests, install the extras too
-$ pip install -e ".[openff,aimnet2,uma,unipka]"
+$ pip install -e ".[openff,aimnet2,uma,pkasso,unipka]"
 $ pytest
 
 # uv (installs the dev group by default)
@@ -292,6 +293,7 @@ $ pixi run -e test lint-imports    # check the import layering contract
 $ pixi run -e openff test          # with OpenFF and GAFF/GAFF2 (openmmforcefields, ambertools)
 $ pixi run -e aimnet2 test         # with AIMNet2 and TorchSim
 $ pixi run -e uma test             # with fairchem UMA (needs HF_TOKEN for the model tests)
+$ pixi run -e pkasso test          # with pKasso (MolGpKa), the default pKa model
 $ pixi run -e unipka test          # with Uni-pKa (unipkainfer)
 $ pixi run -e all test             # with every optional calculator
 $ pixi run -e dev lint             # ruff check src tests
@@ -303,7 +305,7 @@ $ pixi build                       # build a conda package (.conda)
 
 In these environments rdworks is the conda package built from the checkout
 (`rdworks = { path = "." }`), so rerun `pixi install` (or any `pixi run`) after changing
-`pyproject.toml`. The `aimnet2`, `uma`, `unipka`, and `dev` features are generated from the
+`pyproject.toml`. The `aimnet2`, `uma`, `pkasso`, `unipka`, and `dev` features are generated from the
 matching `[project.optional-dependencies]` and `[dependency-groups]` and installed from PyPI.
 
 The `default`, `dev`, and `test` environments are locked for Linux (x86-64, aarch64), macOS
@@ -315,6 +317,7 @@ platforms their dependencies are built for:
 | `openff` | Linux x86-64 and aarch64, macOS | `ambertools` is not built for Windows |
 | `aimnet2` | Linux x86-64, macOS on Apple silicon, Windows | no PyTorch >= 2.10 for Intel macOS; `warp-lang` needs glibc >= 2.34 on Linux aarch64 |
 | `uma` | Linux x86-64, macOS 14+ on Apple silicon, Windows | same as `aimnet2`; PyTorch 2.13 needs macOS 14 |
+| `pkasso` | Linux x86-64 and aarch64, macOS on Apple silicon, Windows | same as `unipka`; Python is kept below 3.14 and rdkit at >= 2026.03.2 for `pkasso` |
 | `unipka` | Linux x86-64 and aarch64, macOS on Apple silicon, Windows | the last Intel-macOS PyTorch (2.2.2) is built for numpy 1.x |
 | `all` | Linux x86-64, macOS 14+ on Apple silicon | the platforms all of the above support |
 
@@ -388,12 +391,12 @@ assert len(difference) == 0
 
 `rdworks.proton` enumerates protonation microstates, scores them with a pKa model, and
 keeps the populated states at a target pH for docking or virtual screening. Two models
-are available:
+are available; pKasso is the default:
 
 | Backend | Model | Install | License of the model weights |
 | --- | --- | --- | --- |
+| `PkassoBackend` (`'pkasso'`, default) | pKasso with MolGpKa micro-pKa (pKasso enumerates the states, including tautomers) | `rdworks[pkasso]` | MIT |
 | `UniPkaBackend` (`'unipka'`) | Uni-pKa templates and free energies | `rdworks[unipka]` | CC BY-NC 4.0: commercial use needs permission |
-| `PkassoBackend` (`'pkasso'`) | pKasso with MolGpKa micro-pKa (pKasso enumerates the states, including tautomers) | `rdworks[pkasso]` | MIT |
 
 See `src/rdworks/proton/LICENSES.md` for the licenses of both models. The package is split
 into `rdworks.proton.model` (`Microstate`, `populations()`), `rdworks.proton.backends`
@@ -404,9 +407,10 @@ into `rdworks.proton.model` (`Microstate`, `populations()`), `rdworks.proton.bac
 ```py
 from rdworks.proton import PkassoBackend, UniPkaBackend, prepare_states, write_conformers
 
-backend = UniPkaBackend()             # gpu=None: CUDA when available
-# or, MIT-licensed: populations are evaluated at this pH (use the same pH below)
+# MIT-licensed; populations are evaluated at this pH (use the same pH below)
 backend = PkassoBackend(pH=7.4)
+# or Uni-pKa (CC BY-NC weights); gpu=None: CUDA when available
+# backend = UniPkaBackend()
 rows, failed = prepare_states([("piperazine", "C1CNCCN1")], backend, pH=7.4)
 # rows: one dict per kept state (smiles, charge, pop_raw, pop_renorm, flags, ...)
 write_conformers(rows, "protomers_confs.sdf", n_confs=20)
@@ -416,24 +420,25 @@ The `rdworks` command reports the most likely microstate(s) of each SMILES in a 
 ('SMILES [name]' per line) as a tab-separated table (stdout, or `-o out.tsv`/`out.csv`):
 
 ```sh
-$ rdworks microstates mols.smi                  # pH 7.4, up to 4 states, population >= 0.3, charge -1..+1
+$ rdworks microstates mols.smi                  # pKasso, pH 7.4, up to 4 states, population >= 0.3, charge -1..+1
 $ rdworks microstates mols.smi --pH 3 --max-states 2 --min-pop 0.1 --min-charge 0 --max-charge 2
-$ rdworks microstates mols.smi --backend pkasso  # pKasso/MolGpKa (MIT) instead of Uni-pKa
+$ rdworks microstates mols.smi --threads 4      # pKasso CPU threads (default: all cores)
+$ rdworks microstates mols.smi --backend unipka # Uni-pKa (CC BY-NC weights) instead of pKasso
 $ rdworks microstates --help
 ```
 
 The most populated state is always reported (flagged `dominant_state_overcharged` if its
 charge is outside the window, `low_coverage` if the reported states cover less than 90% of
-the population). With Uni-pKa, microstates are enumerated over at least net charges
--2..+2, so the populations account for states outside the charge window; pKasso enumerates
-its own states (up to 20 per molecule within 30 kT).
+the population). pKasso enumerates its own states (up to 20 per molecule within 30 kT);
+with Uni-pKa, microstates are enumerated over at least net charges -2..+2. Either way the
+populations account for states outside the charge window.
 
 The full pipeline, with 3D conformers, writes `<prefix>_states.csv`, `<prefix>_failed.csv`,
 and `<prefix>_confs.sdf`:
 
 ```sh
-$ python -m rdworks.proton -i mols.smi -o out --pH 7.4
-$ python -m rdworks.proton -i mols.smi -o out --pH 7.4 --backend pkasso
+$ python -m rdworks.proton -i mols.smi -o out --pH 7.4                   # pKasso
+$ python -m rdworks.proton -i mols.smi -o out --pH 7.4 --backend unipka  # Uni-pKa
 ```
 
 ### Generate Conformer

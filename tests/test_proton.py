@@ -298,8 +298,16 @@ def test_cli_microstates_mock(tmp_path, capsys, mock_cli_backend):
     for r in rows:
         assert -1 <= int(r["charge"]) <= 1 or "dominant_state_overcharged" in r["flags"]
         assert r["state"] == "0" or float(r["population"]) >= 0.3
+    # pKasso (MolGpKa) is the default model, evaluated at the target pH
+    assert mock_cli_backend == {"name": "pkasso", "pH": 7.4, "nthreads": 0}
+
+
+def test_cli_microstates_unipka_backend_options(tmp_path, capsys, mock_cli_backend):
+    smi = tmp_path / "mols.smi"
+    smi.write_text("CC(=O)O acetic\n")
+    assert cli.main(["microstates", str(smi), "--backend", "unipka", "--device", "cpu"]) == 0
+    assert mock_cli_backend["name"] == "unipka" and mock_cli_backend["gpu"] is False
     # enumeration always covers at least -2..+2; the window only filters the selection
-    assert mock_cli_backend["name"] == "unipka"
     assert (mock_cli_backend["min_formal_charge"], mock_cli_backend["max_formal_charge"]) == (-2, 2)
 
 
@@ -316,7 +324,7 @@ def test_cli_microstates_options_and_output_file(tmp_path, mock_cli_backend):
     smi.write_text("NCCCC(=O)O gaba\n")
     out = tmp_path / "out.csv"
     args = ["microstates", str(smi), "--pH", "2.0", "--min-pop", "0.01", "--max-states", "2",
-            "--min-charge", "0", "--max-charge", "3", "-o", str(out)]  # fmt: skip
+            "--min-charge", "0", "--max-charge", "3", "-o", str(out), "--backend", "unipka"]  # fmt: skip
     assert cli.main(args) == 0
     rows = list(csv.DictReader(open(out)))  # .csv -> comma-separated
     assert 1 <= len(rows) <= 2 and rows[0]["charge"] == "1"  # cation dominates at pH 2

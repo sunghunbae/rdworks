@@ -4,8 +4,8 @@
 
 | Backend | Model | Install | Code license | Weights license | Commercial use |
 | --- | --- | --- | --- | --- | --- |
-| `UniPkaBackend` (`'unipka'`, default) | Uni-pKa through `unipkainfer` | `pip install "rdworks[unipka]"` | Apache-2.0 AND MIT | CC BY-NC 4.0 | needs permission from the rights holders |
-| `PkassoBackend` (`'pkasso'`) | MolGpKa through pKasso | `pip install "rdworks[pkasso]"` | MIT | MIT | allowed by the licenses (see the training-data note below) |
+| `PkassoBackend` (`'pkasso'`, default) | MolGpKa through pKasso | `pip install "rdworks[pkasso]"` | MIT | MIT | allowed by the licenses (see the training-data note below) |
+| `UniPkaBackend` (`'unipka'`) | Uni-pKa through `unipkainfer` | `pip install "rdworks[unipka]"` | Apache-2.0 AND MIT | CC BY-NC 4.0 | needs permission from the rights holders |
 
 This subpackage contains no code copied from Uni-pKa, `unipkainfer`, pKasso, or MolGpKa; it
 imports `unipkainfer` or `pkasso` at run time. rdworks does not redistribute any model
@@ -34,8 +34,9 @@ The Uni-pKa model weights distributed for `unipkainfer` are licensed CC BY-NC 4.
 Dissociation Constants dataset (J. Zheng & O. Lafontant-Joseph, IUPAC/Dissociation-Constants
 v2.3d, Zenodo, https://doi.org/10.5281/zenodo.19112621, CC BY-NC 4.0). Commercial use of
 the model weights is not authorised without additional permission from the relevant rights
-holders. This applies to every use of the `unipka` backend, including the
-`rdworks microstates` command.
+holders. This applies to every use of the `unipka` backend, including
+`rdworks microstates --backend unipka`. The default backend, `pkasso`, does not use these
+weights.
 
 ### Citation
 

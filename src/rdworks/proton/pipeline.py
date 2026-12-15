@@ -9,8 +9,8 @@ Stages:
     5. Per-state 3D conformers (ETKDGv3 + MMFF94, UFF fallback), written to SDF.
 
 Usage:
-    python -m rdworks.proton -i mols.smi -o out --pH 7.4 --backend unipka
-    python -m rdworks.proton -i mols.smi -o out --pH 7.4 --backend pkasso
+    python -m rdworks.proton -i mols.smi -o out --pH 7.4                   # pKasso (MolGpKa)
+    python -m rdworks.proton -i mols.smi -o out --pH 7.4 --backend unipka  # Uni-pKa
     (mols.smi: "SMILES name" per line, or a CSV with columns smiles,id)
 """
 
@@ -317,8 +317,8 @@ def _parser() -> argparse.ArgumentParser:
     )
     ap.add_argument("-i", "--input", required=True)
     ap.add_argument("-o", "--out-prefix", default="protomers")
-    ap.add_argument("--backend", choices=["mock", "unipka", "pkasso"], default="unipka",
-                    help="pKa model: unipka (CC BY-NC weights) or pkasso (MolGpKa, MIT)")  # fmt: skip
+    ap.add_argument("--backend", choices=["mock", "pkasso", "unipka"], default="pkasso",
+                    help="pKa model: pkasso (MolGpKa, MIT; default) or unipka (CC BY-NC weights)")  # fmt: skip
     ap.add_argument("--pH", type=float, default=7.4)
     ap.add_argument("--temp", type=float, default=298.15)
     ap.add_argument("--min-pop", type=float, default=0.02)

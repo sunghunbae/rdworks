@@ -1011,19 +1011,20 @@ imports and runs; asking for one of its calculators raises an <code>ImportError<
 <li><code>'xTB'</code>: the <code>xtb</code> executable on <code>PATH</code>, e.g. <code>conda install -c conda-forge xtb</code>; there is no
   pip extra for it.</li>
 <li><code>'UMA'</code>: Hugging Face access to the gated UMA checkpoints (see below).</li>
-<li>Uni-pKa: the checkpoint (about 570 MB) is downloaded from Hugging Face on first use. Its
-  weights were trained on the IUPAC Dissociation Constants dataset (CC BY-NC 4.0), so
-  commercial use needs additional permission from the rights holders. For commercial work,
-  use the <code>pkasso</code> extra instead: pKasso and its MolGpKa weights are MIT-licensed.</li>
+<li>pKasso (the default pKa model of <code>rdworks.proton</code>): pKasso and its MolGpKa weights are
+  MIT-licensed and ship with the <code>pkasso</code> package; it needs rdkit &gt;= 2026.03.02.</li>
+<li>Uni-pKa (<code>--backend unipka</code>): the checkpoint (about 570 MB) is downloaded from Hugging
+  Face on first use. Its weights were trained on the IUPAC Dissociation Constants dataset
+  (CC BY-NC 4.0), so commercial use needs additional permission from the rights holders.</li>
 </ul>
-<p>All four extras can be installed into one environment: they resolve together on Python 3.12
-and 3.13 (<code>fairchem-core</code> sets torch 2.13 and numpy &lt; 2.5). GAFF/GAFF2 is the exception on
-Windows, where <code>ambertools</code> is not available.</p>
+<p>All five extras can be installed into one environment: they resolve together on Python 3.12
+and 3.13 (<code>fairchem-core</code> sets torch 2.13 and numpy &lt; 2.5; <code>pkasso</code> sets rdkit &gt;= 2026.03.02).
+GAFF/GAFF2 is the exception on Windows, where <code>ambertools</code> is not available.</p>
 <h3 id="installation-with-pixi">Installation with pixi<a class="headerlink" href="#installation-with-pixi" title="Permanent link">&para;</a></h3>
 <p><a href="https://pixi.sh">pixi</a> manages conda-forge and PyPI packages in one per-project
 environment with a lock file. That fits rdworks well: GAFF/GAFF2 (<code>openmmforcefields</code>,
-<code>ambertools</code>) and xTB are conda-forge only, while the <code>aimnet2</code>, <code>uma</code>, and <code>unipka</code> extras
-are PyPI only. rdworks itself is published on PyPI, so add it with <code>--pypi</code>:</p>
+<code>ambertools</code>) and xTB are conda-forge only, while the <code>aimnet2</code>, <code>uma</code>, <code>pkasso</code>, and
+<code>unipka</code> extras are PyPI only. rdworks itself is published on PyPI, so add it with <code>--pypi</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># install pixi (Linux, macOS); on Windows:</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">#   powershell -ExecutionPolicy ByPass -c &quot;irm -useb https://pixi.sh/install.ps1 | iex&quot;</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>$<span class="w"> </span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://pixi.sh/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
@@ -1052,9 +1053,9 @@ are PyPI only. rdworks itself is published on PyPI, so add it with <code>--pypi<
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># xTB executable (conda-forge)</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span>xtb
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># AIMNet2, UMA, Uni-pKa: PyPI-only extras</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span>--pypi<span class="w"> </span><span class="s2">&quot;rdworks[aimnet2,uma,unipka]&quot;</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w">   </span><span class="c1"># the CLI needs the unipka extra</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># AIMNet2, UMA, pKasso, Uni-pKa: PyPI-only extras</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>$<span class="w"> </span>pixi<span class="w"> </span>add<span class="w"> </span>--pypi<span class="w"> </span><span class="s2">&quot;rdworks[aimnet2,uma,pkasso,unipka]&quot;</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w">   </span><span class="c1"># the CLI needs the pkasso extra (default model)</span>
 </code></pre></div>
 <p>UMA still needs Hugging Face access (see <a href="#optional-calculators">Optional calculators</a>). You
 can set <code>HF_TOKEN</code>, and other variables, per project in <code>pixi.toml</code>:</p>
@@ -1159,17 +1160,17 @@ authenticate before the first calculation, for example:</p>
   calculator above except <code>'xTB'</code>.</li>
 </ul>
 <h3 id="cpu-or-gpu-build-of-pytorch">CPU or GPU build of PyTorch<a class="headerlink" href="#cpu-or-gpu-build-of-pytorch" title="Permanent link">&para;</a></h3>
-<p>The <code>openff</code>, <code>aimnet2</code>, <code>uma</code>, and <code>unipka</code> extras install PyTorch (<code>openff</code> through the NAGL
+<p>The <code>openff</code>, <code>aimnet2</code>, <code>uma</code>, <code>pkasso</code>, and <code>unipka</code> extras install PyTorch (<code>openff</code> through the NAGL
 charge model). On Linux, the default PyTorch wheel from PyPI is the CUDA (GPU) build, which with its
 NVIDIA libraries takes about 4 GB; on macOS and Windows the default is already the CPU build.
 The CPU and GPU builds share the package name <code>torch</code> and differ only by the package index they
 come from, so choose the build with the installer before or while installing rdworks:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># pip: install the CPU build of torch first, then rdworks keeps it</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">torch</span><span class="o">==</span><span class="m">2</span>.13.0<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cpu
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[openff,aimnet2,uma,unipka]&quot;</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[openff,aimnet2,uma,pkasso,unipka]&quot;</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># uv: select the build with --torch-backend (cpu, auto, cu126, cu128, cu130, ...)</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>$<span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[openff,aimnet2,uma,unipka]&quot;</span><span class="w"> </span>--torch-backend<span class="o">=</span>cpu
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>$<span class="w"> </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;rdworks[openff,aimnet2,uma,pkasso,unipka]&quot;</span><span class="w"> </span>--torch-backend<span class="o">=</span>cpu
 </code></pre></div>
 <p>To switch an existing environment, replace torch with the same version from the other index:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># GPU -&gt; CPU</span>
@@ -1185,7 +1186,7 @@ come from, so choose the build with the installer before or while installing rdw
 <ul>
 <li><code>fairchem-core</code> (the <code>uma</code> extra) requires <code>torch~=2.13.0</code>; keep torch at 2.13.x when
   switching builds. Without <code>uma</code>, <code>aimnet</code> needs torch &gt;= 2.10, <code>openff-nagl</code> torch &gt;= 2.6,
-  and <code>unipkainfer</code> torch &gt;= 2.2.</li>
+  and <code>pkasso</code> and <code>unipkainfer</code> torch &gt;= 2.2.</li>
 <li>After switching from GPU to CPU, pip leaves the <code>nvidia-*</code> and <code>triton</code> packages installed
   (about 2.7 GB); uninstall them or start from a fresh environment.</li>
 <li>rdworks code is the same for both builds: AIMNet2 and UMA use a CUDA GPU when one is
@@ -1205,7 +1206,7 @@ dependency group of <code>pyproject.toml</code>, which pip and uv install separa
 <a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>$<span class="w"> </span>pytest
 <a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
 <a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="c1"># to also run the optional-calculator tests, install the extras too</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;.[openff,aimnet2,uma,unipka]&quot;</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">&quot;.[openff,aimnet2,uma,pkasso,unipka]&quot;</span>
 <a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>$<span class="w"> </span>pytest
 <a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
 <a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="c1"># uv (installs the dev group by default)</span>
@@ -1271,17 +1272,18 @@ environments also bring the conda-only GAFF dependencies (<code>openmmforcefield
 <a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>openff<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># with OpenFF and GAFF/GAFF2 (openmmforcefields, ambertools)</span>
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>aimnet2<span class="w"> </span><span class="nb">test</span><span class="w">         </span><span class="c1"># with AIMNet2 and TorchSim</span>
 <a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>uma<span class="w"> </span><span class="nb">test</span><span class="w">             </span><span class="c1"># with fairchem UMA (needs HF_TOKEN for the model tests)</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>unipka<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># with Uni-pKa (unipkainfer)</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>all<span class="w"> </span><span class="nb">test</span><span class="w">             </span><span class="c1"># with every optional calculator</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>lint<span class="w">             </span><span class="c1"># ruff check src tests</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>format<span class="w">           </span><span class="c1"># black src tests</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>docs<span class="w">             </span><span class="c1"># build the documentation (mkdocs build -&gt; site/)</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>docs-serve<span class="w">       </span><span class="c1"># preview the documentation locally</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>$<span class="w"> </span>pixi<span class="w"> </span>build<span class="w">                       </span><span class="c1"># build a conda package (.conda)</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>pkasso<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># with pKasso (MolGpKa), the default pKa model</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>unipka<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># with Uni-pKa (unipkainfer)</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>all<span class="w"> </span><span class="nb">test</span><span class="w">             </span><span class="c1"># with every optional calculator</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>lint<span class="w">             </span><span class="c1"># ruff check src tests</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>format<span class="w">           </span><span class="c1"># black src tests</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>docs<span class="w">             </span><span class="c1"># build the documentation (mkdocs build -&gt; site/)</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>$<span class="w"> </span>pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>dev<span class="w"> </span>docs-serve<span class="w">       </span><span class="c1"># preview the documentation locally</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>$<span class="w"> </span>pixi<span class="w"> </span>build<span class="w">                       </span><span class="c1"># build a conda package (.conda)</span>
 </code></pre></div>
 <p>In these environments rdworks is the conda package built from the checkout
 (<code>rdworks = { path = "." }</code>), so rerun <code>pixi install</code> (or any <code>pixi run</code>) after changing
-<code>pyproject.toml</code>. The <code>aimnet2</code>, <code>uma</code>, <code>unipka</code>, and <code>dev</code> features are generated from the
+<code>pyproject.toml</code>. The <code>aimnet2</code>, <code>uma</code>, <code>pkasso</code>, <code>unipka</code>, and <code>dev</code> features are generated from the
 matching <code>[project.optional-dependencies]</code> and <code>[dependency-groups]</code> and installed from PyPI.</p>
 <p>The <code>default</code>, <code>dev</code>, and <code>test</code> environments are locked for Linux (x86-64, aarch64), macOS
 (Intel, Apple silicon), and Windows. The optional-calculator environments are limited by the
@@ -1309,6 +1311,11 @@ platforms their dependencies are built for:</p>
 <td><code>uma</code></td>
 <td>Linux x86-64, macOS 14+ on Apple silicon, Windows</td>
 <td>same as <code>aimnet2</code>; PyTorch 2.13 needs macOS 14</td>
+</tr>
+<tr>
+<td><code>pkasso</code></td>
+<td>Linux x86-64 and aarch64, macOS on Apple silicon, Windows</td>
+<td>same as <code>unipka</code>; Python is kept below 3.14 and rdkit at &gt;= 2026.03.2 for <code>pkasso</code></td>
 </tr>
 <tr>
 <td><code>unipka</code></td>
@@ -1381,7 +1388,7 @@ platforms their dependencies are built for:</p>
 <h3 id="protomer-ensembles-at-a-target-ph">Protomer Ensembles at a Target pH<a class="headerlink" href="#protomer-ensembles-at-a-target-ph" title="Permanent link">&para;</a></h3>
 <p><code>rdworks.proton</code> enumerates protonation microstates, scores them with a pKa model, and
 keeps the populated states at a target pH for docking or virtual screening. Two models
-are available:</p>
+are available; pKasso is the default:</p>
 <table>
 <thead>
 <tr>
@@ -1393,16 +1400,16 @@ are available:</p>
 </thead>
 <tbody>
 <tr>
+<td><code>PkassoBackend</code> (<code>'pkasso'</code>, default)</td>
+<td>pKasso with MolGpKa micro-pKa (pKasso enumerates the states, including tautomers)</td>
+<td><code>rdworks[pkasso]</code></td>
+<td>MIT</td>
+</tr>
+<tr>
 <td><code>UniPkaBackend</code> (<code>'unipka'</code>)</td>
 <td>Uni-pKa templates and free energies</td>
 <td><code>rdworks[unipka]</code></td>
 <td>CC BY-NC 4.0: commercial use needs permission</td>
-</tr>
-<tr>
-<td><code>PkassoBackend</code> (<code>'pkasso'</code>)</td>
-<td>pKasso with MolGpKa micro-pKa (pKasso enumerates the states, including tautomers)</td>
-<td><code>rdworks[pkasso]</code></td>
-<td>MIT</td>
 </tr>
 </tbody>
 </table>
@@ -1413,29 +1420,31 @@ into <code>rdworks.proton.model</code> (<code>Microstate</code>, <code>populatio
 (the <code>rdworks</code> command); the public names are importable from <code>rdworks.proton</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks.proton</span><span class="w"> </span><span class="kn">import</span> <span class="n">PkassoBackend</span><span class="p">,</span> <span class="n">UniPkaBackend</span><span class="p">,</span> <span class="n">prepare_states</span><span class="p">,</span> <span class="n">write_conformers</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">backend</span> <span class="o">=</span> <span class="n">UniPkaBackend</span><span class="p">()</span>             <span class="c1"># gpu=None: CUDA when available</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># or, MIT-licensed: populations are evaluated at this pH (use the same pH below)</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">backend</span> <span class="o">=</span> <span class="n">PkassoBackend</span><span class="p">(</span><span class="n">pH</span><span class="o">=</span><span class="mf">7.4</span><span class="p">)</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">rows</span><span class="p">,</span> <span class="n">failed</span> <span class="o">=</span> <span class="n">prepare_states</span><span class="p">([(</span><span class="s2">&quot;piperazine&quot;</span><span class="p">,</span> <span class="s2">&quot;C1CNCCN1&quot;</span><span class="p">)],</span> <span class="n">backend</span><span class="p">,</span> <span class="n">pH</span><span class="o">=</span><span class="mf">7.4</span><span class="p">)</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># rows: one dict per kept state (smiles, charge, pop_raw, pop_renorm, flags, ...)</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="n">write_conformers</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">&quot;protomers_confs.sdf&quot;</span><span class="p">,</span> <span class="n">n_confs</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># MIT-licensed; populations are evaluated at this pH (use the same pH below)</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="n">backend</span> <span class="o">=</span> <span class="n">PkassoBackend</span><span class="p">(</span><span class="n">pH</span><span class="o">=</span><span class="mf">7.4</span><span class="p">)</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># or Uni-pKa (CC BY-NC weights); gpu=None: CUDA when available</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="c1"># backend = UniPkaBackend()</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="n">rows</span><span class="p">,</span> <span class="n">failed</span> <span class="o">=</span> <span class="n">prepare_states</span><span class="p">([(</span><span class="s2">&quot;piperazine&quot;</span><span class="p">,</span> <span class="s2">&quot;C1CNCCN1&quot;</span><span class="p">)],</span> <span class="n">backend</span><span class="p">,</span> <span class="n">pH</span><span class="o">=</span><span class="mf">7.4</span><span class="p">)</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># rows: one dict per kept state (smiles, charge, pop_raw, pop_renorm, flags, ...)</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="n">write_conformers</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="s2">&quot;protomers_confs.sdf&quot;</span><span class="p">,</span> <span class="n">n_confs</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
 </code></pre></div>
 <p>The <code>rdworks</code> command reports the most likely microstate(s) of each SMILES in a .smi file
 ('SMILES [name]' per line) as a tab-separated table (stdout, or <code>-o out.tsv</code>/<code>out.csv</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w">                  </span><span class="c1"># pH 7.4, up to 4 states, population &gt;= 0.3, charge -1..+1</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w">                  </span><span class="c1"># pKasso, pH 7.4, up to 4 states, population &gt;= 0.3, charge -1..+1</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>--pH<span class="w"> </span><span class="m">3</span><span class="w"> </span>--max-states<span class="w"> </span><span class="m">2</span><span class="w"> </span>--min-pop<span class="w"> </span><span class="m">0</span>.1<span class="w"> </span>--min-charge<span class="w"> </span><span class="m">0</span><span class="w"> </span>--max-charge<span class="w"> </span><span class="m">2</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>--backend<span class="w"> </span>pkasso<span class="w">  </span><span class="c1"># pKasso/MolGpKa (MIT) instead of Uni-pKa</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>--help
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>--threads<span class="w"> </span><span class="m">4</span><span class="w">      </span><span class="c1"># pKasso CPU threads (default: all cores)</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>mols.smi<span class="w"> </span>--backend<span class="w"> </span>unipka<span class="w"> </span><span class="c1"># Uni-pKa (CC BY-NC weights) instead of pKasso</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>$<span class="w"> </span>rdworks<span class="w"> </span>microstates<span class="w"> </span>--help
 </code></pre></div>
 <p>The most populated state is always reported (flagged <code>dominant_state_overcharged</code> if its
 charge is outside the window, <code>low_coverage</code> if the reported states cover less than 90% of
-the population). With Uni-pKa, microstates are enumerated over at least net charges
--2..+2, so the populations account for states outside the charge window; pKasso enumerates
-its own states (up to 20 per molecule within 30 kT).</p>
+the population). pKasso enumerates its own states (up to 20 per molecule within 30 kT);
+with Uni-pKa, microstates are enumerated over at least net charges -2..+2. Either way the
+populations account for states outside the charge window.</p>
 <p>The full pipeline, with 3D conformers, writes <code>&lt;prefix&gt;_states.csv</code>, <code>&lt;prefix&gt;_failed.csv</code>,
 and <code>&lt;prefix&gt;_confs.sdf</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>rdworks.proton<span class="w"> </span>-i<span class="w"> </span>mols.smi<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--pH<span class="w"> </span><span class="m">7</span>.4
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>rdworks.proton<span class="w"> </span>-i<span class="w"> </span>mols.smi<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--pH<span class="w"> </span><span class="m">7</span>.4<span class="w"> </span>--backend<span class="w"> </span>pkasso
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>rdworks.proton<span class="w"> </span>-i<span class="w"> </span>mols.smi<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--pH<span class="w"> </span><span class="m">7</span>.4<span class="w">                   </span><span class="c1"># pKasso</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>rdworks.proton<span class="w"> </span>-i<span class="w"> </span>mols.smi<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--pH<span class="w"> </span><span class="m">7</span>.4<span class="w"> </span>--backend<span class="w"> </span>unipka<span class="w">  </span><span class="c1"># Uni-pKa</span>
 </code></pre></div>
 <h3 id="generate-conformer">Generate Conformer<a class="headerlink" href="#generate-conformer" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rdworks</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mol</span>

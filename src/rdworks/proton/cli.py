@@ -6,10 +6,10 @@ reads 'SMILES [name]' lines from a .smi file, enumerates protonation microstates
 scores them with a pKa model, and writes the most likely microstate(s) at the
 target pH as a tab-separated table (stdout by default). Models (`--backend`):
 
-    unipka  Uni-pKa (default; `pip install rdworks[unipka]`). Its weights are
+    pkasso  pKasso with MolGpKa (default; `pip install rdworks[pkasso]`);
+            MIT-licensed code and weights.
+    unipka  Uni-pKa (`pip install rdworks[unipka]`). Its weights are
             CC BY-NC 4.0: commercial use needs permission from the rights holders.
-    pkasso  pKasso with MolGpKa (`pip install rdworks[pkasso]`); MIT-licensed
-            code and weights.
 """
 
 from __future__ import annotations
@@ -80,9 +80,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="minimum allowed net charge (default: -1)")
     m.add_argument("-o", "--output", default=None,
                    help="output file, tab-separated (.csv: comma-separated); default: stdout")
-    m.add_argument("--backend", choices=["unipka", "pkasso"], default="unipka",
-                   help="pKa model: unipka (Uni-pKa, CC BY-NC weights) or pkasso "
-                        "(pKasso with MolGpKa, MIT) (default: unipka)")
+    m.add_argument("--backend", choices=["pkasso", "unipka"], default="pkasso",
+                   help="pKa model: pkasso (pKasso with MolGpKa, MIT) or unipka "
+                        "(Uni-pKa, CC BY-NC weights) (default: pkasso)")
     m.add_argument("--model-dir", default=None, help="Uni-pKa checkpoint cache directory")
     m.add_argument("--device", choices=["auto", "cpu", "gpu"], default="auto",
                    help="device for the Uni-pKa model (default: auto)")
